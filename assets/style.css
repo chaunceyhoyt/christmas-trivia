@@ -825,3 +825,15 @@ body.theme-movies .code, body.theme-movies .join-tag .code { color: var(--cran);
   border: 3px solid rgba(255, 255, 255, .85); box-shadow: 0 3px 0 rgba(0, 0, 0, .35); }
 .padkey.pk-0 { background: #3fa535; } .padkey.pk-1 { background: #d8322f; } .padkey.pk-2 { background: #2a6fd6; } .padkey.pk-3 { background: #e7b416; color: #222; }
 .ch.mine { box-shadow: 0 0 0 5px #fff, 0 0 34px rgba(255, 255, 255, .7), 0 6px 0 rgba(0, 0, 0, .35); transform: scale(1.02); }
+
+/* Picture and clip questions fill the screen while people guess (the answers are on the phones). */
+.listing.full { grid-template-rows: minmax(0, 1fr); }
+.listing.full .listing-main { height: 100%; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; align-content: stretch; gap: 1.4vh; }
+.listing.full .media-slot > * { min-height: 0; max-height: 100%; }
+.listing.full .qtext.small { margin: 0; }
+.listing.full .media-slot { max-height: none; height: 100%; min-height: 0; }
+.listing.full .media-slot img, .listing.full .media-slot video { max-height: 100%; max-width: 100%; }
+.listing.full .choices.strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8vw; }
+.listing.full .choices.strip .ch { min-height: 0; padding: .7vh .8vw; }
+.listing.full .choices.strip .ctext { font-size: clamp(.9rem, 1.3vw, 1.5rem); padding-right: 2.6vw; }
+.listing.full .choices.strip .letter { width: clamp(1.8rem, 2.4vw, 2.8rem); height: clamp(1.8rem, 2.4vw, 2.8rem); font-size: clamp(1rem, 1.4vw, 1.6rem); }

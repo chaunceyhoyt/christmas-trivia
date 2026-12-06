@@ -42,7 +42,8 @@
     if (r.kind !== "draw") return r.qs[qIndex()];
     const pid = qIndex(), d = G.drawings[pid]; if (!d) return null;
     const who = G.players[pid] ? G.players[pid].name : "Someone";
-    return [`What movie did ${who} draw?`, d.opts[d.pick], d.decoys, "", { draw: pid }];
+    /* Who drew it stays a secret until the answer is shown. */
+    return ["What movie is this drawing?", d.opts[d.pick], d.decoys, `Drawn by ${who}.`, { draw: pid }];
   };
   const artistNow = () => { const r = cur(); return r && r.kind === "draw" ? qIndex() : ""; };
   const toughOf = (r, i) => +((r.tough || "")[i]) || 2;
@@ -1063,6 +1064,9 @@
   function vQuestion() {
     const r = cur(), q = curQ(), ph = G.phase, landed = ph === "locked" || ph === "reveal", rev = ph === "reveal", dark = r.dark && !rev;
     const m = q[4], vis = m && (m.img || m.video);
+    /* Pictures and clips fill the screen while people guess; the answers are on the phones.
+       Screen players need to see them, so then they get a slim row under the picture. */
+    const full = vis && !rev, strip = full && localIds().length > 0;
     const counts = [0, 0, 0, 0];
     Object.values(G.ans).forEach(a => counts[a.c]++);
     const big = Math.max(...counts), sz = big > 14 ? "xs" : big > 7 ? "sm" : "";
@@ -1083,16 +1087,16 @@
       side = `<div class="clock"><span class="cap"></span><b id="timer">${Math.max(0, Math.ceil((G.tEnd - now) / 1000))}</b><small>seconds</small></div>
         <div class="cane"><i style="animation-duration:${G.tLimit}s;animation-delay:-${el.toFixed(2)}s"></i></div>`;
     } else side = `<div class="clock done"><span class="cap"></span><b>${rev ? "✓" : "⏰"}</b><small>${rev ? "the answer" : "time’s up!"}</small></div>`;
-    return `<section class="listing${vis ? " visual" : ""}">
+    return `<section class="listing${vis ? " visual" : ""}${full ? " full" : ""}">
       <div class="listing-main">
         ${dark ? `<h2 class="qtext dark">Lights out! The question is on your phones.</h2>` : vis ? `<h2 class="qtext small">${esc(q[0])}</h2>` : `<h2 class="qtext${r.big ? " emoji" : ""}${q[0].length > 110 ? " long" : ""}">${esc(q[0])}</h2>`}
         ${m ? mediaBlock(q) : ""}
-        <ol class="choices">${choiceHtml}</ol>
+        ${full && !strip ? "" : `<ol class="choices${strip ? " strip" : ""}">${choiceHtml}</ol>`}
         ${rev && q[3] ? `<p class="note">${esc(q[3])}</p>` : ""}
         ${rev ? revealExtras(r) : ""}
       </div>
       <aside class="listing-side">${side}
-        <div class="stat"><b id="nAns">${Object.keys(G.ans).length}</b><span>of ${Object.keys(G.players).length} answered</span></div>
+        <div class="stat"><b id="nAns">${Object.keys(G.ans).length}</b><span>of ${Object.keys(G.players).length - (artistNow() && G.players[artistNow()] ? 1 : 0)} answered</span></div>
         ${G.qi === G.golden ? `<div class="golden-tag">${T().goldIcon}<span>${esc(T().gold)}<br>double points</span></div>` : ""}
       </aside></section>`;
   }
@@ -1171,6 +1175,7 @@
         return `<span class="t-item${ok ? " in" : ""}">${ornament(pl(p.id))}<span>${esc(p.name)}</span></span>`; }).join("");
     }
     if (!["ready", "question"].includes(G.phase)) return "";
+    if (artistNow()) return ""; // the one player not answering would give away who drew it
     const ps = sorted().filter(p => p.id !== artistNow());
     return ps.map(p => `<span class="t-item${G.ans[p.id] ? " in" : ""}">${ornament(pl(p.id))}<span>${esc(p.name)}</span></span>`).join("");
   }
