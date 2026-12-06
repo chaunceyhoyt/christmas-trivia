@@ -27,6 +27,7 @@ import shlex
 import shutil
 import sys
 
+from add_years import add_years_to
 from make_media import (DARK_LEVEL, DEFAULT_OUT, HERE, VIDEO_EXT, brightness, duration, fmt_time, grab_frame,
                         make_clip, make_sound, match_score, need, parse_time, words, file_year, JUNK)
 
@@ -54,7 +55,22 @@ def load_rows():
     if not os.path.exists(CSV):
         return []
     with open(CSV, newline="", encoding="utf-8-sig") as f:
-        return [r for r in csv.DictReader(f) if (r.get("movie") or "").strip()]
+        return [with_year(r) for r in csv.DictReader(f) if (r.get("movie") or "").strip()]
+
+
+def with_year(row):
+    """The game's names with the version's year on them: Aladdin (1992), aladdin-1992.png, clip-aladdin-1992.mp4."""
+    y = (row.get("year") or "").strip()
+    if not y:
+        return row
+    row = dict(row)
+    row["folder"] = row["movie"] if f"({y})" in row["movie"] else f"{row['movie']} ({y})"
+    for col, _, _ in KINDS:
+        name = (row.get(col) or "").strip()
+        if name:
+            base, ext = os.path.splitext(name)
+            row[col] = name if base.endswith("-" + y) else f"{base}-{y}{ext}"
+    return row
 
 
 def names_from_file(path, year=""):
@@ -78,50 +94,7 @@ def which_movie(path, rows, real=None):
     if scored and scored[0][0] <= 0.5 and (len(scored) == 1 or scored[1][0] - scored[0][0] > 0.01):
         return rows[scored[0][1]]
     year = file_year(path)
-    if year:
-        # Folders made before years were added ("Alien", alien_1.png) keep being used for the same movie.
-        old = names_from_file(path)
-        game_movie = any(" ".join(words(r["movie"])) == " ".join(words(old["movie"])) for r in rows)
-        if not game_movie and same_movie(movie_folder(old, OUT_ROOT), real or path, year):
-            return old
     return names_from_file(path, year)
-
-
-def move_other_version(row, folder):
-    """Move files made from a different year's movie out of a game movie's folder, into "Title (year)"."""
-    try:
-        with open(os.path.join(folder, "times.txt"), encoding="utf-8") as f:
-            lines = [ln.rstrip("\n").split("\t") for ln in f if ln.count("\t") >= 2]
-    except OSError:
-        return
-    keep, moved, year = [], {}, row["year"].strip()
-    bases = {os.path.splitext((row.get(c) or "").strip())[0]: c for c, _, _ in KINDS if (row.get(c) or "").strip()}
-    for ln in lines:
-        fn, src = ln[0], ln[2]
-        y = file_year(src)
-        m = re.match(r"^(?P<base>.+)_(?P<n>\d+)(?P<ext>\.\w+)$", fn)
-        if not y or y == year or not m or m["base"] not in bases or not os.path.exists(os.path.join(folder, fn)):
-            keep.append(ln)
-            continue
-        other = names_from_file(row["movie"] + ".mkv", y)
-        new_base = os.path.splitext(other["clip_mp4" if bases[m["base"]] == "clip_mp4" else "frame_png"])[0]
-        if bases[m["base"]] == "kid_frame_png":
-            new_base = "kid-" + new_base
-        dest = movie_folder(other, OUT_ROOT)
-        new = f"{new_base}_{m['n']}{m['ext']}"
-        if os.path.exists(os.path.join(dest, new)):
-            keep.append(ln)
-            continue
-        os.makedirs(dest, exist_ok=True)
-        shutil.move(os.path.join(folder, fn), os.path.join(dest, new))
-        moved.setdefault(dest, []).append("\t".join([new] + ln[1:]))
-    for dest, logs in moved.items():
-        with open(os.path.join(dest, "times.txt"), "a", encoding="utf-8") as f:
-            f.write("\n".join(logs) + "\n")
-        print(f"\nMoved {len(logs)} files made from another version of {row['movie']} to {dest}")
-    if moved:
-        with open(os.path.join(folder, "times.txt"), "w", encoding="utf-8") as f:
-            f.write("".join("\t".join(ln) + "\n" for ln in keep))
 
 
 def explain(row, named, path, folder):
@@ -146,15 +119,6 @@ def sources(folder):
         return set()
 
 
-def same_movie(folder, path, year):
-    """Is this existing folder for this version of the movie? Yes if it was made from this very file or from a
-    file with the same year, or if there's no record of what it was made from."""
-    if not os.path.isdir(folder):
-        return False
-    src = sources(folder)
-    return not src or path in src or any(file_year(s) == year for s in src)
-
-
 def stamp(t):
     return fmt_time(t).replace(":", "-")
 
@@ -175,7 +139,7 @@ def bright_frame(movie, lo, hi, out, tries=5):
 
 
 def movie_folder(row, root):
-    return os.path.join(root, re.sub(r'[<>:"/\\|?*]', "", row["movie"]).strip().rstrip("."))
+    return os.path.join(root, re.sub(r'[<>:"/\\|?*]', "", row.get("folder") or row["movie"]).strip().rstrip("."))
 
 
 SKIP_DIRS = {"extras", "featurettes", "behind the scenes", "deleted scenes", "trailers", "samples", "sample",
@@ -228,15 +192,19 @@ def do_movie(path, rows, row=None, root=None, name=None):
     named = os.path.join(os.path.dirname(path), name + os.path.splitext(path)[1]) if name else path
     row = row or which_movie(named, rows, path)
     folder = movie_folder(row, root or OUT_ROOT)
+    # A folder from before years were added ("Aladdin" next to "Aladdin (1992)")? Give its files their years first,
+    # so this movie's finished files are found and another version's files move to their own folder.
+    legacy = re.sub(r"\s*\((19|20)\d\d\)$", "", folder)
+    if legacy != folder and os.path.isdir(legacy):
+        add_years_to(legacy, root or OUT_ROOT, quiet=False)
+    if not file_year(named) and not file_year(path) and not (row.get("year") or "").strip():
+        print(f"\n(No year in the name of {os.path.basename(path)} or its folder. Putting the year in the folder name,")
+        print(" like \"Robin Hood (1973)\", keeps different versions of a movie apart.)")
     try:
         os.makedirs(folder, exist_ok=True)
     except OSError:
         print(f"\nCan't write to {folder}. Is the network drive on? Open it in File Explorer once, then try again.")
         return
-    # The game's own movie, but its folder was filled from another version (a 2019 Aladdin in the 1992 one's folder)?
-    # Move those files to that version's own folder, then make this version's.
-    if (row.get("year") or "").strip() and file_year(named) == row["year"].strip():
-        move_other_version(row, folder)
     # Skip quickly when this movie already has every file (handy when re-dropping a whole library).
     wanted = [(r.strip(), n) for col, _, _ in KINDS for r in [row.get(col) or ""] if r.strip() for n in range(1, CHOICES + 1)]
     if all(os.path.exists(os.path.join(folder, f"{os.path.splitext(r)[0]}_{n}{os.path.splitext(r)[1]}")) for r, n in wanted):
@@ -283,7 +251,7 @@ def from_csv(csv_path, only=None):
     """Make 3 versions of each file for every row with a movie_file. Files that are already there are skipped,
     so you can stop it with Ctrl+C and run it again."""
     with open(csv_path, newline="", encoding="utf-8-sig") as f:
-        rows = [r for r in csv.DictReader(f) if (r.get("movie") or "").strip()]
+        rows = [with_year(r) for r in csv.DictReader(f) if (r.get("movie") or "").strip()]
     base = os.path.dirname(os.path.abspath(csv_path))
     todo, missing = [], []
     for r in rows:

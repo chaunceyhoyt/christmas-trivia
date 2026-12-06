@@ -159,7 +159,9 @@ def list_media(folder):
     for g in sorted(groups.values(), key=lambda g: g["title"].lower()):
         # A movie counts only if a picture/sound/clip question uses its files: Christmas questions name the file
         # ("media/elf.png"); Movie Night lists start each movie with its file name (["the-lion-king",...).
-        in_game = any(f"media/{s}." in raw or f"media/clip-{s}." in raw or f'["{s}",' in raw for s in g["slugs"])
+        # Files may carry the year (aladdin-1992_1.png); the game's questions name the movie without it.
+        names = g["slugs"] | {re.sub(r"-(19|20)\d\d$", "", s) for s in g["slugs"]}
+        in_game = any(f"media/{s}." in raw or f"media/clip-{s}." in raw or f'["{s}",' in raw for s in names)
         # times.txt says which movie file each picture, sound and clip came from, and so which version it is.
         src = sorted(made_from(g["folder"])) if g["folder"] != folder else []
         years = sorted({file_year(p) for p in src} - {""})

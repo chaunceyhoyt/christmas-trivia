@@ -77,10 +77,24 @@
       const src = mediaSrc(q); if (!src) return;
       const kind = q[4].img ? "img" : q[4].video ? "video" : "audio", k = r.id + ":" + i;
       const dot = src.lastIndexOf("."), stem = src.slice(0, dot), ext = src.slice(dot);
-      const names = [src, ...[1, 2, 3].map(n => `${stem}_${n}${ext}`)];
-      if (kind === "img") names.push(...names.map(n => n.replace(/\.png$/i, ".jpg")).filter(n => !names.includes(n)));
+      /* Files can carry the movie's year (aladdin-1992_1.png), so remakes stay apart. Try the year of the version
+         this question is about first, then the plain name, then the only year on hand if there's just one. */
+      const slash = stem.lastIndexOf("/") + 1, dir = stem.slice(0, slash), base = stem.slice(slash).toLowerCase();
+      const yr = (window.MEDIA_YEARS || {})[base], stems = [];
+      if (yr && !base.endsWith("-" + yr)) stems.push(`${dir}${base}-${yr}`);
+      stems.push(stem);
+      if (!yr && mediaList) {
+        const re = new RegExp(`^${base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-((?:19|20)\\d\\d)_\\d\\.(png|jpg|mp3|mp4)$`), ys = new Set();
+        mediaList.forEach(f => { const m = re.exec(f); if (m) ys.add(m[1]); });
+        if (ys.size === 1) stems.push(`${dir}${base}-${[...ys][0]}`);
+      }
+      const namesFor = st => { const ns = [st + ext, ...[1, 2, 3].map(n => `${st}_${n}${ext}`)];
+        if (kind === "img") ns.push(...ns.map(n => n.replace(/\.png$/i, ".jpg")).filter(n => !ns.includes(n))); return ns; };
+      const names = stems.flatMap(namesFor);
       (mediaList ? Promise.resolve(names.map(n => mediaList.has(n.split("/").pop().toLowerCase()))) : Promise.all(names.map(n => exists(n, kind)))).then(res => {
-        const found = names.filter((n, j) => res[j]);
+        /* Use the first name (year first) that has any files. */
+        const st = stems.find(x => namesFor(x).some(n => res[names.indexOf(n)]));
+        const found = st ? namesFor(st).filter(n => res[names.indexOf(n)]) : [];
         /* Numbered versions win over the plain name, and a PNG over a JPG of the same version. */
         const numbered = found.filter(n => /_\d\.[a-z0-9]+$/i.test(n));
         let list = numbered.length ? numbered : found;

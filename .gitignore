@@ -8,3 +8,4 @@ assets/media/*
 !assets/media/README.md
 tools/movie-list.csv
 tools/trivia-media-list.csv
+tools/add-years-log-*.csv

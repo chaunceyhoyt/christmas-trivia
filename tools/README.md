@@ -51,6 +51,21 @@ python drop_movie.py --csv media-list.csv
 
 Same result as dropping each movie. Files already there are skipped, so you can stop with Ctrl+C and run it again later. Add `--movie elf` to do just one movie.
 
+## Put the year on your Trivia Media folders
+
+Double-click **`Add years to Trivia Media.bat`** once. It renames every movie folder and file to include the movie's release year, so different versions of a movie (the 1992 and 2019 Aladdin) can never get mixed up:
+
+```
+Aladdin\aladdin_1.png      ->  Aladdin (1992)\aladdin-1992_1.png
+Alien\clip-alien_2.mp4     ->  Alien (1979)\clip-alien-1979_2.mp4
+```
+
+- The year comes from the movie file each picture, sound and clip was made from (in the folder's `times.txt`), the folder's name, or the game's own list.
+- A folder with files from two versions is split into one folder per year.
+- It shows what it will do and asks before changing anything. Files whose year it can't work out are left alone and listed: put the year in that folder's name, like `Robin Hood (1973)`, and run it again.
+- It saves a log, so `python add_years.py --undo "<log file>"` puts everything back.
+- The game finds the renamed files by itself, and the drop tool names new files this way from now on. If you drop a movie whose folder hasn't been renamed yet, the drop tool renames that folder first.
+
 ## Make a list of your movies
 
 Double-click **`List my movies.bat`**.
