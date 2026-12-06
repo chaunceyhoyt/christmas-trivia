@@ -81,9 +81,23 @@ def which_movie(path, rows, real=None):
     if year:
         # Folders made before years were added ("Alien", alien_1.png) keep being used for the same movie.
         old = names_from_file(path)
-        if same_movie(movie_folder(old, OUT_ROOT), real or path, year):
+        game_movie = any(" ".join(words(r["movie"])) == " ".join(words(old["movie"])) for r in rows)
+        if not game_movie and same_movie(movie_folder(old, OUT_ROOT), real or path, year):
             return old
     return names_from_file(path, year)
+
+
+def explain(row, named, path, folder):
+    """Say which version a skipped movie was taken to be, so a remake can't be skipped by mistake unnoticed."""
+    year, game_year = file_year(named) or file_year(path), (row.get("year") or "").strip()
+    made = sorted(sources(folder))
+    if made:
+        print("  Its files were made from: " + " | ".join(made))
+    if game_year and not year:
+        print(f"  This file's name and folder have no year, so it counted as the game's {game_year} version.")
+        print(f"  If it's a different version, put the year in its folder name, like \"{row['movie']} (2019)\", and drop it again.")
+    elif game_year and year == game_year:
+        print(f"  It's the {year} version, the one the game's questions are about.")
 
 
 def sources(folder):
@@ -96,12 +110,12 @@ def sources(folder):
 
 
 def same_movie(folder, path, year):
-    """Is this existing folder for this version of the movie? Yes if it was made from this file or from a
+    """Is this existing folder for this version of the movie? Yes if it was made from this very file or from a
     file with the same year, or if there's no record of what it was made from."""
     if not os.path.isdir(folder):
         return False
     src = sources(folder)
-    return not src or path in src or any(file_year(s) in ("", year) for s in src)
+    return not src or path in src or any(file_year(s) == year for s in src)
 
 
 def stamp(t):
@@ -185,7 +199,8 @@ def do_movie(path, rows, row=None, root=None, name=None):
     # Skip quickly when this movie already has every file (handy when re-dropping a whole library).
     wanted = [(r.strip(), n) for col, _, _ in KINDS for r in [row.get(col) or ""] if r.strip() for n in range(1, CHOICES + 1)]
     if all(os.path.exists(os.path.join(folder, f"{os.path.splitext(r)[0]}_{n}{os.path.splitext(r)[1]}")) for r, n in wanted):
-        print(f"\n{row['movie']}: all done already, skipping")
+        print(f"\n{row['movie']}: all done already in {folder}, skipping")
+        explain(row, named, path, folder)
         return
     total = duration(path)
     print(f"\n{row['movie']}  ({os.path.basename(path)}, {fmt_time(total)} long)")
