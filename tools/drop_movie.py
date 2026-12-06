@@ -87,6 +87,43 @@ def which_movie(path, rows, real=None):
     return names_from_file(path, year)
 
 
+def move_other_version(row, folder):
+    """Move files made from a different year's movie out of a game movie's folder, into "Title (year)"."""
+    try:
+        with open(os.path.join(folder, "times.txt"), encoding="utf-8") as f:
+            lines = [ln.rstrip("\n").split("\t") for ln in f if ln.count("\t") >= 2]
+    except OSError:
+        return
+    keep, moved, year = [], {}, row["year"].strip()
+    bases = {os.path.splitext((row.get(c) or "").strip())[0]: c for c, _, _ in KINDS if (row.get(c) or "").strip()}
+    for ln in lines:
+        fn, src = ln[0], ln[2]
+        y = file_year(src)
+        m = re.match(r"^(?P<base>.+)_(?P<n>\d+)(?P<ext>\.\w+)$", fn)
+        if not y or y == year or not m or m["base"] not in bases or not os.path.exists(os.path.join(folder, fn)):
+            keep.append(ln)
+            continue
+        other = names_from_file(row["movie"] + ".mkv", y)
+        new_base = os.path.splitext(other["clip_mp4" if bases[m["base"]] == "clip_mp4" else "frame_png"])[0]
+        if bases[m["base"]] == "kid_frame_png":
+            new_base = "kid-" + new_base
+        dest = movie_folder(other, OUT_ROOT)
+        new = f"{new_base}_{m['n']}{m['ext']}"
+        if os.path.exists(os.path.join(dest, new)):
+            keep.append(ln)
+            continue
+        os.makedirs(dest, exist_ok=True)
+        shutil.move(os.path.join(folder, fn), os.path.join(dest, new))
+        moved.setdefault(dest, []).append("\t".join([new] + ln[1:]))
+    for dest, logs in moved.items():
+        with open(os.path.join(dest, "times.txt"), "a", encoding="utf-8") as f:
+            f.write("\n".join(logs) + "\n")
+        print(f"\nMoved {len(logs)} files made from another version of {row['movie']} to {dest}")
+    if moved:
+        with open(os.path.join(folder, "times.txt"), "w", encoding="utf-8") as f:
+            f.write("".join("\t".join(ln) + "\n" for ln in keep))
+
+
 def explain(row, named, path, folder):
     """Say which version a skipped movie was taken to be, so a remake can't be skipped by mistake unnoticed."""
     year, game_year = file_year(named) or file_year(path), (row.get("year") or "").strip()
@@ -196,6 +233,10 @@ def do_movie(path, rows, row=None, root=None, name=None):
     except OSError:
         print(f"\nCan't write to {folder}. Is the network drive on? Open it in File Explorer once, then try again.")
         return
+    # The game's own movie, but its folder was filled from another version (a 2019 Aladdin in the 1992 one's folder)?
+    # Move those files to that version's own folder, then make this version's.
+    if (row.get("year") or "").strip() and file_year(named) == row["year"].strip():
+        move_other_version(row, folder)
     # Skip quickly when this movie already has every file (handy when re-dropping a whole library).
     wanted = [(r.strip(), n) for col, _, _ in KINDS for r in [row.get(col) or ""] if r.strip() for n in range(1, CHOICES + 1)]
     if all(os.path.exists(os.path.join(folder, f"{os.path.splitext(r)[0]}_{n}{os.path.splitext(r)[1]}")) for r, n in wanted):
