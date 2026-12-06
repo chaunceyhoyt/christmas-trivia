@@ -1,6 +1,7 @@
 @echo off
 rem Double-click to run the game from this computer. Leave the window open during the party.
-cd /d "%~dp0"
+rem pushd (not cd) so this also works when the game folder is on a network drive (\\server\share).
+pushd "%~dp0"
 set PY=python
 where py >nul 2>nul && set PY=py
 %PY% --version >nul 2>nul || (
