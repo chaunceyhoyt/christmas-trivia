@@ -65,8 +65,30 @@ def find_movies(folder):
     return found
 
 
-def match_score(title, path):
-    """How well a file name fits a movie title. None if a word of the title is missing."""
+YEAR_BRACKET = re.compile(r"[\[(]\s*(19[0-9]\d|20[0-2]\d)\s*[\])]")
+YEAR_ANY = re.compile(r"(?<!\d)(19[0-9]\d|20[0-2]\d)(?!\d)")
+
+
+def file_year(path):
+    """The release year in a movie's file name or, failing that, its folder name: 'Aladdin (2019)/movie.mkv' -> '2019'.
+    A year in brackets wins; otherwise the last year in the name (Wonder.Woman.1984.2020.mkv -> 2020).
+    A number at the very start is part of the title (1917, 2001: A Space Odyssey), not the year."""
+    for part in (os.path.splitext(os.path.basename(path))[0], os.path.basename(os.path.dirname(path))):
+        m = YEAR_BRACKET.search(part)
+        if m:
+            return m.group(1)
+        found = [m.group(1) for m in YEAR_ANY.finditer(part) if m.start() > 0]
+        if found:
+            return found[-1]
+    return ""
+
+
+def match_score(title, path, year=""):
+    """How well a file name fits a movie title. None if a word of the title is missing,
+    or if both have a year and they differ (Aladdin 2019 is not the 1992 Aladdin)."""
+    fy = file_year(path) if year else ""
+    if year and fy and fy != str(year).strip():
+        return None
     need = [w for w in words(title) if w not in STOP]
     have = [w for w in words(os.path.splitext(os.path.basename(path))[0]) if w not in STOP and w not in JUNK]
     def same(h, w):
@@ -79,20 +101,20 @@ def match_score(title, path):
     return sum(0.2 if re.fullmatch(r"(19|20)\d\d", h) else 1.0 for h in extra)
 
 
-def best_fit(movies, titles):
+def best_fit(movies, titles):  # titles: (title, year) pairs
     """For each file, how well its best-fitting title matches, so a file goes to the title it fits best
     (Frosty The Snowman.mp4 belongs to Frosty the Snowman, not The Snowman)."""
     best = {}
     for p in movies:
-        scores = [sc for t in titles for sc in [match_score(t, p)] if sc is not None]
+        scores = [sc for t, y in titles for sc in [match_score(t, p, y)] if sc is not None]
         if scores:
             best[p] = min(scores)
     return best
 
 
-def auto_match(title, movies, best):
+def auto_match(title, movies, best, year=""):
     """Pick the movie file for a title. Returns (path, note)."""
-    scored = sorted((sc, p) for p in movies for sc in [match_score(title, p)] if sc is not None and sc <= best.get(p, 99) + 0.01)
+    scored = sorted((sc, p) for p in movies for sc in [match_score(title, p, year)] if sc is not None and sc <= best.get(p, 99) + 0.01)
     if not scored:
         return None, "no file found"
     if len(scored) > 1 and abs(scored[0][0] - scored[1][0]) < 0.01:
@@ -278,7 +300,7 @@ def main():
     # Only search folders you name with --movies. With full paths in movie_file, nothing needs searching.
     folders = args.movies or []
     movies = [m for folder in folders for m in find_movies(folder)]
-    best = best_fit(movies, {(r.get("movie") or "").strip() for r in rows if (r.get("movie") or "").strip()})
+    best = best_fit(movies, {((r.get("movie") or "").strip(), (r.get("year") or "").strip()) for r in rows if (r.get("movie") or "").strip()})
     if folders:
         print(f"Found {len(movies)} movie file{'s' if len(movies) != 1 else ''} in {', '.join(os.path.abspath(f) for f in folders)}")
     chosen, made, skipped, problems, missing = [], 0, 0, [], []
@@ -297,7 +319,7 @@ def main():
         elif not folders:
             continue  # no movie_file and no --movies folder to look in: skip this movie
         else:
-            movie, note = auto_match(name, movies, best)
+            movie, note = auto_match(name, movies, best, (row.get("year") or "").strip())
             if not movie:
                 (missing if note == "no file found" else problems).append(name if note == "no file found" else f"{name}: {note}")
                 continue

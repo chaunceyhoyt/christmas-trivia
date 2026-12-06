@@ -477,7 +477,7 @@ window.ROUNDS = [
 ["Listen! Which movie?","A Christmas Story",["Christmas Vacation","Scrooged","Home Alone"],"Jean Shepherd narrates as grown-up Ralphie.",{audio:"assets/media/a-christmas-story.mp3"}],
 ["Listen! Which movie?","Christmas Vacation",["Deck the Halls","Christmas with the Kranks","Home Alone"],"Randy Quaid plays Cousin Eddie.",{audio:"assets/media/christmas-vacation.mp3"}],
 ["Listen! Which movie?","Die Hard",["Lethal Weapon","Die Hard 2","Violent Night"],"Alan Rickman plays Hans Gruber.",{audio:"assets/media/die-hard.mp3"}],
-["Listen! Which movie?","How the Grinch Stole Christmas",["Rudolph the Red-Nosed Reindeer","Frosty the Snowman","Elf"],"Boris Karloff voices the Grinch in the 1966 cartoon.",{audio:"assets/media/grinch.mp3"}],
+["Listen! Which movie?","How the Grinch Stole Christmas",["Rudolph the Red-Nosed Reindeer","Frosty the Snowman","Elf"],"Jim Carrey sings “You’re a Mean One, Mr. Grinch” in this 2000 movie.",{audio:"assets/media/grinch.mp3"}],
 ["Listen! Which movie?","The Polar Express",["Arthur Christmas","Klaus","The Christmas Chronicles"],"Josh Groban sings “Believe” over the end credits.",{audio:"assets/media/polar-express.mp3"}],
 ["Listen! Which movie?","The Nightmare Before Christmas",["Corpse Bride","Gremlins","Beetlejuice"],"Chris Sarandon is Jack’s speaking voice.",{audio:"assets/media/nightmare-before-christmas.mp3"}],
 ["Listen! Which movie?","Jingle All the Way",["The Santa Clause","Toy Story","Kindergarten Cop"],"Arnold Schwarzenegger plays Howard Langston.",{audio:"assets/media/jingle-all-the-way.mp3"}],

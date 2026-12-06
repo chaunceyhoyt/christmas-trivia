@@ -15,7 +15,7 @@ import re
 import shlex
 import sys
 
-from make_media import JUNK, VIDEO_EXT, words
+from make_media import JUNK, VIDEO_EXT, file_year, words
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "movie-list.csv")
@@ -129,6 +129,14 @@ def is_media_folder(folder):
     return False
 
 
+def made_from(movie_folder):
+    try:
+        with open(os.path.join(movie_folder, "times.txt"), encoding="utf-8") as f:
+            return {ln.rstrip("\n").split("\t")[2] for ln in f if ln.count("\t") >= 2}
+    except OSError:
+        return set()
+
+
 def list_media(folder):
     raw = ""
     for f in GAME_FILES:
@@ -152,13 +160,25 @@ def list_media(folder):
         # A movie counts only if a picture/sound/clip question uses its files: Christmas questions name the file
         # ("media/elf.png"); Movie Night lists start each movie with its file name (["the-lion-king",...).
         in_game = any(f"media/{s}." in raw or f"media/clip-{s}." in raw or f'["{s}",' in raw for s in g["slugs"])
-        rows.append({"title": g["title"], "pictures": g["pictures"], "sounds": g["sounds"], "clips": g["clips"],
-                     "in_game": "yes" if in_game else "no", "folder": g["folder"]})
+        # times.txt says which movie file each picture, sound and clip came from, and so which version it is.
+        src = sorted(made_from(g["folder"])) if g["folder"] != folder else []
+        years = sorted({file_year(p) for p in src} - {""})
+        if not years and g["folder"] != folder and file_year(os.path.join(g["folder"], "x")):
+            years = [file_year(os.path.join(g["folder"], "x"))]  # "Aladdin (2019)" with no times.txt
+        rows.append({"title": g["title"], "year": ", ".join(years), "file_name": ", ".join(sorted(g["slugs"])),
+                     "pictures": g["pictures"], "sounds": g["sounds"], "clips": g["clips"], "in_game": "yes" if in_game else "no",
+                     "note": "mixed versions: " + " and ".join(years) if len(years) > 1 else "",
+                     "made_from": " | ".join(src), "folder": g["folder"]})
     with open(MEDIA_OUT, "w", newline="", encoding="utf-8-sig") as f:
-        w = csv.DictWriter(f, fieldnames=["title", "pictures", "sounds", "clips", "in_game", "folder"])
+        w = csv.DictWriter(f, fieldnames=["title", "year", "file_name", "pictures", "sounds", "clips", "in_game", "note", "made_from", "folder"])
         w.writeheader()
         w.writerows(rows)
     have = sum(r["in_game"] == "yes" for r in rows)
+    mixed = [r["title"] for r in rows if r["note"]]
+    if mixed:
+        print("\nThese folders have files from two versions of the movie (like the 1992 and 2019 Aladdin):")
+        print("  " + ", ".join(mixed))
+        print("  Delete the folder's files for the version you don't want, then drop that movie again.")
     print(f"\nFound {len(rows)} movies with trivia files. {have} are already used by the game's questions, {len(rows) - have} aren't yet.")
     print(f"Saved the list to {MEDIA_OUT}")
     print("Send that file (or paste its contents) back to get questions for the rest.")

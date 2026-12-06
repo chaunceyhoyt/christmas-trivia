@@ -28,7 +28,7 @@ import shutil
 import sys
 
 from make_media import (DARK_LEVEL, DEFAULT_OUT, HERE, VIDEO_EXT, brightness, duration, fmt_time, grab_frame,
-                        make_clip, make_sound, match_score, need, parse_time, words, JUNK)
+                        make_clip, make_sound, match_score, need, parse_time, words, file_year, JUNK)
 
 def party_media_folder():
     """The media folder from party/settings.ini (like a network drive), if one is set. Finished files go there."""
@@ -57,25 +57,51 @@ def load_rows():
         return [r for r in csv.DictReader(f) if (r.get("movie") or "").strip()]
 
 
-def names_from_file(path):
-    """Game-style names from the file name: Elf (2003) 1080p.mkv -> elf.png, elf.mp3, clip-elf.mp4."""
+def names_from_file(path, year=""):
+    """Game-style names from the file name, with the release year so remakes get their own folder and files:
+    Aladdin (2019) 1080p.mkv -> folder "Aladdin (2019)", aladdin-2019.png, aladdin-2019.mp3, clip-aladdin-2019.mp4."""
     ws = [w for w in words(os.path.splitext(os.path.basename(path))[0])
           if w not in JUNK and not re.fullmatch(r"(19|20)\d\d", w)]
     if not ws:
         ws = ["movie"]
-    slug = "-".join(ws)
-    title = " ".join(w.capitalize() for w in ws)
+    slug = "-".join(ws) + (f"-{year}" if year else "")
+    title = " ".join(w.capitalize() for w in ws) + (f" ({year})" if year else "")
     return {"movie": title, "frame_png": slug + ".png", "sound_mp3": slug + ".mp3", "clip_mp4": "clip-" + slug + ".mp4"}
 
 
-def which_movie(path, rows):
+def which_movie(path, rows, real=None):
     """Use the game's own names if this is a movie the game already knows (so it finds the files),
     otherwise make names from the file name. Never asks."""
-    scored = sorted((sc, i) for i, r in enumerate(rows) for sc in [match_score(r["movie"], path)] if sc is not None)
-    # Only a near-exact title match counts (a year is fine, but Home Alone 3 is not Home Alone).
+    scored = sorted((sc, i) for i, r in enumerate(rows) for sc in [match_score(r["movie"], path, r.get("year") or "")] if sc is not None)
+    # Only a near-exact title match counts (a year is fine, but Home Alone 3 is not Home Alone),
+    # and the year has to agree when both have one (the 2019 Aladdin is not the game's 1992 Aladdin).
     if scored and scored[0][0] <= 0.5 and (len(scored) == 1 or scored[1][0] - scored[0][0] > 0.01):
         return rows[scored[0][1]]
-    return names_from_file(path)
+    year = file_year(path)
+    if year:
+        # Folders made before years were added ("Alien", alien_1.png) keep being used for the same movie.
+        old = names_from_file(path)
+        if same_movie(movie_folder(old, OUT_ROOT), real or path, year):
+            return old
+    return names_from_file(path, year)
+
+
+def sources(folder):
+    """The movie files a folder's pictures, sounds and clips were made from, from its times.txt."""
+    try:
+        with open(os.path.join(folder, "times.txt"), encoding="utf-8") as f:
+            return {ln.rstrip("\n").split("\t")[2] for ln in f if ln.count("\t") >= 2}
+    except OSError:
+        return set()
+
+
+def same_movie(folder, path, year):
+    """Is this existing folder for this version of the movie? Yes if it was made from this file or from a
+    file with the same year, or if there's no record of what it was made from."""
+    if not os.path.isdir(folder):
+        return False
+    src = sources(folder)
+    return not src or path in src or any(file_year(s) in ("", year) for s in src)
 
 
 def stamp(t):
@@ -149,7 +175,7 @@ def do_movie(path, rows, row=None, root=None, name=None):
         return
     # When a folder was dropped, its name ("Alien (1979)") is a better guide than the file name ("movie.mkv").
     named = os.path.join(os.path.dirname(path), name + os.path.splitext(path)[1]) if name else path
-    row = row or which_movie(named, rows)
+    row = row or which_movie(named, rows, path)
     folder = movie_folder(row, root or OUT_ROOT)
     try:
         os.makedirs(folder, exist_ok=True)

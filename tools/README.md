@@ -37,7 +37,7 @@ Check it worked: `ffmpeg -version` and `python --version` (on a Mac, `python3 --
 3. Open the folder, look and listen, and **delete any you don't like**. That's it: the game plays one of the ones left at random each time.
 4. Want more? Drop the same movie again. It only makes the numbers that are missing, so the ones you kept are never replaced.
 
-Names come from the game's list (`media-list.csv`) when the game knows the movie, otherwise from the file name (`My Movie (2004).mkv` becomes `my-movie_1.png`). A movie takes about a minute. Press **Ctrl+C** to stop.
+Names come from the game's list (`media-list.csv`) when the game knows the movie and the year matches, otherwise from the file name. The release year is kept, so remakes don't get mixed up: `Aladdin (2019).mkv` goes in a folder called `Aladdin (2019)` as `aladdin-2019_1.png`, apart from the game's 1992 Aladdin. The year comes from the file name or its folder name (`Aladdin (2019)\movie.mkv` works). Folders you made before years were added (like `Alien`) keep being used for the same movie. A movie takes about a minute. Press **Ctrl+C** to stop.
 
 **Old files named with the time, like `elf_2 (0-52-13).png`?** Run `python drop_movie.py --tidy "C:\path\to\that\folder"` to rename them to `elf_2.png`, in place.
 
@@ -55,7 +55,7 @@ Same result as dropping each movie. Files already there are skipped, so you can 
 
 Double-click **`List my movies.bat`**.
 
-- **Press Enter** to list your **Trivia Media** folder (the `media_folder` in `party\settings.ini`). You get **`trivia-media-list.csv`** with every movie you've made files for, how many pictures, sounds and clips each has, and whether the game already has questions that use them (`in_game`).
+- **Press Enter** to list your **Trivia Media** folder (the `media_folder` in `party\settings.ini`). You get **`trivia-media-list.csv`** with every movie you've made files for, how many pictures, sounds and clips each has, and whether the game already has questions that use them (`in_game`). It also shows each movie's **year** (read from the movie file its pictures came from) and warns you about any folder that mixes two versions of a movie.
 - **Or drag your movies folder** into the window (or onto the .bat) to list every movie you own. It skips TV episodes, samples, trailers and extras, and writes **`movie-list.csv`** with each movie's title, year and `in_game`.
 
 Send either file back to get questions written for the movies marked `no`.
