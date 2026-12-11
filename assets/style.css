@@ -837,3 +837,8 @@ body.theme-movies .code, body.theme-movies .join-tag .code { color: var(--cran);
 .listing.full .choices.strip .ch { min-height: 0; padding: .7vh .8vw; }
 .listing.full .choices.strip .ctext { font-size: clamp(.9rem, 1.3vw, 1.5rem); padding-right: 2.6vw; }
 .listing.full .choices.strip .letter { width: clamp(1.8rem, 2.4vw, 2.8rem); height: clamp(1.8rem, 2.4vw, 2.8rem); font-size: clamp(1rem, 1.4vw, 1.6rem); }
+
+/* Restore a saved game */
+.restore .restore-list { display: grid; gap: 1vh; margin: 1.5vh 0; max-height: 50vh; overflow: auto; }
+.restore .restore-list .btn { text-align: left; line-height: 1.35; }
+.h-players li button.sc { font-size: 1rem; white-space: nowrap; }

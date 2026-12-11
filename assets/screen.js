@@ -19,14 +19,50 @@
       rid: null, order: [], qi: 0, phase: "lobby", choices: [], correct: -1, ans: {}, res: null, scored: {},
       tEnd: 0, tLimit: 20, qOpenAt: 0, readMs: 0, stepAt: 0, epoch: 0, golden: -1, silly: "",
       showScores: false, roundStart: {}, alarmAt: 0, queue: [], auto: true, surprise: false, kid: false,
-      paused: false, pausedAt: 0, lastKind: "", hold: false, theme: "movies", playNow: false, breakSec: 20, drawings: {}, drawSeq: 0, stats: {}, finale: null, gif: null, fib: null };
+      paused: false, pausedAt: 0, lastKind: "", hold: false, theme: "movies", playNow: false, breakSec: 20, drawings: {}, drawSeq: 0, stats: {}, finale: null, gif: null, fib: null, lastKey: "", lastLabel: "" };
   }
   let G = null, photos = {};
   try { G = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
   try { photos = JSON.parse(localStorage.getItem(PKEY) || "{}") || {}; } catch (e) {}
   G = G && G.code ? Object.assign(fresh(), G) : fresh();
   G.showScores = false;
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) {} backupSoon(); };
+  /* Backups: when the party server runs the game, it also keeps a copy of each game in party/saves,
+     so scores survive a crash, a cleared browser or an accidental "New game". */
+  const canBackup = /^https?:$/.test(location.protocol) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  let backupT = 0, saves = [];
+  function backupNow(e) {
+    clearTimeout(backupT); backupT = 0;
+    if (!canBackup || !G || !Object.keys(G.players).length) return;
+    const body = JSON.stringify(G);
+    /* Closing the page only lets small requests through (keepalive tops out at 64 KB). */
+    fetch("/party-save", { method: "POST", keepalive: !!e && body.length < 60000, headers: { "Content-Type": "application/json" }, body }).catch(() => {});
+  }
+  function backupSoon() { if (canBackup && !backupT) backupT = setTimeout(backupNow, 1500); }
+  addEventListener("pagehide", backupNow);
+  function loadSaves() {
+    if (!canBackup) return;
+    fetch("/party-saves.json", { cache: "no-store" }).then(r => r.json()).then(j => { saves = (j.saves || []).slice(0, 8); render(); publish(); }).catch(() => {});
+  }
+  async function restoreSave(id) {
+    if (!canBackup || !/^[A-Z]{4}$/.test(id || "")) return;
+    let g; try { g = await (await fetch(`/party-saves/${id}.json`, { cache: "no-store" })).json(); } catch (e) { return; }
+    if (!g || !g.code || typeof g.players !== "object") return;
+    /* Tell a connected host phone where the game went, then pick up the saved game (and its code and PIN,
+       so the players' phones reconnect by themselves). It starts at intermission. */
+    if (host) host.send("moved", { code: g.code, pin: g.pin });
+    backupNow(); stopMedia(); showRestore = false;
+    G = Object.assign(fresh(), g, { ans: {}, paused: false, showScores: true, playNow: false });
+    toMenu(); G.hold = true; G.stepAt = 0;
+    save(); connect(); render(); publish();
+  }
+  function undoLast() {
+    const prev = G.scored[G.lastKey]; if (!prev) return;
+    Object.entries(prev.d || {}).forEach(([pid, d]) => { if (G.players[pid]) G.players[pid].score -= d; });
+    Object.entries(prev.s || {}).forEach(([pid, s]) => { if (G.players[pid]) G.players[pid].streak = s; });
+    if (G.phase === "reveal" && G.res) Object.values(G.res).forEach(x => { x.d = 0; });
+    delete G.scored[G.lastKey]; G.lastKey = ""; G.lastLabel = "";
+  }
   const savePhotos = () => { try { localStorage.setItem(PKEY, JSON.stringify(photos)); } catch (e) {} };
   save();
   const cur = () => (G.rid ? byId[G.rid] : null);
@@ -279,6 +315,11 @@
       case "playNow": playNow(); break;
       case "scores": G.showScores = !G.showScores; break;
       case "adj": if (G.players[m.pid]) G.players[m.pid].score += Math.max(-500, Math.min(500, m.d | 0)); break;
+      case "setScore": if (G.players[m.pid] && Number.isFinite(+m.v)) G.players[m.pid].score = Math.max(-99999, Math.min(999999, Math.round(+m.v))); break;
+      case "undoLast": undoLast(); break;
+      case "zeroScores": Object.values(G.players).forEach(p => { p.score = 0; p.streak = 0; }); G.roundStart = {}; G.scored = {}; G.lastKey = ""; G.lastLabel = ""; break;
+      case "restore": restoreSave(m.id); return;
+      case "saves": loadSaves(); break;
       case "kick": kick(m.pid); break;
       case "mute": SFX.setMuted(!!m.on); break;
       case "music": SFX.setMusic(!!m.on); break;
@@ -335,7 +376,8 @@
       secret: q ? { answer: G.correct >= 0 ? G.choices[G.correct] : q[1], correct: G.correct, note: q[3] || "", q: q[0], choices: G.choices, ans: G.ans } : null,
       rounds: TR().map(x => ({ id: x.id, title: x.title, kind: x.kind, n: x.kind === "draw" || x.kind === "fib" ? 1 : x.kind === "gif" ? (GIFKEY ? 1 : 0) : howMany(x) ? Math.min(howMany(x), playable(x).length) : playable(x).length, total: x.qs.length, played: G.played.includes(x.id),
         c1: x.c1 || "", timer: timerFor(x), extra: !!x.extra })),
-      queue: G.queue.slice(), surprise: G.surprise, themes: THEME_ORDER.map(k => ({ id: k, name: THEMES[k].name, emoji: THEMES[k].emoji })), muted: SFX.muted, music: SFX.musicOn,
+      queue: G.queue.slice(), surprise: G.surprise, lastLabel: G.lastKey && G.scored[G.lastKey] ? G.lastLabel : "",
+      saves: saves.filter(x => x.id !== G.code), backups: canBackup, themes: THEME_ORDER.map(k => ({ id: k, name: THEMES[k].name, emoji: THEMES[k].emoji })), muted: SFX.muted, music: SFX.musicOn,
       hasMusic: SFX.has("music_lobby") || SFX.has("music_think")
     }));
   }
@@ -587,7 +629,7 @@
     const deltas = {};
     Object.entries(res).forEach(([pid, x]) => { if (r.kind === "kid") x.d = Math.max(0, x.d); G.players[pid].score += x.d; deltas[pid] = x.d; });
     if (!prev) tally(res, artist);
-    G.scored[key] = { d: deltas, s: oldStreak }; G.res = res; G.phase = "reveal"; G.tEnd = 0;
+    G.scored[key] = { d: deltas, s: oldStreak }; G.lastKey = key; G.lastLabel = `${r.title}, question ${G.qi + 1}`; G.res = res; G.phase = "reveal"; G.tEnd = 0;
     G.stepAt = Date.now() + HOLD.reveal + (q[3] ? HOLD.note : 0);
     SFX.play("correct");
     if (Object.values(res).some(x => x.streak >= 3)) SFX.play("streak", 1.1);
@@ -1155,6 +1197,16 @@
     if (G.phase === "alarm" && cur()) html += vAlarm();
     if (G.showScores) html += `<div class="modal"><div class="modal-card">${race(T().race, false)}</div></div>`;
     if (G.paused) html += `<div class="pause-card doily"><b>Paused</b><span>${esc(T().pause)}</span></div>`;
+    if (showRestore) {
+      const when = t => new Date(t).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+      const list = saves.filter(x => x.id !== G.code);
+      html += `<div class="modal"><div class="modal-card doily restore"><h2>Restore a saved game</h2>
+        <p>Every game is saved on this computer as you play. Pick one to carry on with its players and scores.
+          Players’ phones reconnect by themselves. It starts at intermission.</p>
+        ${list.length ? `<div class="restore-list">${list.map(x => `<button class="btn" data-k="restore:${x.id}"><b>Game ${x.id}</b> · ${esc(when(x.when))} · ${x.n} players<br><span class="small">${esc(x.top)}</span></button>`).join("")}</div>`
+          : `<p class="small">No other saved games yet.</p>`}
+        <button class="btn" data-k="restorelist">Close</button></div></div>`;
+    }
     if (showHostQr) html += `<div class="modal" data-k="closeqr"><div class="modal-card doily"><h2>Host controller</h2>
       <p>Scan this with <b>your</b> phone. Keep it away from the guests: it has the host PIN.</p>
       ${qr(hostUrl()) ? `<img src="${qr(hostUrl())}" alt="QR code for the host controller">` : ""}
@@ -1179,7 +1231,7 @@
     const ps = sorted().filter(p => p.id !== artistNow());
     return ps.map(p => `<span class="t-item${G.ans[p.id] ? " in" : ""}">${ornament(pl(p.id))}<span>${esc(p.name)}</span></span>`).join("");
   }
-  let showHostQr = false, showPicker = false, resetArmed = false, resetT = 0, soundOn = false, pads = 0;
+  let showHostQr = false, showPicker = false, showRestore = false, resetArmed = false, resetT = 0, soundOn = false, pads = 0;
   const last = {};
   function put(sel, html) { if (last[sel] === html) return false; last[sel] = html; $(sel).innerHTML = html; return true; }
   function renderTray() {
@@ -1206,7 +1258,7 @@
       <span class="right"><span>${pads ? "🎮 A choose · B close · Start pause · View scores · Y rounds · LB/RB back/next" : "Space next · ← back · P pause · S scores · R rounds · A surprise"}</span>
       <button data-k="picker">Rounds</button>
       <button data-k="hostqr">Host QR</button><button data-k="mute">${SFX.muted ? "Sound off" : "Sound on"}</button>
-      <button data-k="reset">${resetArmed ? "Click again: new game" : "New game"}</button></span>`);
+      ${canBackup ? `<button data-k="restorelist">Restore</button>` : ""}<button data-k="reset">${resetArmed ? "Click again: new game" : "New game"}</button></span>`);
     markPad();
   }
   function render() {
@@ -1234,18 +1286,20 @@
       case "closeqr": showHostQr = false; break;
       case "picker": showPicker = !showPicker; showHostQr = false; break;
       case "closepicker": showPicker = false; break;
+      case "restorelist": showRestore = !showRestore; showPicker = false; showHostQr = false; if (showRestore) loadSaves(); break;
       case "playnow": showPicker = false; playNow(); break;
       case "finale": showPicker = false; startFinale(); break;
       case "localjoin": addLocal(); break;
       case "localdrop": dropLocal(); break;
       case "kid": G.kid = !G.kid; G.queue = []; G.playNow = false; break;
       case "replay": replayMedia(); break;
-      case "close": if (showPicker || showHostQr) { showPicker = false; showHostQr = false; } else if (G.showScores) G.showScores = false; else return; break;
+      case "close": if (showPicker || showHostQr || showRestore) { showPicker = false; showHostQr = false; showRestore = false; } else if (G.showScores) G.showScores = false; else return; break;
       case "mute": SFX.setMuted(!SFX.muted); break;
       case "reset":
         if (!resetArmed) { resetArmed = true; clearTimeout(resetT); resetT = setTimeout(() => { resetArmed = false; renderFoot(); }, 4000); renderFoot(); return; }
-        resetArmed = false; stopMedia(); G = fresh(); photos = {}; savePhotos(); save(); connect(); break;
+        resetArmed = false; backupNow(); stopMedia(); G = fresh(); photos = {}; savePhotos(); save(); connect(); break;
       default:
+        if (k.startsWith("restore:")) { restoreSave(k.slice(8)); return; }
         if (k.startsWith("ans:")) { localAnswer(0, +k.slice(4)); return; }
         if (k.startsWith("theme:")) { setTheme(k.slice(6)); break; }
         if (k.startsWith("play:")) { showPicker = false; G.hold = false; pick(k.slice(5)); break; }
@@ -1360,7 +1414,7 @@
   requestAnimationFrame(pollPads);
 
   $("#lightsTop").innerHTML = stringLights(28);
-  connect();
+  connect(); loadSaves(); setInterval(loadSaves, 60000);
   loadMediaList().then(probeMedia);
   let fireOk = false;
   { const v = document.createElement("video"); v.preload = "metadata"; v.onloadedmetadata = () => { fireOk = true; render(); }; v.src = "assets/media/fireplace.mp4"; }

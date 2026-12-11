@@ -51,6 +51,13 @@ If the TV laptop reloads, the game picks up where it left off. **New game** at t
 - The Final Reel and Yippee-Ki-Yay are double points. Rudolph and Wet Bandits take points for wrong answers, the Grinch steals from the leader, Turbo Time gives the fastest right answer +200, Snow Day pays 25 just for answering. Kid rounds never take points away.
 - Use **−100 / +100** next to any player on the host controller for dares, ties or arguments.
 
+### Fixing scores and saved games
+
+- **Change a score:** on the host controller, use **−100 / +100**, or tap a player’s score to type a new one.
+- **Undo the last question:** “Undo the points from …” takes back everything the last question gave or took (for a wrong answer key or a glitch).
+- **Reset everyone’s score to 0:** keeps the players, clears the points. Tap twice to confirm.
+- **Saved games:** the big screen keeps the game in its browser, so a refresh or a browser crash loses nothing. When you run it with `Start party.bat`, the party computer also keeps a copy of every game in `party/saves` (the last 20). If the browser loses everything or someone clicks **New game** by mistake, use **Restore** at the bottom of the big screen, or **Saved games** on the host controller. The game comes back at intermission with the same code, so phones reconnect by themselves, and the host controller follows it.
+
 ## Themes, Play now and game controllers
 
 **Themes.** The lobby (and the host phone) has a theme switch: **🎬 Movie Night**, all kinds of movies, and **🎄 Christmas**. The theme changes the questions, the party games, the surprise rounds, the kid rounds, the avatars, the GIF searches and the whole look. Movie Night questions are in `assets/questions-movies.js`. Christmas questions are in `assets/questions.js`. A new theme is a new questions file, one entry in `THEMES` in `assets/net.js`, and a few lines of CSS under `body.theme-<name>`.

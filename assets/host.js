@@ -10,7 +10,10 @@
 
   function connect() {
     if (ch) ch.close();
-    ch = Net.open("xmas-" + code.toLowerCase() + "-" + pin, { hoststate: h => { if (h && typeof h === "object") { H = h; seen = gotAt = Date.now(); render(); } } },
+    ch = Net.open("xmas-" + code.toLowerCase() + "-" + pin, { hoststate: h => { if (h && typeof h === "object") { H = h; seen = gotAt = Date.now(); render(); } },
+      /* The big screen restored a saved game with a different code: follow it there. */
+      moved: m => { if (!m || !/^[A-Z]{4}$/.test(m.code || "") || !/^\d{4}$/.test(m.pin || "")) return;
+        code = m.code; pin = m.pin; history.replaceState(null, "", "?g=" + code + "#" + pin); H = null; setTimeout(connect, 300); render(); } },
       st => { if (st === "SUBSCRIBED") ch.send("hello", {}); render(); });
   }
   setInterval(() => { if (ch && Date.now() - seen > 6000) ch.send("hello", {}); renderHead(); tick(); }, 1000);
@@ -136,9 +139,17 @@
       ${!H.kid ? section("KID ROUNDS 🧸", by("kid")) : ""}
       ${section("TIEBREAKERS", extra)}
       <p class="h-sec">PLAYERS (${H.players.length})</p>
-      <ul class="h-players">${H.players.map(p => `<li>${ornament({ id: p.id, av: p.ph ? "📸" : p.av }, "tiny")}<span class="nm">${esc(p.name)}</span><span class="sc">${p.score}</span>
+      <ul class="h-players">${H.players.map(p => `<li>${ornament({ id: p.id, av: p.ph ? "📸" : p.av }, "tiny")}<span class="nm">${esc(p.name)}</span><button class="sc" data-set="${esc(p.id)}" title="Type a new score">${p.score} ✎</button>
         <button data-adj="${esc(p.id)}" data-d="-100">−100</button><button data-adj="${esc(p.id)}" data-d="100">+100</button>
         <button class="x" data-kick="${esc(p.id)}">${kickArm === p.id ? "Sure?" : "✕"}</button></li>`).join("") || `<li><span class="nm">Nobody has joined yet.</span></li>`}</ul>
+      <p class="small">Tap a score to type a new one.</p>
+      <p class="h-sec">FIX THE SCORES</p>
+      <button class="btn big-btn" data-arm="undo"${H.lastLabel ? "" : " disabled"}>${kickArm === "undo" ? "Tap again to take the points back" : H.lastLabel ? `↩ Undo the points from ${esc(H.lastLabel)}` : "↩ Undo last question’s points"}</button>
+      <button class="btn big-btn" data-arm="zero"${H.players.length ? "" : " disabled"}>${kickArm === "zero" ? "Tap again: everyone back to 0" : "Reset everyone’s score to 0"}</button>
+      ${H.backups ? `<p class="h-sec">SAVED GAMES</p>
+      <p class="small">The party computer saves every game as you play. If the big screen crashed or someone started a new game by mistake, pick the game to bring back its players and scores.</p>
+      ${(H.saves || []).map(x => `<button class="btn big-btn" data-arm="r:${esc(x.id)}">${kickArm === "r:" + x.id ? `Tap again to restore game ${esc(x.id)}` : `Game ${esc(x.id)} · ${x.n} players<br><span class="small">${esc(x.top)}</span>`}</button>`).join("") || `<p class="small">No other saved games yet.</p>`}
+      <button class="btn" data-c="saves">Refresh the list</button>` : ""}
       <p class="h-sec">BIG SCREEN</p>
       <div class="h-row"><button class="btn" data-c="mute">${H.muted ? "Turn sound on" : "Mute sound"}</button>
         <button class="btn" data-c="music"${H.hasMusic ? "" : " disabled"}>${!H.hasMusic ? "No music files" : H.music ? "Music off" : "Music on"}</button>
@@ -172,7 +183,7 @@
     if (b) { cmd("breakSec", { s: +b.dataset.brk }); return; }
     const th = e.target.closest("[data-theme]");
     if (th) { cmd("theme", { id: th.dataset.theme }); return; }
-    const t = e.target.closest("[data-c],[data-q],[data-now],[data-adj],[data-kick],[data-unq],[data-up]");
+    const t = e.target.closest("[data-c],[data-q],[data-now],[data-adj],[data-kick],[data-unq],[data-up],[data-set],[data-arm]");
     if (!t || t.disabled) return;
     if (t.dataset.c) {
       const c = t.dataset.c;
@@ -185,6 +196,18 @@
     else if (t.dataset.unq) cmd("unqueue", { i: +t.dataset.unq });
     else if (t.dataset.up) cmd("qup", { i: +t.dataset.up });
     else if (t.dataset.adj) cmd("adj", { pid: t.dataset.adj, d: +t.dataset.d });
+    else if (t.dataset.set) {
+      const p = H.players.find(x => x.id === t.dataset.set); if (!p) return;
+      const v = prompt(`New score for ${p.name}:`, p.score);
+      if (v !== null && v.trim() !== "" && Number.isFinite(+v)) cmd("setScore", { pid: p.id, v: Math.round(+v) });
+    }
+    else if (t.dataset.arm) {
+      const a = t.dataset.arm;
+      if (kickArm !== a) { kickArm = a; clearTimeout(kickT); kickT = setTimeout(() => { kickArm = ""; render(); }, 4000); render(); return; }
+      kickArm = ""; clearTimeout(kickT);
+      if (a === "undo") cmd("undoLast"); else if (a === "zero") cmd("zeroScores"); else if (a.startsWith("r:")) cmd("restore", { id: a.slice(2) });
+      render();
+    }
     else if (t.dataset.kick) {
       if (kickArm !== t.dataset.kick) { kickArm = t.dataset.kick; clearTimeout(kickT); kickT = setTimeout(() => { kickArm = ""; render(); }, 3000); render(); return; }
       kickArm = ""; cmd("kick", { pid: t.dataset.kick });

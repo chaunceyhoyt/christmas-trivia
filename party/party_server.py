@@ -90,6 +90,25 @@ def media_file(name):
     return _index["files"].get(key)
 
 
+SAVES = os.path.join(HERE, "saves")
+KEEP_SAVES = 20
+
+
+def save_list():
+    """Newest first: one backup file per game code."""
+    out = []
+    for f in glob.glob(os.path.join(SAVES, "game-*.json")):
+        try:
+            with open(f, encoding="utf-8") as fh:
+                g = json.load(fh)
+            ps = sorted((g.get("players") or {}).values(), key=lambda p: -(p.get("score") or 0))
+            out.append({"id": g.get("code"), "when": int(os.path.getmtime(f) * 1000), "n": len(ps),
+                        "top": ", ".join(f"{p.get('name', '?')} {p.get('score', 0)}" for p in ps[:3])})
+        except (OSError, ValueError, AttributeError):
+            continue
+    return sorted(out, key=lambda x: -x["when"])
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=ROOT, **kw)
@@ -120,7 +139,60 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_error(404)
         return None
 
+    def from_this_pc(self):
+        """Backups are only for the big screen on this computer. Requests through the public address
+        (the Cloudflare tunnel) also come from 127.0.0.1, but carry Cloudflare's headers."""
+        if any(h.lower().startswith("cf-") or h.lower() == "x-forwarded-for" for h in self.headers.keys()):
+            return False
+        return self.client_address[0] in ("127.0.0.1", "::1")
+
+    def send_json(self, obj, code=200):
+        body = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        if self.path.split("?")[0] != "/party-save" or not self.from_this_pc():
+            return self.send_json({"ok": False}, 403)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            if n <= 0 or n > 8_000_000:
+                raise ValueError
+            g = json.loads(self.rfile.read(n).decode("utf-8"))
+            code = str(g.get("code") or "")
+            if not re.fullmatch(r"[A-Z]{4}", code) or not isinstance(g.get("players"), dict):
+                raise ValueError
+        except (ValueError, UnicodeDecodeError):
+            return self.send_json({"ok": False}, 400)
+        os.makedirs(SAVES, exist_ok=True)
+        path = os.path.join(SAVES, f"game-{code}.json")
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(g, fh)
+        os.replace(tmp, path)
+        for old in sorted(glob.glob(os.path.join(SAVES, "game-*.json")), key=os.path.getmtime)[:-KEEP_SAVES]:
+            try:
+                os.remove(old)
+            except OSError:
+                pass
+        self.send_json({"ok": True})
+
     def do_GET(self):
+        bare = self.path.split("?")[0]
+        if bare == "/party-saves.json" or bare.startswith("/party-saves/"):
+            if not self.from_this_pc():
+                return self.send_json({"ok": False}, 403)
+            if bare == "/party-saves.json":
+                return self.send_json({"saves": save_list()})
+            m = re.fullmatch(r"/party-saves/([A-Z]{4})\.json", bare)
+            path = m and os.path.join(SAVES, f"game-{m.group(1)}.json")
+            if not path or not os.path.isfile(path):
+                return self.send_json({"ok": False}, 404)
+            with open(path, encoding="utf-8") as fh:
+                return self.send_json(json.load(fh))
         if self.path.split("?")[0] in ("/party-info.json", "/party-media.json"):
             body = json.dumps(state if self.path.startswith("/party-info") else {"files": media_names()}).encode()
             self.send_response(200)
