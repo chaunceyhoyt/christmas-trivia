@@ -86,11 +86,12 @@
   }
   const roundTitle = id => { const x = H.rounds.find(r => r.id === id); return x ? x.title : id; };
   function roundBtn(x) {
+    const party = ["draw", "gif", "fib"].includes(x.kind), noPhones = party && x.n && !H.phones;
     const queued = H.queue.indexOf(x.id), none = !x.n;
     const tag = x.kind === "fib" ? (x.played ? "played · fake-out" : queued >= 0 ? `#${queued + 1} in playlist` : "fake-out") : x.kind === "gif" ? (!x.n ? "needs GIPHY key" : x.played ? "played · GIFs" : queued >= 0 ? `#${queued + 1} in playlist` : "pick a GIF & vote") : x.kind === "draw" ? (x.played ? "played · draw & guess" : queued >= 0 ? `#${queued + 1} in playlist` : "draw & guess") : none ? "needs files" : x.played ? "played" : queued >= 0 ? `#${queued + 1} in playlist` : `${x.n} Q · ${x.timer}s`;
     return `<div class="h-round${x.played ? " played" : ""}${queued >= 0 ? " queued" : ""}${none ? " none" : ""}" style="--c:${x.c1 ? esc(x.c1) : "var(--pine)"}">
-      <button class="h-add" data-q="${esc(x.id)}"${none ? " disabled" : ""}><b>${esc(x.title)}</b><span>${tag}</span></button>
-      <button class="h-now-btn" data-now="${esc(x.id)}" data-kind="${x.kind}"${none ? " disabled" : ""} aria-label="Play ${esc(x.title)} now">▶</button></div>`;
+      <button class="h-add" data-q="${esc(x.id)}"${none ? " disabled" : ""}><b>${esc(x.title)}</b><span>${noPhones ? "needs players on phones" : tag}</span></button>
+      <button class="h-now-btn" data-now="${esc(x.id)}" data-kind="${x.kind}"${none || noPhones ? " disabled" : ""} aria-label="Play ${esc(x.title)} now">▶</button></div>`;
   }
   function section(title, list, note) {
     if (!list.length) return "";

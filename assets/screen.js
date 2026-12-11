@@ -378,7 +378,7 @@
       secret: q ? { answer: G.correct >= 0 ? G.choices[G.correct] : q[1], correct: G.correct, note: q[3] || "", q: q[0], choices: G.choices, ans: G.ans } : null,
       rounds: TR().map(x => ({ id: x.id, title: x.title, kind: x.kind, n: x.kind === "draw" || x.kind === "fib" ? 1 : x.kind === "gif" ? (GIFKEY ? 1 : 0) : howMany(x) ? Math.min(howMany(x), playable(x).length) : playable(x).length, total: x.qs.length, played: G.played.includes(x.id),
         c1: x.c1 || "", timer: timerFor(x), extra: !!x.extra })),
-      queue: G.queue.slice(), surprise: G.surprise, lastLabel: G.lastKey && G.scored[G.lastKey] ? G.lastLabel : "",
+      queue: G.queue.slice(), surprise: G.surprise, phones: phoneIds().length, lastLabel: G.lastKey && G.scored[G.lastKey] ? G.lastLabel : "",
       saves: saves.filter(x => x.id !== G.code), backups: canBackup, themes: THEME_ORDER.map(k => ({ id: k, name: THEMES[k].name, emoji: THEMES[k].emoji })), muted: SFX.muted, music: SFX.musicOn,
       hasMusic: SFX.has("music_lobby") || SFX.has("music_think")
     }));
@@ -401,8 +401,13 @@
   const surprisePool = () => TR().filter(r => (G.kid ? r.kind === "kid" : r.kind === "alarm") && !G.played.includes(r.id) && !G.queue.includes(r.id));
 
   const drawSecs = r => (G.kid ? Math.max(120, r.drawSec || 90) : r.drawSec || 90);
+  /* A short message on the TV, for things that can't start (and why). */
+  let notice = "", noticeT = 0;
+  function tell(msg) { notice = msg; clearTimeout(noticeT); noticeT = setTimeout(() => { notice = ""; render(); }, 6000); render(); }
+  const needsPhones = r => ["draw", "gif", "fib"].includes(r.kind);
   function pick(id) {
     const r = byId[id]; if (!r) return;
+    if (needsPhones(r) && !phoneIds().length) return tell(`${r.title} needs players on their phones. Scan the QR code to join, then try again.`);
     if (r.kind === "draw") return startDraw(r);
     if (r.kind === "gif") return startGif(r);
     if (r.kind === "fib") return startFib(r);
@@ -434,7 +439,7 @@
   /* Draw the Halls: everybody gets three movies, picks one and draws it. Then the drawings become questions. */
   function startDraw(r) {
     const ps = active().filter(id => !isLocal(id)).length ? active().filter(id => !isLocal(id)) : phoneIds();
-    if (!ps.length) return;
+    if (!ps.length) return tell(`${r.title} needs players on their phones. Scan the QR code to join, then try again.`);
     stopMedia();
     let pool = shuffle(promptsFor(DRAW_PROMPTS).map(x => x.t));
     const drawings = {};
@@ -1189,8 +1194,8 @@
   function vPicker() {
     const groups = G.kid ? [["Kid rounds 🧸", r => r.kind === "kid"], ["Party games", r => ["draw", "gif", "fib"].includes(r.kind)]]
       : [["Rounds", r => r.kind === "feature" && !r.extra], ["Pictures, sounds & video", r => r.kind === "media"], ["Party games", r => ["draw", "gif", "fib"].includes(r.kind)], ["Surprise rounds 🚨", r => r.kind === "alarm"]];
-    const count = r => ["draw", "fib"].includes(r.kind) ? "Party" : r.kind === "gif" ? (GIFKEY ? "Party" : "Needs GIPHY key") : `${howMany(r) ? Math.min(howMany(r), playable(r).length) : playable(r).length} Q`;
-    const can = r => ["draw", "fib"].includes(r.kind) || (r.kind === "gif" ? !!GIFKEY : playable(r).length > 0);
+    const count = r => needsPhones(r) && !phoneIds().length ? "Needs phone players" : ["draw", "fib"].includes(r.kind) ? "Party" : r.kind === "gif" ? (GIFKEY ? "Party" : "Needs GIPHY key") : `${howMany(r) ? Math.min(howMany(r), playable(r).length) : playable(r).length} Q`;
+    const can = r => needsPhones(r) ? phoneIds().length > 0 && (r.kind !== "gif" || !!GIFKEY) : (r.kind === "gif" ? !!GIFKEY : playable(r).length > 0);
     const body = groups.map(([label, f]) => {
       const rs = TR().filter(f); if (!rs.length) return "";
       return `<p class="label">${esc(label)}</p><div class="pick-grid">${rs.map(r => `<button class="pick-card${G.played.includes(r.id) ? " played" : ""}${G.queue.includes(r.id) ? " queued" : ""}" data-k="${can(r) ? "play:" + r.id : "none"}"${can(r) ? "" : " disabled"}>
@@ -1205,6 +1210,7 @@
     if (showPicker) html += vPicker();
     if (G.phase === "alarm" && cur()) html += vAlarm();
     if (G.showScores) html += `<div class="modal"><div class="modal-card">${race(T().race, false)}</div></div>`;
+    if (notice) html += `<div class="pause-card doily notice"><b>Can’t start that yet</b><span>${esc(notice)}</span></div>`;
     if (G.paused) html += `<div class="pause-card doily"><b>Paused</b><span>${esc(T().pause)}</span></div>`;
     if (showRestore) {
       const when = t => new Date(t).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
