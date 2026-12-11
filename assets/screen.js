@@ -1106,9 +1106,9 @@
   function vQuestion() {
     const r = cur(), q = curQ(), ph = G.phase, landed = ph === "locked" || ph === "reveal", rev = ph === "reveal", dark = r.dark && !rev;
     const m = q[4], vis = m && (m.img || m.video);
-    /* Pictures and clips fill the screen while people guess; the answers are on the phones.
-       Screen players need to see them, so then they get a slim row under the picture. */
-    const full = vis && !rev, strip = full && localIds().length > 0;
+    /* Pictures and clips fill the screen; the answers are on the phones. Screen players need to see them,
+       so then they get a slim row under the picture. The reveal shows just the right answer under it. */
+    const full = !!vis, strip = full && !rev && localIds().length > 0;
     const counts = [0, 0, 0, 0];
     Object.values(G.ans).forEach(a => counts[a.c]++);
     const big = Math.max(...counts), sz = big > 14 ? "xs" : big > 7 ? "sm" : "";
@@ -1133,7 +1133,7 @@
       <div class="listing-main">
         ${dark ? `<h2 class="qtext dark">Lights out! The question is on your phones.</h2>` : vis ? `<h2 class="qtext small">${esc(q[0])}</h2>` : `<h2 class="qtext${r.big ? " emoji" : ""}${q[0].length > 110 ? " long" : ""}">${esc(q[0])}</h2>`}
         ${m ? mediaBlock(q) : ""}
-        ${full && !strip ? "" : `<ol class="choices${strip ? " strip" : ""}">${choiceHtml}</ol>`}
+        ${full && rev ? fullAnswer() : full && !strip ? "" : `<ol class="choices${strip ? " strip" : ""}">${choiceHtml}</ol>`}
         ${rev && q[3] ? `<p class="note">${esc(q[3])}</p>` : ""}
         ${rev ? revealExtras(r) : ""}
       </div>
@@ -1143,6 +1143,13 @@
       </aside></section>`;
   }
   const PADKEYS = ["A", "B", "X", "Y"];
+  /* The reveal under a full-screen picture or clip: the right answer, and everyone who got it. */
+  function fullAnswer() {
+    const got = Object.entries(G.ans).filter(([pid, a]) => a.c === G.correct && G.players[pid]).sort((a, b) => a[1].t - b[1].t);
+    return `<div class="full-answer"><span class="fa-check">✓</span><span class="fa-title">${esc(G.choices[G.correct] || "")}</span>
+      <span class="stamp">Ding ding!</span>
+      <div class="landed">${got.map(([pid], k) => dropOrn(pid, k, true)).join("")}</div></div>`;
+  }
   function names(ids) { return ids.map(id => G.players[id] && esc(G.players[id].name)).filter(Boolean).join(", "); }
   function revealExtras(r) {
     const res = G.res || {};
