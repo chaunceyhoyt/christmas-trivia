@@ -326,7 +326,9 @@ h1, h2 { text-wrap: balance; }
 .listing.visual .listing-main { gap: 1.2vh; }
 .media-img.fx-blur.start { filter: blur(34px) saturate(1.2); }
 .media-img.fx-blur.run { animation: unblur linear forwards; }
-@keyframes unblur { from { filter: blur(34px) saturate(1.2); } to { filter: blur(3px); } }
+/* Blur looks the same at 34px and 20px, so it drops fast at first: each step looks about as big as the last. */
+@keyframes unblur { 0% { filter: blur(34px) saturate(1.2); } 20% { filter: blur(19px) saturate(1.15); } 40% { filter: blur(11px) saturate(1.1); }
+  60% { filter: blur(6.5px); } 80% { filter: blur(4px); } 100% { filter: blur(2.5px); } }
 .media-slot:has(.fx-zoom) { overflow: hidden; }
 .media-img.fx-zoom.start { transform: scale(6); }
 .media-img.fx-zoom.run { animation: unzoom linear forwards; }

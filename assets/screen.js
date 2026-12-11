@@ -185,8 +185,10 @@
     const room = "xmas-" + G.code.toLowerCase();
     main = Net.open(room, { join: onJoin, answer: onAnswer, photo: onPhoto, drawpick: onDrawPick, drawing: onDrawing, gifsub: onGifSub, gifvote: onGifVote, fibsub: onFibSub, fibvote: onFibVote, hello: p => { seen(p && p.pid); publish(); } },
       s => { netOk = s === "SUBSCRIBED"; if (netOk) publish(); renderFoot(); });
-    host = Net.open(room + "-" + G.pin, { cmd: onCmd, hello: () => { hostSeen = Date.now(); renderFoot(); publish(); } }, s => { if (s === "SUBSCRIBED") publish(); });
+    host = Net.open(room + "-" + G.pin, { cmd: onCmd, hello: () => { hostSeen = Date.now(); hostJoined(); renderFoot(); publish(); } }, s => { if (s === "SUBSCRIBED") publish(); });
   }
+  /* The host phone made it: the host QR window on the TV has done its job. */
+  function hostJoined() { if (showHostQr) { showHostQr = false; render(); } }
   function seen(pid) { if (pid && G.players[pid]) G.players[pid].seen = Date.now(); }
   function onJoin(p) {
     if (!p || typeof p.pid !== "string" || p.pid.startsWith("tv-")) return;
@@ -290,7 +292,7 @@
     render();
   }
   function onCmd(m) {
-    hostSeen = Date.now();
+    hostSeen = Date.now(); if (showHostQr) showHostQr = false;
     if (!m || typeof m.a !== "string") return;
     switch (m.a) {
       case "next": next(); break;
