@@ -27,6 +27,23 @@ There are 395 questions in 28 rounds: 12 regular rounds, a 5-second speed round,
 3. In the repo, go to **Settings → Pages**. Under **Branch**, pick `main` and `/ (root)`, then click **Save**.
 4. Wait about a minute. Your game will be at `https://YOUR-USERNAME.github.io/christmas-trivia/`.
 
+## Office party edition (Christmas only, runs from any browser)
+
+`office.html` is a work-friendly version for a company party:
+
+- Christmas theme only (no Movie Night, no theme switch).
+- No picture, sound or video rounds, so it needs no media files or party computer.
+- A few questions with swearing are left out.
+- It keeps its own game, separate from the home game, even in the same browser.
+
+Open it on the computer hooked up to the screen. Nothing to install:
+
+**https://chaunceyhoyt.github.io/christmas-trivia/office.html**
+
+Guests scan the QR code on the screen with their phones (company Wi-Fi or their own data both work). The host scans **Host QR**. Everything else works like the home version: Play now, the host controller, surprise rounds, party games and the finale.
+
+Test it on the company computer a day before. It needs to reach `github.io`, `supabase.co` (the live connection between the screen and the phones), `fonts.googleapis.com`, and `giphy.com` for GIF Wrapped. If a company firewall blocks Supabase, the screen shows **Connecting…** at the bottom and phones can't join.
+
 ## Party night
 
 1. On the TV laptop, open `https://YOUR-USERNAME.github.io/christmas-trivia/screen.html`. Click once anywhere to turn on sound, then press F11 for full screen.

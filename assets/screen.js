@@ -3,7 +3,9 @@
 (() => {
   const R = window.ROUNDS, byId = Object.fromEntries(R.map(r => [r.id, r]));
   const $ = s => document.querySelector(s);
-  const KEY = "xmas-screen-v2", PKEY = "xmas-photos-v2", LETTERS = "ABCD";
+  /* The office edition (office.html) keeps its own game, apart from the home one, in the same browser. */
+  const ED = window.EDITION || null;
+  const KEY = ED ? ED.id + "-screen-v1" : "xmas-screen-v2", PKEY = ED ? ED.id + "-photos-v1" : "xmas-photos-v2", LETTERS = "ABCD";
   /* How long the autopilot holds each screen (ms). */
   const HOLD = { intro: 8000, alarm: 11000, land: 3200, reveal: 8000, note: 2500, roundend: 14000, silly: 16000, drawpick: 25000 };
   /* Phases that always move on by themselves when their clock runs out, even with the autopilot off. */
@@ -19,7 +21,7 @@
       rid: null, order: [], qi: 0, phase: "lobby", choices: [], correct: -1, ans: {}, res: null, scored: {},
       tEnd: 0, tLimit: 20, qOpenAt: 0, readMs: 0, stepAt: 0, epoch: 0, golden: -1, silly: "",
       showScores: false, roundStart: {}, alarmAt: 0, queue: [], auto: true, surprise: false, kid: false,
-      paused: false, pausedAt: 0, lastKind: "", hold: false, theme: "movies", playNow: false, breakSec: 20, drawings: {}, drawSeq: 0, stats: {}, finale: null, gif: null, fib: null, lastKey: "", lastLabel: "" };
+      paused: false, pausedAt: 0, lastKind: "", hold: false, theme: ED ? ED.theme : "movies", playNow: false, breakSec: 20, drawings: {}, drawSeq: 0, stats: {}, finale: null, gif: null, fib: null, lastKey: "", lastLabel: "" };
   }
   let G = null, photos = {};
   try { G = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
@@ -67,7 +69,7 @@
   save();
   const cur = () => (G.rid ? byId[G.rid] : null);
   /* Themes: rounds and prompts without a theme belong to Christmas. */
-  if (!THEMES[G.theme]) G.theme = "movies";
+  if (!THEMES[G.theme] || !THEME_ORDER.includes(G.theme)) G.theme = THEME_ORDER.includes("movies") ? "movies" : THEME_ORDER[0];
   const T = () => themeOf(G.theme);
   const inTheme = x => (x.theme || "xmas") === G.theme;
   const TR = () => R.filter(inTheme);
@@ -151,7 +153,7 @@
   let asked = {};
   try { asked = JSON.parse(localStorage.getItem("xmas-asked-v1") || "{}") || {}; } catch (e) {}
   const saveAsked = () => { try { localStorage.setItem("xmas-asked-v1", JSON.stringify(asked)); } catch (e) {} };
-  const playable = r => r.qs.map((q, i) => i).filter(i => !mediaSrc(r.qs[i]) || mediaOk[r.id + ":" + i]);
+  const playable = r => r.qs.map((q, i) => i).filter(i => !r.qs[i].skip && (!mediaSrc(r.qs[i]) || mediaOk[r.id + ":" + i]));
 
   /* ---------- links + QR ---------- */
   let base = location.href.replace(/[#?].*$/, "").replace(/[^/]*$/, "");
@@ -764,7 +766,7 @@
 
   /* Switch themes. Rounds from the other theme come off the playlist. */
   function setTheme(id) {
-    if (!THEMES[id] || id === G.theme) return;
+    if (!THEMES[id] || !THEME_ORDER.includes(id) || id === G.theme) return;
     G.theme = id; G.queue = G.queue.filter(x => byId[x] && inTheme(byId[x])); G.playNow = false;
     if (G.rid && !inTheme(cur())) toMenu();
   }
@@ -953,7 +955,7 @@
         <p class="count">${ps.length ? T().count(ps.length) : "Nobody yet. Be the first!"}</p>
         <div class="lobby-actions"><button class="btn red" data-k="playnow">▶ Play now</button><button class="btn" data-k="picker">Choose rounds</button><button class="btn" data-k="hostqr">Host controller</button></div>
         <div class="lobby-actions local-row">${localIds().length < LOCAL_MAX ? `<button class="btn" data-k="localjoin">🎮 ${localIds().length ? "Add a screen player" : "Play on this screen"}</button>` : ""}${localIds().length ? `<button class="btn" data-k="localdrop">− Remove one</button>` : ""}</div>
-        <div class="lobby-opts"><span class="seg tvseg">${THEME_ORDER.map(k => `<button data-k="theme:${k}" class="${G.theme === k ? "on" : ""}">${THEMES[k].emoji} ${esc(THEMES[k].name)}</button>`).join("")}</span>
+        <div class="lobby-opts">${THEME_ORDER.length < 2 ? "" : `<span class="seg tvseg">${THEME_ORDER.map(k => `<button data-k="theme:${k}" class="${G.theme === k ? "on" : ""}">${THEMES[k].emoji} ${esc(THEMES[k].name)}</button>`).join("")}</span>`}
           <span class="seg tvseg"><button data-k="kid" class="${G.kid ? "on" : ""}">🧸 Kid mode ${G.kid ? "on" : "off"}</button></span></div>
         <p class="lobby-hint">${localIds().length ? localHelp() : pads ? "🎮 Controller ready: move with the D-pad, press A to choose." : "Play now runs a whole game by itself, no host needed. Or pick rounds yourself, or use the host phone."}</p>
       </div></section>`;

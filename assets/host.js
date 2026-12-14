@@ -115,8 +115,8 @@
         <button class="btn" data-c="replay"${H.media && H.media !== "img" ? "" : " disabled"}>Replay clip</button>
       </div>
       <div class="card toggles">
-        <div class="toggle"><span><b>Theme</b><small>Changes the questions, the party games and the look</small>
-          <span class="seg">${(H.themes || []).map(t => `<button data-theme="${esc(t.id)}" class="${H.theme === t.id ? "on" : ""}">${t.emoji} ${esc(t.name)}</button>`).join("")}</span></span></div>
+        ${(H.themes || []).length > 1 ? `<div class="toggle"><span><b>Theme</b><small>Changes the questions, the party games and the look</small>
+          <span class="seg">${H.themes.map(t => `<button data-theme="${esc(t.id)}" class="${H.theme === t.id ? "on" : ""}">${t.emoji} ${esc(t.name)}</button>`).join("")}</span></span></div>` : ""}
         <button class="btn red big-btn" data-c="playNow">▶ Play now: build a whole game and run it</button>
         <p class="small">${H.playNow ? "Play now is running. It ends with the finale ceremony." : "Play now picks a mix of rounds for you, turns on the autopilot and ends with the finale. You can still change anything here."}</p>
         <label class="toggle"><input type="checkbox" data-t="auto"${H.auto ? " checked" : ""}><span><b>Autopilot</b><small>Moves through questions and plays the playlist by itself</small></span></label>
