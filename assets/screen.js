@@ -9,7 +9,7 @@
      4-round Play Now games, Movie Night all year and Christmas through December. PRO unlocks everything. */
   const pro = () => !ED || !ED.beta || !!ED.pro;
   const freeTheme = k => pro() || k === "movies" || (k === "xmas" && new Date().getMonth() === 11);
-  const PRO_MSG = "🔒 That’s part of PRO: the host controller, picking your own rounds, full-length games and every theme pack. One-time $4.99 (coming soon).";
+  const PRO_MSG = "🔒 That’s part of PRO: the host controller, picking your own rounds, full-length games and every theme pack. One-time $4.99: press 🔓 Unlock PRO in the lobby.";
   const KEY = ED ? ED.id + "-screen-v1" : "xmas-screen-v2", PKEY = ED ? ED.id + "-photos-v1" : "xmas-photos-v2", LETTERS = "ABCD";
   /* How long the autopilot holds each screen (ms). */
   const HOLD = { intro: 8000, alarm: 11000, land: 3200, reveal: 8000, note: 2500, roundend: 14000, silly: 16000, drawpick: 25000 };
@@ -966,11 +966,11 @@
         <p>Scan the code, pick a name and ${esc(T().faceShort)}. Every phone is one player.</p>
         <ul class="hanging${ps.length > 6 ? " many" : ""}">${ps.map(p => `<li>${ornament(pl(p.id))}<span>${esc(p.name)}</span></li>`).join("")}</ul>
         <p class="count">${ps.length ? T().count(ps.length) : "Nobody yet. Be the first!"}</p>
-        <div class="lobby-actions"><button class="btn red" data-k="playnow">▶ Play now</button>${pro() ? `<button class="btn" data-k="picker">Choose rounds</button><button class="btn" data-k="hostqr">Host controller</button>` : `<button class="btn locked" data-k="hostqr">🔒 Host controller</button>`}</div>
+        <div class="lobby-actions"><button class="btn red" data-k="playnow">▶ Play now</button>${pro() ? `<button class="btn" data-k="picker">Choose rounds</button><button class="btn" data-k="hostqr">Host controller</button>` : `<button class="btn locked" data-k="hostqr">🔒 Host controller</button><button class="btn gold" data-k="unlock">🔓 Unlock PRO</button>`}</div>
         <div class="lobby-actions local-row">${localIds().length < LOCAL_MAX ? `<button class="btn" data-k="localjoin">🎮 ${localIds().length ? "Add a screen player" : "Play on this screen"}</button>` : ""}${localIds().length ? `<button class="btn" data-k="localdrop">− Remove one</button>` : ""}</div>
         <div class="lobby-opts">${THEME_ORDER.length < 2 ? "" : `<span class="seg tvseg">${THEME_ORDER.map(k => `<button data-k="theme:${k}" class="${G.theme === k ? "on" : ""}">${freeTheme(k) ? THEMES[k].emoji : "🔒"} ${esc(THEMES[k].name)}${ED && ED.beta && THEMES[k].pack ? `<i class="pro-tag">PRO</i>` : ""}</button>`).join("")}</span>`}
           <span class="seg tvseg"><button data-k="kid" class="${G.kid ? "on" : ""}">🧸 Kid mode ${G.kid ? "on" : "off"}</button></span></div>
-        ${ED && ED.beta ? `<p class="beta-note">${pro() ? "🧪 Beta: PRO is unlocked on this screen." : `Free version: 4-round games. Christmas is free through December 31. 🔒 PRO (one-time ${esc(ED.price || "")}, coming soon): host controller, your own rounds, full games and all theme packs.`}</p>` : ""}
+        ${ED && ED.beta ? `<p class="beta-note">${pro() ? `⭐ PRO is unlocked on this TV. <button class="linkish" data-k="unlock">Manage</button>` : `Free version: 4-round games. Christmas is free through December 31. 🔓 PRO (one-time ${esc(ED.price || "")}): host controller, your own rounds, full games and all theme packs.`}</p>` : ""}
         ${!localIds().length && !pads && ED && ED.beta ? "" : `<p class="lobby-hint">${localIds().length ? localHelp() : pads ? "🎮 Controller ready: move with the D-pad, press A to choose." : "Play now runs a whole game by itself, no host needed. Or pick rounds yourself, or use the host phone."}</p>`}
       </div></section>`;
   }
@@ -1226,7 +1226,7 @@
     if (showPicker) html += vPicker();
     if (G.phase === "alarm" && cur()) html += vAlarm();
     if (G.showScores) html += `<div class="modal"><div class="modal-card">${race(T().race, false)}</div></div>`;
-    if (notice) html += `<div class="pause-card doily notice"><b>${notice.startsWith("🔒") ? "🔒 PRO feature" : "Can’t start that yet"}</b><span>${esc(notice.replace(/^🔒\s*/, ""))}</span></div>`;
+    if (notice) html += `<div class="pause-card doily notice"><b>${notice.startsWith("🔒") ? "🔒 PRO feature" : notice.startsWith("🎉") ? "🎉 Welcome to PRO" : "Can’t start that yet"}</b><span>${esc(notice.replace(/^(🔒|🎉)\s*/u, ""))}</span></div>`;
     if (G.paused) html += `<div class="pause-card doily"><b>Paused</b><span>${esc(T().pause)}</span></div>`;
     if (showRestore) {
       const when = t => new Date(t).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
@@ -1326,6 +1326,7 @@
       case "kid": G.kid = !G.kid; G.queue = []; G.playNow = false; break;
       case "replay": replayMedia(); break;
       case "close": if (showPicker || showHostQr || showRestore) { showPicker = false; showHostQr = false; showRestore = false; } else if (G.showScores) G.showScores = false; else return; break;
+      case "unlock": if (window.RewindPro) RewindPro.open(); return;
       case "mute": SFX.setMuted(!SFX.muted); break;
       case "reset":
         if (!resetArmed) { resetArmed = true; clearTimeout(resetT); resetT = setTimeout(() => { resetArmed = false; renderFoot(); }, 4000); renderFoot(); return; }
@@ -1339,6 +1340,13 @@
     }
     arm(); save(); render(); publish();
   }
+  /* PRO was just unlocked or locked (assets/pro.js): pick up the theme packs it loaded and redraw. */
+  window.addEventListener("rewind-pro", e => {
+    R.forEach(r => { byId[r.id] = r; });
+    if (!freeTheme(G.theme)) { G.theme = "movies"; G.queue = []; G.playNow = false; }
+    if (e.detail && e.detail.fresh) tell("🎉 Unlocked! The host controller, your own rounds, full games and every theme pack are ready.");
+    save(); render(); publish();
+  });
   function unlockSound() { if (!soundOn) { soundOn = SFX.unlock(); $("#soundBanner").hidden = true; } }
   document.addEventListener("click", e => {
     unlockSound(); padShow = false;
@@ -1347,6 +1355,9 @@
   });
   document.addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    /* Typing in the Unlock PRO window isn't a game shortcut. Escape closes it. */
+    if (window.RewindPro && RewindPro.isOpen()) { if (e.key === "Escape") RewindPro.close(); return; }
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "")) return;
     unlockSound();
     const map = { " ": "next", Enter: "next", ArrowRight: "next", PageDown: "next", ArrowLeft: "prev", PageUp: "prev", a: "alarm", A: "alarm", s: "scores", S: "scores", p: "pause", P: "pause", h: "hostqr", H: "hostqr", m: "mute", M: "mute", r: "picker", R: "picker", Escape: "close" };
     const navNow = showPicker || showHostQr || ["lobby", "menu"].includes(G.phase);

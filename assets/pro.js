@@ -1,0 +1,135 @@
+/* Rewind Trivia PRO (beta.html): buying, unlocking and restoring PRO on this TV, and loading the paid theme packs.
+   The packs aren't in this repo: the server sends them only to unlocked TVs.
+   - Buy: the TV shows a Stripe checkout QR code. Once the phone pays, this TV unlocks by itself.
+   - Restore: email + restore code (on the Stripe receipt) unlocks another TV. One purchase covers up to 3 TVs. */
+(() => {
+  const C = window.TRIVIA_CONFIG || {}, ED = window.EDITION || {};
+  const API = (C.supabaseUrl || "") + "/functions/v1/rewind-pro";
+  const TK = "rewind-pro-token", DK = "rewind-device";
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const del = k => { try { localStorage.removeItem(k); } catch (e) {} };
+
+  let device = get(DK);
+  if (!/^[\w-]{8,64}$/.test(device || "")) {
+    device = (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, "0")).join(""));
+    set(DK, device);
+  }
+  const call = body => fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: C.supabaseKey, Authorization: "Bearer " + C.supabaseKey },
+    body: JSON.stringify(Object.assign({ device }, body)),
+  }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok && !j.error) j.error = "http" + r.status; return j; });
+
+  /* A TV that was unlocked before starts as PRO straight away (so it works offline too); the server check follows. */
+  ED.pro = !!get(TK);
+  const loaded = new Set();
+  const changed = fresh => window.dispatchEvent(new CustomEvent("rewind-pro", { detail: { fresh: !!fresh } }));
+  function loadPacks(packs) {
+    (packs || []).forEach(p => {
+      if (loaded.has(p.theme)) return;
+      try { new Function(p.source)(); loaded.add(p.theme); } catch (e) { console.error("Theme pack failed to load:", p.theme, e); }
+    });
+  }
+  async function check(fresh) {
+    const token = get(TK);
+    if (!token) return;
+    let j; try { j = await call({ action: "status", token, packs: 1 }); } catch (e) { return; } /* offline: keep what we had */
+    if (j.pro) { loadPacks(j.packs); ED.pro = true; changed(fresh); }
+    else if (j.pro === false) { del(TK); ED.pro = false; changed(); }
+  }
+  function unlockedWith(token) { set(TK, token); stopPoll(); close(); check(true); }
+
+  /* ---------- polling a checkout until it's paid ---------- */
+  let checkout = null, pollT = 0, pollUntil = 0;
+  function stopPoll() { clearTimeout(pollT); pollT = 0; }
+  function poll() {
+    stopPoll();
+    if (!checkout || Date.now() > pollUntil) return;
+    pollT = setTimeout(async () => {
+      try { const j = await call({ action: "poll", checkout: checkout.id }); if (j.token) return unlockedWith(j.token); } catch (e) {}
+      poll();
+    }, 3000);
+  }
+
+  /* ---------- the Unlock PRO window ---------- */
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const ERR = {
+    not_configured: "Payments aren’t switched on yet. Check back soon!",
+    stripe_error: "Couldn’t reach the payment page. Try again in a moment.",
+    no_match: "That email and restore code don’t match a purchase. Check your receipt and try again.",
+    too_many: "Too many tries. Wait an hour, then try again.",
+    bad_request: "Enter the email you paid with and the 8-character restore code.",
+  };
+  const errText = e => ERR[e] || "Something went wrong. Check the internet connection and try again.";
+  let box = null;
+  const isOpen = () => !!box;
+  function close() { if (box) { box.remove(); box = null; } }
+  function open() {
+    close();
+    box = document.createElement("div");
+    box.className = "modal pro-modal";
+    if (ED.pro) {
+      box.innerHTML = `<div class="modal-card doily"><h2>PRO is unlocked</h2>
+        <p>This TV has PRO: the host controller, your own rounds, full-length games and every theme pack.</p>
+        <p class="small">One purchase works on up to 3 TVs. Locking this one frees its spot.</p>
+        <div class="pro-actions"><button class="btn" data-pro="close">Close</button><button class="btn" data-pro="forget">Lock this TV</button></div></div>`;
+    } else {
+      box.innerHTML = `<div class="modal-card doily"><h2>Unlock PRO · ${esc(ED.price || "$4.99")}</h2>
+        <p>One-time purchase. The host controller, picking your own rounds, full-length games,
+          the Sci-Fi, Superheroes and Animation packs, and Christmas all year.</p>
+        <div class="pro-cols">
+          <div class="pro-buy"><h3>Buy on your phone</h3><div class="pro-qr"><p class="small">Loading…</p></div>
+            <p class="small">Scan, then pay with Apple Pay, Google Pay or a card.<br>This TV unlocks by itself.</p>
+            <p class="small pro-link"></p></div>
+          <form class="pro-restore" autocomplete="on"><h3>Already bought it?</h3>
+            <p class="small">Use the email you paid with and the restore code from your receipt.</p>
+            <input type="email" name="email" placeholder="Email" required>
+            <input name="code" placeholder="Restore code (ABCD-1234)" maxlength="12" required autocapitalize="characters">
+            <button class="btn red" type="submit">Unlock this TV</button>
+            <p class="small pro-msg" role="status"></p>
+            <p class="small">One purchase works on up to 3 TVs.</p></form>
+        </div>
+        <button class="btn" data-pro="close">Close</button></div>`;
+      startCheckout();
+      box.querySelector("form").addEventListener("submit", async e => {
+        e.preventDefault();
+        const f = e.target, msg = box.querySelector(".pro-msg"), btn = f.querySelector("button");
+        btn.disabled = true; msg.textContent = "Checking…";
+        try {
+          const j = await call({ action: "restore", email: f.email.value, code: f.code.value });
+          if (j.token) { msg.textContent = "Unlocked!"; return unlockedWith(j.token); }
+          msg.textContent = errText(j.error);
+        } catch (err) { msg.textContent = errText(); }
+        btn.disabled = false;
+      });
+    }
+    box.addEventListener("click", async e => {
+      const k = e.target.closest("[data-pro]");
+      if (e.target === box || (k && k.dataset.pro === "close")) return close();
+      if (k && k.dataset.pro === "forget") {
+        const token = get(TK); del(TK); ED.pro = false; close(); changed();
+        try { await call({ action: "forget", token }); } catch (err) {}
+      }
+    });
+    document.body.appendChild(box);
+  }
+  async function startCheckout() {
+    const here = box, qrBox = here.querySelector(".pro-qr");
+    /* Reuse a checkout from the last 20 minutes, so reopening the window doesn't start a new one each time. */
+    if (!checkout || Date.now() - checkout.at > 20 * 60000) {
+      checkout = null;
+      let j; try { j = await call({ action: "checkout" }); } catch (e) { j = {}; }
+      if (!j.url) { if (box === here) qrBox.innerHTML = `<p class="small">${esc(errText(j.error))}</p>`; return; }
+      checkout = { id: j.id, url: j.url, at: Date.now() };
+    }
+    pollUntil = Date.now() + 30 * 60000; poll();
+    if (box !== here) return;
+    qrBox.innerHTML = "";
+    if (window.QRCode) new QRCode(qrBox, { text: checkout.url, width: 320, height: 320, colorDark: "#3a1420", colorLight: "#fff8ea", correctLevel: QRCode.CorrectLevel.L });
+    here.querySelector(".pro-link").innerHTML = `On a computer? <a href="${esc(checkout.url)}" target="_blank" rel="noopener">Pay here instead</a>.`;
+  }
+
+  window.RewindPro = { open, close, isOpen, check };
+  check();
+})();

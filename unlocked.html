@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rewind Trivia PRO</title>
+<meta name="robots" content="noindex">
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #2a0d16; color: #3a1420;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; padding: 20px; box-sizing: border-box; }
+  .card { background: #fff6e4; border-radius: 18px; padding: 28px 24px; max-width: 440px; width: 100%; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+  h1 { color: #b8203a; font-size: 1.7rem; margin: 0 0 10px; }
+  p { line-height: 1.45; margin: 10px 0; }
+  .code { font: 700 2rem/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .12em; background: #fff; border: 2px dashed #dcaa45;
+    border-radius: 12px; padding: 12px; margin: 14px 0; user-select: all; }
+  .small { font-size: .9rem; color: #7b5560; }
+  .big { font-size: 3rem; margin: 0; }
+</style>
+</head>
+<body>
+<div class="card" id="card"><p class="big">⏳</p><h1>Checking your payment…</h1><p class="small">This takes a few seconds.</p></div>
+<script src="assets/config.js"></script>
+<script>
+(() => {
+  const C = window.TRIVIA_CONFIG || {}, q = new URLSearchParams(location.search), id = q.get("c") || "";
+  const card = document.getElementById("card");
+  const show = html => { card.innerHTML = html; };
+  if (q.get("cancel")) return show(`<p class="big">👋</p><h1>No charge</h1><p>You didn’t buy anything. Press 🔓 Unlock PRO on the TV any time to try again.</p>`);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return show(`<h1>Link not recognised</h1><p>Press 🔓 Unlock PRO on the TV and scan the code again.</p>`);
+  let tries = 0;
+  async function check() {
+    let j = {};
+    try {
+      const r = await fetch(C.supabaseUrl + "/functions/v1/rewind-pro", { method: "POST",
+        headers: { "Content-Type": "application/json", apikey: C.supabaseKey, Authorization: "Bearer " + C.supabaseKey },
+        body: JSON.stringify({ action: "receipt", checkout: id }) });
+      j = await r.json();
+    } catch (e) {}
+    if (j.paid) return show(`<p class="big">🎉</p><h1>Thanks! PRO is yours.</h1>
+      <p>Your TV unlocks by itself in a few seconds.</p>
+      <p>Your restore code:</p><div class="code">${j.code}</div>
+      <p class="small">It’s on your emailed receipt too. To unlock another TV, press 🔓 Unlock PRO there and enter
+        the email you paid with and this code. One purchase works on up to 3 TVs.</p>`);
+    if (++tries < 40) return setTimeout(check, 3000);
+    show(`<h1>Still waiting on the payment</h1><p>If you were charged, your TV will unlock shortly and your receipt has your restore code.
+      Refresh this page to check again.</p>`);
+  }
+  check();
+})();
+</script>
+</body>
+</html>

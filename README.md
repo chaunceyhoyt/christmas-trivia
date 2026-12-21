@@ -52,16 +52,47 @@ Test it on the company computer a day before. It needs to reach `github.io`, `su
 - Five themes: Movie Night, Christmas, plus three add-on packs marked **PRO**: 🚀 Sci-Fi, 🦸 Superheroes, 🎨 Animation.
 - **Free** (the default): Movie Night all year, Christmas during December, Play now only (4 random rounds, the last
   one the double-points finale, then the awards). No host controller (the host page shows a PRO notice), no choosing rounds.
-- **PRO** (one-time $4.99, not on sale yet): host controller, choosing rounds, full-length games, surprise rounds, every pack.
-- To test PRO on a screen, open `beta.html?pro=1` (it stays on for that browser); `beta.html?pro=0` goes back to free.
-  This switch is only for testing and gets replaced by the real purchase unlock.
+- **PRO** (one-time $4.99): host controller, choosing rounds, full-length games, surprise rounds, every pack.
+  Bought with **🔓 Unlock PRO** in the lobby; see "Selling PRO (Stripe)" below.
 - No picture, sound or video rounds (there are no media files on GitHub Pages). Its saved game is kept apart from the home game.
 - Each pack has the same lineup as Movie Night: 8 topic rounds, quotes, emoji, Name That Year, Lightning Round,
   a double-points finale, Sudden Death tiebreakers, 5 surprise rounds, 2 kid rounds and the 3 party games
   (draw, GIF, fibs), with about 280 questions. Every round plays 10 random questions, so games stay fresh.
-- Question files: `assets/pack-scifi.js`, `assets/pack-heroes.js`, `assets/pack-toons.js`. Pack wording (lobby lines,
-  awards, avatars) lives in `THEMES` in `assets/net.js`; pack colors are the `body.pack-<id>` rules in `assets/style.css`.
+- The pack questions are **not in this repo**: they live in the `rewind_packs` table in Supabase and are sent only
+  to unlocked TVs (`assets/pro.js` loads them). Each row is the pack's JavaScript (same format as `questions-movies.js`).
+  Pack wording (lobby lines, awards, avatars) lives in `THEMES` in `assets/net.js`; pack colors are the
+  `body.pack-<id>` rules in `assets/style.css`.
 - Extra questions for the Christmas and Movie Night rounds are in `assets/questions-more.js` (more variety, same rounds).
+
+## Selling PRO (Stripe)
+
+How it works:
+1. In the beta lobby, **🔓 Unlock PRO** shows a QR code. The buyer scans it and pays on their phone (Stripe Checkout:
+   Apple Pay, Google Pay or a card).
+2. Stripe tells the `rewind-stripe-webhook` function, which records the purchase under the buyer's email. The TV checks
+   every 3 seconds and unlocks by itself. The phone lands on `unlocked.html`, which shows the **restore code**
+   (it's also on the Stripe receipt).
+3. On another TV: **🔓 Unlock PRO → Already bought it?** with the email and restore code.
+4. One purchase works on **3 TVs**. A 4th pushes out the one used least recently. **Manage → Lock this TV** frees a spot.
+
+Server parts (Supabase project `qhvzfgsfkqrnykgryvej`):
+- Edge functions (code in `supabase/functions/`): `rewind-pro` (checkout, unlock check, restore, packs),
+  `rewind-stripe-webhook` (Stripe calls it), `rewind-admin` (owner tools: upload a pack, give a free unlock).
+- Tables, all private to the functions: `rewind_purchases`, `rewind_checkouts`, `rewind_devices`, `rewind_packs`,
+  `rewind_restore_fails` (8 wrong restore tries per email per hour), `rewind_admin_keys`.
+
+Switching payments on (do it in **test mode** first):
+1. Stripe dashboard → **Product catalog → Add product**: "Rewind Trivia PRO", one-time, $4.99. Copy the **price ID** (`price_…`).
+2. **Developers → Webhooks → Add endpoint**:
+   `https://qhvzfgsfkqrnykgryvej.supabase.co/functions/v1/rewind-stripe-webhook`, events
+   `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Copy its **signing secret** (`whsec_…`).
+3. Supabase dashboard → **Edge Functions → Secrets**, add: `STRIPE_SECRET_KEY` (`sk_test_…`, from Developers → API keys),
+   `STRIPE_WEBHOOK_SECRET` (`whsec_…`) and `STRIPE_PRICE_ID` (`price_…`). Never put these in the repo.
+4. Stripe → **Settings → Customer emails**: turn on **Successful payments**, so buyers get the receipt with their restore code.
+5. Test with card `4242 4242 4242 4242`, any future date, any CVC. When it works, repeat 1–3 with the live-mode values.
+
+Giving someone PRO for free: make a promotion code in Stripe (checkout accepts them), or a "comp" purchase with the
+`rewind-admin` function (`{"action":"comp","email":"…"}`), which returns a restore code.
 
 ## Party night
 
