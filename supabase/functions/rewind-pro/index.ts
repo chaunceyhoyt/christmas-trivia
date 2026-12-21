@@ -1,6 +1,6 @@
 // Rewind Trivia PRO: start a Stripe checkout from the TV, unlock the TV once paid, restore on another TV,
 // and hand the paid theme packs to unlocked TVs. All requests are POST JSON { action, ... }.
-import { db, randomCode, registerDevice } from "../_shared/rewind.ts";
+import { db, fulfill, randomCode, registerDevice, stripeSession } from "../_shared/rewind.ts";
 
 const SITE = Deno.env.get("REWIND_SITE") || "https://chaunceyhoyt.github.io/christmas-trivia";
 const CORS = {
@@ -12,7 +12,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const isId = (s: unknown) => typeof s === "string" && /^[0-9a-f-]{36}$/i.test(s);
 const isDevice = (s: unknown) => typeof s === "string" && /^[\w-]{8,64}$/.test(s);
 
-async function stripeCheckout(checkoutId: string, code: string): Promise<string> {
+async function stripeCheckout(checkoutId: string, code: string): Promise<{ id: string; url: string }> {
   const key = Deno.env.get("STRIPE_SECRET_KEY"), price = Deno.env.get("STRIPE_PRICE_ID");
   if (!key || !price) throw new Error("not_configured");
   const f = new URLSearchParams({
@@ -34,7 +34,15 @@ async function stripeCheckout(checkoutId: string, code: string): Promise<string>
   });
   const j = await r.json();
   if (!r.ok) { console.error("stripe", j); throw new Error("stripe_error"); }
-  return j.url;
+  return { id: j.id, url: j.url };
+}
+
+/* A checkout still shows as unpaid: if Stripe says it's paid, record it now instead of waiting for the webhook. */
+async function settle(c: { id: string; status: string; stripe_session: string | null; created_at: string }) {
+  if (c.status === "paid" || !c.stripe_session || Date.now() - Date.parse(c.created_at) < 5000) return false;
+  const s = await stripeSession(c.stripe_session);
+  if (!s || s.payment_status !== "paid" || s.client_reference_id !== c.id) return false;
+  return !!(await fulfill(c.id, s));
 }
 
 Deno.serve(async req => {
@@ -47,25 +55,39 @@ Deno.serve(async req => {
       /* The TV asks for a checkout link to show as a QR code. */
       case "checkout": {
         if (!isDevice(b.device)) return json({ error: "bad_device" }, 400);
+        const hour = new Date(Date.now() - 3600_000).toISOString();
+        const { count } = await db.from("rewind_checkouts").select("id", { count: "exact", head: true }).eq("device_id", b.device).gte("created_at", hour);
+        if ((count || 0) >= 15) return json({ error: "too_many" }, 429);
         const code = randomCode();
         const { data, error } = await db.from("rewind_checkouts").insert({ device_id: b.device, restore_code: code }).select("id").single();
         if (error) throw error;
-        try { return json({ id: data.id, url: await stripeCheckout(data.id, code) }); }
-        catch (e) { return json({ error: (e as Error).message }, 503); }
+        try {
+          const s = await stripeCheckout(data.id, code);
+          await db.from("rewind_checkouts").update({ stripe_session: s.id }).eq("id", data.id);
+          return json({ id: data.id, url: s.url });
+        } catch (e) {
+          await db.from("rewind_checkouts").delete().eq("id", data.id);
+          return json({ error: (e as Error).message }, 503);
+        }
       }
       /* The TV checks whether its checkout has been paid; once it has, it gets its token. */
       case "poll": {
         if (!isId(b.checkout) || !isDevice(b.device)) return json({ error: "bad_request" }, 400);
-        const { data: c } = await db.from("rewind_checkouts").select("status, purchase_id, device_id").eq("id", b.checkout).maybeSingle();
+        let { data: c } = await db.from("rewind_checkouts").select("id, status, purchase_id, device_id, stripe_session, created_at").eq("id", b.checkout).maybeSingle();
         if (!c || c.device_id !== b.device) return json({ error: "not_found" }, 404);
-        if (c.status !== "paid" || !c.purchase_id) return json({ paid: false });
+        /* Every 4th check (about every 12 seconds) also asks Stripe, in case the webhook is late or broken. */
+        if (c.status !== "paid" && Number(b.n || 0) % 4 === 3 && await settle(c)) {
+          ({ data: c } = await db.from("rewind_checkouts").select("id, status, purchase_id, device_id, stripe_session, created_at").eq("id", b.checkout).maybeSingle());
+        }
+        if (!c || c.status !== "paid" || !c.purchase_id) return json({ paid: false });
         return json({ paid: true, token: await registerDevice(c.purchase_id, c.device_id) });
       }
       /* The buyer's phone, after paying: show the restore code. */
       case "receipt": {
         if (!isId(b.checkout)) return json({ error: "bad_request" }, 400);
-        const { data: c } = await db.from("rewind_checkouts").select("status, restore_code").eq("id", b.checkout).maybeSingle();
+        let { data: c } = await db.from("rewind_checkouts").select("id, status, restore_code, stripe_session, created_at").eq("id", b.checkout).maybeSingle();
         if (!c) return json({ error: "not_found" }, 404);
+        if (c.status !== "paid" && Number(b.n || 0) % 3 === 2 && await settle(c)) c = { ...c, status: "paid" };
         return json(c.status === "paid" ? { paid: true, code: c.restore_code } : { paid: false });
       }
       /* On every start the TV checks its token, and gets the theme packs if asked. */

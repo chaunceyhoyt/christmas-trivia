@@ -9,7 +9,13 @@
      4-round Play Now games, Movie Night all year and Christmas through December. PRO unlocks everything. */
   const pro = () => !ED || !ED.beta || !!ED.pro;
   const freeTheme = k => pro() || k === "movies" || (k === "xmas" && new Date().getMonth() === 11);
-  const PRO_MSG = "🔒 That’s part of PRO: the host controller, picking your own rounds, full-length games and every theme pack. One-time $4.99: press 🔓 Unlock PRO in the lobby.";
+  /* Players per game: free 8, PRO 50. The home and office editions keep their old limit. */
+  const maxPlayers = () => !ED || !ED.beta ? 60 : pro() ? 50 : 8;
+  const fullMsg = () => pro() || !ED || !ED.beta ? `🙅 The game is full (${maxPlayers()} players).` : `🔒 The free version is for up to 8 players. PRO plays up to 50.`;
+  const PRO_MSG = "🔒 That’s part of PRO: the host controller, picking your own rounds, full-length games, every theme pack and up to 50 players. One-time $4.99: press ⭐ Upgrade to PRO in the lobby.";
+  /* Show the Upgrade to PRO buttons (beta only, until this TV has PRO). */
+  const upsell = () => !!(ED && ED.beta && !pro());
+  const openUpgrade = () => { if (window.RewindPro) RewindPro.open(); else tell(PRO_MSG); };
   const KEY = ED ? ED.id + "-screen-v1" : "xmas-screen-v2", PKEY = ED ? ED.id + "-photos-v1" : "xmas-photos-v2", LETTERS = "ABCD";
   /* How long the autopilot holds each screen (ms). */
   const HOLD = { intro: 8000, alarm: 11000, land: 3200, reveal: 8000, note: 2500, roundend: 14000, silly: 16000, drawpick: 25000 };
@@ -26,7 +32,7 @@
       rid: null, order: [], qi: 0, phase: "lobby", choices: [], correct: -1, ans: {}, res: null, scored: {},
       tEnd: 0, tLimit: 20, qOpenAt: 0, readMs: 0, stepAt: 0, epoch: 0, golden: -1, silly: "",
       showScores: false, roundStart: {}, alarmAt: 0, queue: [], auto: true, surprise: false, kid: false,
-      paused: false, pausedAt: 0, lastKind: "", hold: false, theme: ED ? ED.theme : "movies", playNow: false, breakSec: 20, drawings: {}, drawSeq: 0, stats: {}, finale: null, gif: null, fib: null, lastKey: "", lastLabel: "" };
+      paused: false, pausedAt: 0, lastKind: "", hold: false, theme: ED ? ED.theme : "movies", playNow: false, breakSec: 20, drawings: {}, drawSeq: 0, stats: {}, finale: null, gif: null, fib: null, lastKey: "", lastLabel: "", full: [] };
   }
   let G = null, photos = {};
   try { G = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
@@ -185,13 +191,17 @@
   }
 
   /* ---------- network ---------- */
-  let main = null, host = null, netOk = false, hostSeen = 0;
+  let main = null, inbox = null, host = null, netOk = false, hostSeen = 0;
   function connect() {
     if (main) main.close();
+    if (inbox) inbox.close();
     if (host) host.close();
     const room = "xmas-" + G.code.toLowerCase();
-    main = Net.open(room, { join: onJoin, answer: onAnswer, photo: onPhoto, drawpick: onDrawPick, drawing: onDrawing, gifsub: onGifSub, gifvote: onGifVote, fibsub: onFibSub, fibvote: onFibVote, hello: p => { seen(p && p.pid); publish(); } },
-      s => { netOk = s === "SUBSCRIBED"; if (netOk) publish(); renderFoot(); });
+    const fromPhones = { join: onJoin, answer: onAnswer, photo: onPhoto, drawpick: onDrawPick, drawing: onDrawing, gifsub: onGifSub, gifvote: onGifVote, fibsub: onFibSub, fibvote: onFibVote, hello: p => { seen(p && p.pid); publish(); } };
+    /* The TV sends to everyone on the main channel. Phones send to the TV's inbox ("-in"), which only the TV listens to.
+       The main channel still takes phone messages too, for phones with an older copy of the page. */
+    main = Net.open(room, fromPhones, s => { netOk = s === "SUBSCRIBED"; if (netOk) publish(); renderFoot(); });
+    inbox = Net.open(room + "-in", fromPhones);
     host = Net.open(room + "-" + G.pin, { cmd: onCmd, hello: () => { if (pro()) { hostSeen = Date.now(); hostJoined(); renderFoot(); } publish(); } }, s => { if (s === "SUBSCRIBED") publish(); });
   }
   /* The host phone made it: the host QR window on the TV has done its job. */
@@ -207,14 +217,18 @@
     const av = typeof p.av === "string" && p.av.length <= 12 ? p.av : T().defaultAv, wantsPhoto = !!p.ph;
     const cur = G.players[pid];
     if (!cur) {
-      if (Object.keys(G.players).length >= 60) return;
+      /* Game full: tell that phone (it shows "This game is full") instead of quietly ignoring it. */
+      if (Object.keys(G.players).length >= maxPlayers()) { if (!G.full.includes(pid)) { G.full = G.full.concat(pid).slice(-40); publish(); } return; }
+      G.full = G.full.filter(x => x !== pid);
       G.players[pid] = { name, score: 0, at: Date.now(), av, ph: "", streak: 0, seen: Date.now() };
       SFX.play("join"); save(); render();
     } else {
       cur.seen = Date.now();
       const ph = wantsPhoto ? cur.ph || "" : "";
       if (!wantsPhoto && photos[pid]) { delete photos[pid]; savePhotos(); }
-      if (cur.name !== name || cur.av !== av || cur.ph !== ph) { cur.name = name; cur.av = av; cur.ph = ph; save(); render(); }
+      /* A phone re-sending its join (it does every 15 s) only needs an update if something changed. */
+      if (cur.name === name && cur.av === av && cur.ph === ph) return;
+      cur.name = name; cur.av = av; cur.ph = ph; save(); render();
     }
     publish();
   }
@@ -283,7 +297,8 @@
   function addLocal() {
     const used = localIds().map(id => G.players[id].local);
     const j = [0, 1, 2, 3].find(x => !used.includes(x));
-    if (j == null || Object.keys(G.players).length >= 60) return;
+    if (j == null) return;
+    if (Object.keys(G.players).length >= maxPlayers()) return tell(fullMsg());
     const pid = "tv-" + (j + 1), av = T().avatars[(j * 5) % T().avatars.length];
     G.kicked = G.kicked.filter(x => x !== pid);
     G.players[pid] = { name: "Player " + (j + 1), score: 0, at: Date.now(), av, ph: "", streak: 0, seen: Date.now(), local: j };
@@ -342,10 +357,20 @@
     arm(); save(); render(); publish();
   }
 
-  let pubT = 0;
-  function publish() { if (pubT) return; pubT = setTimeout(() => { pubT = 0; pub(); }, 90); }
+  /* Every update goes to every phone, and each copy counts against Supabase's messages-per-second limit. So with
+     more players, routine updates (like "8 of 20 answered") are spaced further apart. A new phase, question or
+     round always goes out right away, so phones never lag behind the TV. */
+  let pubT = 0, lastPub = 0, lastPubKey = "";
+  const pubKey = () => [G.phase, G.epoch, G.qi, G.rid, G.paused, G.showScores].join("|");
+  const pubGap = () => Math.max(120, Math.min(2000, Object.keys(G.players).length * 40));
+  function publish() {
+    if (pubT) { if (pubKey() !== lastPubKey) { clearTimeout(pubT); pubT = setTimeout(() => { pubT = 0; pub(); }, 60); } return; }
+    const wait = pubKey() !== lastPubKey ? 60 : Math.max(90, lastPub + pubGap() - Date.now());
+    pubT = setTimeout(() => { pubT = 0; pub(); }, wait);
+  }
   function pub() {
     if (!main) return;
+    lastPub = Date.now(); lastPubKey = pubKey();
     const r = cur(), q = curQ(), inQ = r && QPHASES.includes(G.phase), now = Date.now(), pausedNow = G.paused ? G.pausedAt : now;
     const counts = [0, 0, 0, 0];
     Object.values(G.ans).forEach(a => counts[a.c]++);
@@ -373,7 +398,7 @@
         done: Object.keys(G.fib.subs), voted: Object.keys(G.fib.votes), oops: Object.keys(G.fib.oops),
         opts: G.phase === "fibvote" || G.phase === "fibresult" ? G.fib.opts.map(o => ({ t: o.t, authors: o.authors, real: G.phase === "fibresult" ? !!o.real : undefined, house: G.phase === "fibresult" ? !!o.house : undefined })) : null,
         res: G.phase === "fibresult" ? G.fib.res : null } : null,
-      kicked: G.kicked.slice(-60), hold: G.hold, breakSec: G.breakSec,
+      kicked: G.kicked.slice(-60), full: G.full, maxPlayers: maxPlayers(), hold: G.hold, breakSec: G.breakSec,
       draw: r && r.kind === "draw" ? { seq: G.drawSeq, sec: drawSecs(r), artist: artistNow(),
         opts: G.phase === "drawpick" || G.phase === "drawing" ? Object.fromEntries(Object.entries(G.drawings).map(([k, d]) => [k, d.opts])) : null,
         picks: Object.fromEntries(Object.entries(G.drawings).map(([k, d]) => [k, d.pick])),
@@ -391,7 +416,8 @@
       hasMusic: SFX.has("music_lobby") || SFX.has("music_think")
     }));
   }
-  setInterval(pub, 3000);
+  /* Heartbeat, so a phone that joined late or dropped a message catches up. */
+  setInterval(() => { if (Date.now() - lastPub >= 5000) pub(); }, 1000);
 
   /* ---------- game flow ---------- */
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -660,7 +686,10 @@
   }
   function next() {
     switch (G.phase) {
-      case "lobby": case "menu": G.hold = false; startFromQueue(); if (G.phase === "lobby") toMenu(); break;
+      case "lobby": case "menu":
+        /* Space / A in the lobby with nothing queued opens "Pick your trivia"; pressing it again starts. */
+        if (G.phase === "lobby" && !G.queue.length && THEME_ORDER.length > 1 && !showStart) { showStart = true; break; }
+        showStart = false; G.hold = false; startFromQueue(); if (G.phase === "lobby") toMenu(); break;
       case "intro": if (cur() && cur().kind === "gif") gifOpen(); else if (cur() && cur().kind === "fib") fibOpen(); else openReady(); break;
       case "fibwrite": fibToVote(); break;
       case "fibvote": fibResult(); break;
@@ -774,7 +803,7 @@
   /* Switch themes. Rounds from the other theme come off the playlist. */
   function setTheme(id) {
     if (!THEMES[id] || !THEME_ORDER.includes(id) || id === G.theme) return;
-    if (!freeTheme(id)) return tell(`🔒 ${THEMES[id].name} is a PRO theme pack.` + (id === "xmas" ? " (Christmas is free during December.)" : ""));
+    if (!freeTheme(id)) return upsell() ? openUpgrade() : tell(`🔒 ${THEMES[id].name} is a PRO theme pack.`);
     G.theme = id; G.queue = G.queue.filter(x => byId[x] && inTheme(byId[x])); G.playNow = false;
     if (G.rid && !inTheme(cur())) toMenu();
   }
@@ -965,14 +994,24 @@
         <h1>${esc(T().lobbyH)}</h1>
         <p>Scan the code, pick a name and ${esc(T().faceShort)}. Every phone is one player.</p>
         <ul class="hanging${ps.length > 6 ? " many" : ""}">${ps.map(p => `<li>${ornament(pl(p.id))}<span>${esc(p.name)}</span></li>`).join("")}</ul>
-        <p class="count">${ps.length ? T().count(ps.length) : "Nobody yet. Be the first!"}</p>
-        <div class="lobby-actions"><button class="btn red" data-k="playnow">▶ Play now</button>${pro() ? `<button class="btn" data-k="picker">Choose rounds</button><button class="btn" data-k="hostqr">Host controller</button>` : `<button class="btn locked" data-k="hostqr">🔒 Host controller</button><button class="btn gold" data-k="unlock">🔓 Unlock PRO</button>`}</div>
-        <div class="lobby-actions local-row">${localIds().length < LOCAL_MAX ? `<button class="btn" data-k="localjoin">🎮 ${localIds().length ? "Add a screen player" : "Play on this screen"}</button>` : ""}${localIds().length ? `<button class="btn" data-k="localdrop">− Remove one</button>` : ""}</div>
-        <div class="lobby-opts">${THEME_ORDER.length < 2 ? "" : `<span class="seg tvseg">${THEME_ORDER.map(k => `<button data-k="theme:${k}" class="${G.theme === k ? "on" : ""}">${freeTheme(k) ? THEMES[k].emoji : "🔒"} ${esc(THEMES[k].name)}${ED && ED.beta && THEMES[k].pack ? `<i class="pro-tag">PRO</i>` : ""}</button>`).join("")}</span>`}
-          <span class="seg tvseg"><button data-k="kid" class="${G.kid ? "on" : ""}">🧸 Kid mode ${G.kid ? "on" : "off"}</button></span></div>
-        ${ED && ED.beta ? `<p class="beta-note">${pro() ? `⭐ PRO is unlocked on this TV. <button class="linkish" data-k="unlock">Manage</button>` : `Free version: 4-round games. Christmas is free through December 31. 🔓 PRO (one-time ${esc(ED.price || "")}): host controller, your own rounds, full games and all theme packs.`}</p>` : ""}
-        ${!localIds().length && !pads && ED && ED.beta ? "" : `<p class="lobby-hint">${localIds().length ? localHelp() : pads ? "🎮 Controller ready: move with the D-pad, press A to choose." : "Play now runs a whole game by itself, no host needed. Or pick rounds yourself, or use the host phone."}</p>`}
+        <p class="count">${ps.length ? T().count(ps.length) : "Nobody yet. Be the first!"}${upsell() && ps.length >= maxPlayers() - 2 ? ` <span class="cap">· ${ps.length}/${maxPlayers()} · PRO: up to 50</span>` : ""}</p>
+        ${THEME_ORDER.length < 2 ? oneThemeLobby() : lobbyButtons()}
       </div></section>`;
+  }
+  /* Lobby buttons kept to a minimum: Start game (then "Pick your trivia"), the host controller and, on the free
+     version, Upgrade to PRO. */
+  function lobbyButtons() {
+    return `<div class="lobby-actions"><button class="btn red" data-k="start">▶ Start game</button>${pro() ? `<button class="btn" data-k="hostqr">Host controller</button>` : `<button class="btn locked" data-k="hostqr">🔒 Host controller</button>`}${upsell() ? `<button class="btn gold" data-k="unlock">⭐ Upgrade to PRO</button>` : ""}</div>
+        <div class="lobby-actions local-row">${localIds().length < LOCAL_MAX ? `<button class="btn small-btn" data-k="localjoin">🎮 ${localIds().length ? "Add a screen player" : "No phones? Play on this screen"}</button>` : ""}${localIds().length ? `<button class="btn small-btn" data-k="localdrop">− Remove one</button>` : ""}</div>
+        ${ED && ED.beta ? `<p class="beta-note">${pro() ? `⭐ PRO is unlocked on this TV. <button class="linkish" data-k="unlock">Manage</button>` : `Free version: up to 8 players, 4-round games. Christmas is free through December 31.`}</p>` : ""}
+        ${localIds().length || pads ? `<p class="lobby-hint">${localIds().length ? localHelp() : "🎮 Controller ready: move with the D-pad, press A to choose."}</p>` : ""}`;
+  }
+  /* Single-theme editions (the office party) keep the lobby they had: everything on one screen. */
+  function oneThemeLobby() {
+    return `<div class="lobby-actions"><button class="btn red" data-k="playnow">▶ Play now</button><button class="btn" data-k="picker">Choose rounds</button><button class="btn" data-k="hostqr">Host controller</button></div>
+        <div class="lobby-actions local-row">${localIds().length < LOCAL_MAX ? `<button class="btn" data-k="localjoin">🎮 ${localIds().length ? "Add a screen player" : "Play on this screen"}</button>` : ""}${localIds().length ? `<button class="btn" data-k="localdrop">− Remove one</button>` : ""}</div>
+        <div class="lobby-opts"><span class="seg tvseg"><button data-k="kid" class="${G.kid ? "on" : ""}">🧸 Kid mode ${G.kid ? "on" : "off"}</button></span></div>
+        <p class="lobby-hint">${localIds().length ? localHelp() : pads ? "🎮 Controller ready: move with the D-pad, press A to choose." : "Play now runs a whole game by itself, no host needed. Or pick rounds yourself, or use the host phone."}</p>`;
   }
   const localHelp = () => `🎮 Answer with A B X Y, one controller per player${pads ? "" : " (none plugged in yet)"}. Player 1 can also press 1–4 or click.`;
   /* A cozy brick fireplace. Drop assets/media/fireplace.mp4 in to show your own crackling-fire video instead. */
@@ -1238,6 +1277,23 @@
           : `<p class="small">No other saved games yet.</p>`}
         <button class="btn" data-k="restorelist">Close</button></div></div>`;
     }
+    if (showStart && G.phase !== "lobby") showStart = false;
+    if (showStart) {
+      const tag = k => {
+        if (!ED || !ED.beta) return "";
+        if (pro()) return THEMES[k].pack ? "PRO pack" : "";
+        if (THEMES[k].pack) return "🔒 PRO";
+        if (k === "xmas") return freeTheme(k) ? "Free until Jan 1" : "🔒 PRO";
+        return "Free";
+      };
+      html += `<div class="modal" data-k="closestart"><div class="modal-card doily start-pick" data-k="none"><h2>Pick your trivia</h2>
+        <div class="theme-tiles">${THEME_ORDER.map(k => `<button class="tile${G.theme === k ? " on" : ""}${freeTheme(k) ? "" : " locked"}" data-k="theme:${k}">
+          <span class="te">${THEMES[k].emoji}</span><b>${esc(THEMES[k].name)}</b>${tag(k) ? `<i>${esc(tag(k))}</i>` : ""}</button>`).join("")}</div>
+        <div class="start-opts"><span class="seg tvseg"><button data-k="kid" class="${G.kid ? "on" : ""}">🧸 Kid mode ${G.kid ? "on" : "off"}</button></span></div>
+        ${upsell() ? `<div class="upsell"><span>⭐ <b>PRO</b> unlocks every pack, the host controller, full-length games and up to 50 players. One-time ${esc(ED.price || "")}.</span><button class="btn gold" data-k="unlock">Upgrade to PRO</button></div>` : ""}
+        <div class="start-actions"><button class="btn red" data-k="go">▶ Let’s play ${esc(THEMES[G.theme].name)}${pro() ? "" : " (4 rounds)"}</button>${pro() ? `<button class="btn" data-k="pickrounds">Choose the rounds myself</button>` : ""}<button class="btn" data-k="closestart">Back</button></div>
+      </div></div>`;
+    }
     if (showHostQr) html += `<div class="modal" data-k="closeqr"><div class="modal-card doily"><h2>Host controller</h2>
       <p>Scan this with <b>your</b> phone. Keep it away from the guests: it has the host PIN.</p>
       ${qr(hostUrl()) ? `<img src="${qr(hostUrl())}" alt="QR code for the host controller">` : ""}
@@ -1262,7 +1318,7 @@
     const ps = sorted().filter(p => p.id !== artistNow());
     return ps.map(p => `<span class="t-item${G.ans[p.id] ? " in" : ""}">${ornament(pl(p.id))}<span>${esc(p.name)}</span></span>`).join("");
   }
-  let showHostQr = false, showPicker = false, showRestore = false, resetArmed = false, resetT = 0, soundOn = false, pads = 0;
+  let showHostQr = false, showPicker = false, showRestore = false, showStart = false, resetArmed = false, resetT = 0, soundOn = false, pads = 0;
   const last = {};
   function put(sel, html) { if (last[sel] === html) return false; last[sel] = html; $(sel).innerHTML = html; return true; }
   function renderTray() {
@@ -1307,7 +1363,8 @@
 
   /* ---------- local controls ---------- */
   function act(k) {
-    if (!pro() && ["picker", "hostqr", "alarm"].includes(k)) { showPicker = false; showHostQr = false; return tell(PRO_MSG); }
+    if (!pro() && k === "hostqr" && upsell()) { showHostQr = false; return openUpgrade(); }
+    if (!pro() && ["picker", "hostqr", "alarm", "pickrounds"].includes(k)) { showPicker = false; showHostQr = false; return tell(PRO_MSG); }
     switch (k) {
       case "next": next(); break;
       case "prev": prev(); break;
@@ -1319,14 +1376,19 @@
       case "picker": showPicker = !showPicker; showHostQr = false; break;
       case "closepicker": showPicker = false; break;
       case "restorelist": showRestore = !showRestore; showPicker = false; showHostQr = false; if (showRestore) loadSaves(); break;
-      case "playnow": showPicker = false; playNow(); break;
+      case "playnow": showPicker = false; showStart = false; playNow(); break;
+      /* Start game: pick the trivia type first (straight in when there's only one). */
+      case "start": showPicker = false; showHostQr = false; if (THEME_ORDER.length < 2) playNow(); else showStart = true; break;
+      case "go": showStart = false; playNow(); break;
+      case "pickrounds": showStart = false; showPicker = true; break;
+      case "closestart": showStart = false; break;
       case "finale": showPicker = false; startFinale(); break;
       case "localjoin": addLocal(); break;
       case "localdrop": dropLocal(); break;
       case "kid": G.kid = !G.kid; G.queue = []; G.playNow = false; break;
       case "replay": replayMedia(); break;
-      case "close": if (showPicker || showHostQr || showRestore) { showPicker = false; showHostQr = false; showRestore = false; } else if (G.showScores) G.showScores = false; else return; break;
-      case "unlock": if (window.RewindPro) RewindPro.open(); return;
+      case "close": if (showPicker || showHostQr || showRestore || showStart) { showPicker = false; showHostQr = false; showRestore = false; showStart = false; } else if (G.showScores) G.showScores = false; else return; break;
+      case "unlock": openUpgrade(); return;
       case "mute": SFX.setMuted(!SFX.muted); break;
       case "reset":
         if (!resetArmed) { resetArmed = true; clearTimeout(resetT); resetT = setTimeout(() => { resetArmed = false; renderFoot(); }, 4000); renderFoot(); return; }
@@ -1343,6 +1405,7 @@
   /* PRO was just unlocked or locked (assets/pro.js): pick up the theme packs it loaded and redraw. */
   window.addEventListener("rewind-pro", e => {
     R.forEach(r => { byId[r.id] = r; });
+    G.full = [];
     if (!freeTheme(G.theme)) { G.theme = "movies"; G.queue = []; G.playNow = false; }
     if (e.detail && e.detail.fresh) tell("🎉 Unlocked! The host controller, your own rounds, full games and every theme pack are ready.");
     save(); render(); publish();
@@ -1360,7 +1423,7 @@
     if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "")) return;
     unlockSound();
     const map = { " ": "next", Enter: "next", ArrowRight: "next", PageDown: "next", ArrowLeft: "prev", PageUp: "prev", a: "alarm", A: "alarm", s: "scores", S: "scores", p: "pause", P: "pause", h: "hostqr", H: "hostqr", m: "mute", M: "mute", r: "picker", R: "picker", Escape: "close" };
-    const navNow = showPicker || showHostQr || ["lobby", "menu"].includes(G.phase);
+    const navNow = showPicker || showHostQr || showStart || ["lobby", "menu"].includes(G.phase);
     const arrows = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
     if (answering() && /^[1-4]$/.test(e.key)) { e.preventDefault(); localAnswer(0, +e.key - 1); return; }
     if (navNow && arrows[e.key]) { e.preventDefault(); padMove(...arrows[e.key]); return; }

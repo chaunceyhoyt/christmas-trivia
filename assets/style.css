@@ -936,3 +936,23 @@ body.pack-toons {
 .pro-actions { display: flex; gap: 1vw; justify-content: center; margin-top: 1.5vh; }
 .linkish { background: none; border: 0; color: inherit; text-decoration: underline; font: inherit; cursor: pointer; padding: 0; }
 @media (max-width: 700px) { .pro-cols { grid-template-columns: 1fr; } }
+
+/* ---------- Lobby: fewer buttons; "Pick your trivia" after Start game ---------- */
+.lobby-actions .btn.small-btn { font-size: clamp(.75rem, min(1.05vw, 1.9vh), 1.15rem); padding: .45em 1em; opacity: .9; }
+.lobby .count .cap { color: var(--cream); opacity: .85; font-weight: 600; }
+.start-pick { width: min(1100px, 94vw); }
+.theme-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13vw, 160px), 1fr)); gap: 1vw; margin: 1.5vh 0 1.2vh; }
+.theme-tiles .tile { display: flex; flex-direction: column; align-items: center; gap: .4vh; padding: 1.6vh .8vw; border-radius: 16px;
+  border: 3px solid rgba(58, 20, 32, .15); background: #fff; color: var(--ink); font: inherit; cursor: pointer; transition: transform .12s, border-color .12s; }
+.theme-tiles .tile:hover { transform: translateY(-2px); }
+.theme-tiles .tile.on { border-color: var(--cran); box-shadow: 0 0 0 3px rgba(184, 32, 58, .18); }
+.theme-tiles .tile.locked { background: #f4ece0; }
+.theme-tiles .tile.locked .te { filter: grayscale(.7); opacity: .7; }
+.theme-tiles .te { font-size: clamp(2.2rem, min(4.5vw, 8vh), 4.5rem); line-height: 1.1; }
+.theme-tiles b { font-size: clamp(1rem, min(1.5vw, 2.6vh), 1.6rem); }
+.theme-tiles i { font-style: normal; font-size: clamp(.7rem, min(.95vw, 1.7vh), 1rem); font-weight: 800; color: var(--ink2); background: var(--cream2); border-radius: 99px; padding: .15em .7em; }
+.theme-tiles .tile.locked i { background: var(--gold); color: var(--ink); }
+.start-opts { display: flex; justify-content: center; margin: .5vh 0 1.2vh; }
+.upsell { display: flex; align-items: center; justify-content: center; gap: 1.2vw; flex-wrap: wrap; background: rgba(220, 170, 69, .18);
+  border: 2px dashed var(--gold); border-radius: 14px; padding: 1.2vh 1.2vw; margin: 0 0 1.4vh; font-size: clamp(.85rem, min(1.1vw, 2vh), 1.2rem); }
+.start-actions { display: flex; gap: 1vw; justify-content: center; flex-wrap: wrap; }

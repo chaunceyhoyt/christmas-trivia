@@ -1,7 +1,7 @@
 /* Rewind Trivia PRO (beta.html): buying, unlocking and restoring PRO on this TV, and loading the paid theme packs.
    The packs aren't in this repo: the server sends them only to unlocked TVs.
    - Buy: the TV shows a Stripe checkout QR code. Once the phone pays, this TV unlocks by itself.
-   - Restore: email + restore code (on the Stripe receipt) unlocks another TV. One purchase covers up to 3 TVs. */
+   - Restore: email + restore code (on the Stripe receipt) unlocks another TV. One purchase covers up to 5 TVs. */
 (() => {
   const C = window.TRIVIA_CONFIG || {}, ED = window.EDITION || {};
   const API = (C.supabaseUrl || "") + "/functions/v1/rewind-pro";
@@ -41,13 +41,14 @@
   function unlockedWith(token) { set(TK, token); stopPoll(); close(); check(true); }
 
   /* ---------- polling a checkout until it's paid ---------- */
-  let checkout = null, pollT = 0, pollUntil = 0;
+  let checkout = null, pollT = 0, pollUntil = 0, pollN = 0;
   function stopPoll() { clearTimeout(pollT); pollT = 0; }
   function poll() {
     stopPoll();
     if (!checkout || Date.now() > pollUntil) return;
     pollT = setTimeout(async () => {
-      try { const j = await call({ action: "poll", checkout: checkout.id }); if (j.token) return unlockedWith(j.token); } catch (e) {}
+      /* n: every few checks the server also asks Stripe directly, in case its payment notice is late. */
+      try { const j = await call({ action: "poll", checkout: checkout.id, n: pollN++ }); if (j.token) return unlockedWith(j.token); } catch (e) {}
       poll();
     }, 3000);
   }
@@ -71,12 +72,12 @@
     box.className = "modal pro-modal";
     if (ED.pro) {
       box.innerHTML = `<div class="modal-card doily"><h2>PRO is unlocked</h2>
-        <p>This TV has PRO: the host controller, your own rounds, full-length games and every theme pack.</p>
-        <p class="small">One purchase works on up to 3 TVs. Locking this one frees its spot.</p>
+        <p>This TV has PRO: up to 50 players, the host controller, your own rounds, full-length games and every theme pack.</p>
+        <p class="small">One purchase works on up to 5 TVs. Locking this one frees its spot.</p>
         <div class="pro-actions"><button class="btn" data-pro="close">Close</button><button class="btn" data-pro="forget">Lock this TV</button></div></div>`;
     } else {
       box.innerHTML = `<div class="modal-card doily"><h2>Unlock PRO · ${esc(ED.price || "$4.99")}</h2>
-        <p>One-time purchase. The host controller, picking your own rounds, full-length games,
+        <p>One-time purchase. Up to 50 players, the host controller, picking your own rounds, full-length games,
           the Sci-Fi, Superheroes and Animation packs, and Christmas all year.</p>
         <div class="pro-cols">
           <div class="pro-buy"><h3>Buy on your phone</h3><div class="pro-qr"><p class="small">Loading…</p></div>
@@ -88,7 +89,7 @@
             <input name="code" placeholder="Restore code (ABCD-1234)" maxlength="12" required autocapitalize="characters">
             <button class="btn red" type="submit">Unlock this TV</button>
             <p class="small pro-msg" role="status"></p>
-            <p class="small">One purchase works on up to 3 TVs.</p></form>
+            <p class="small">One purchase works on up to 5 TVs.</p></form>
         </div>
         <button class="btn" data-pro="close">Close</button></div>`;
       startCheckout();

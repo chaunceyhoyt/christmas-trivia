@@ -27,14 +27,22 @@
     S = null; connectAt = Date.now();
     ch = Net.open("xmas-" + code.toLowerCase(), { state: onState }, st => {
       online = st === "SUBSCRIBED";
-      if (online) { join(); ch.send("hello", { pid: me.pid }); }
+      if (online) { join(); tx("hello", { pid: me.pid }); }
       render();
     });
   }
-  function join(again) { if (ch && me.name && !editing) ch.send("join", { pid: me.pid, name: me.name, av: me.av, ph: me.photo ? me.ph : "", again: !!again }); }
+  /* Everything the phone sends goes to the TV's inbox (one delivery, not one per phone); if that request fails,
+     it falls back to the live connection so nothing is lost. */
+  function tx(event, payload) {
+    const room = "xmas-" + code.toLowerCase();
+    return Net.post(room + "-in", event, payload).catch(() => { if (ch) ch.send(event, payload); });
+  }
+  function join(again) { if (ch && me.name && !editing) tx("join", { pid: me.pid, name: me.name, av: me.av, ph: me.photo ? me.ph : "", again: !!again }); }
   const removed = () => !!(S && S.kicked && S.kicked.includes(me.pid));
-  setInterval(join, 15000);
-  setInterval(() => { if (code && online && Date.now() - gotAt > 8000) ch.send("hello", { pid: me.pid }); render(); }, 4000);
+  /* The TV said the game is full (we keep asking every 15 seconds in case a spot opens). */
+  const full = () => !!(S && S.full && S.full.includes(me.pid) && !inRoster());
+  setInterval(join, 30000);
+  setInterval(() => { if (code && online && Date.now() - gotAt > 8000) tx("hello", { pid: me.pid }); render(); }, 4000);
 
   function onState(s) {
     if (!s || typeof s !== "object") return;
@@ -48,9 +56,9 @@
       if (r) buzz(r.ok ? [80] : [250, 80, 250]);
     }
     const row = myRow();
-    if (inRoster() === false && me.name && !editing && !removed()) join();
+    if (inRoster() === false && me.name && !editing && !removed() && !full()) join();
     if (s.draw && pad && pad.sent && pad.seq === s.draw.seq && !s.draw.done.includes(me.pid) && Date.now() - pad.sentAt > 3000) sendDrawing();
-    if (row && me.photo && row.ph !== me.ph && Date.now() - photoSentAt > 4000) { photoSentAt = Date.now(); ch.send("photo", { pid: me.pid, ph: me.ph, data: me.photo }); }
+    if (row && me.photo && row.ph !== me.ph && Date.now() - photoSentAt > 4000) { photoSentAt = Date.now(); tx("photo", { pid: me.pid, ph: me.ph, data: me.photo }); }
     render();
   }
   function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
@@ -176,6 +184,7 @@
       ? vWait("Can’t find that game", `Nothing is answering for code ${code}. Check the code on the big screen.`) + `<button class="btn big-btn" data-act="code">Enter a different code</button>`
       : vWait("Finding the big screen…", `Game ${code}`);
     else if (removed()) html = vWait("You were taken out of the game", "No hard feelings! Tap below to hop back in.") + `<button class="btn red big-btn" data-act="again">Join again</button>`;
+    else if (full()) html = vWait("This game is full", `The big screen has room for ${S.maxPlayers || "no more"} players. If someone leaves, you’ll be let in automatically. Or team up with someone already playing!`);
     else if (!inRoster()) html = vWait("Signing you in…", "Hang on a second.");
     else {
       switch (S.phase) {
@@ -421,7 +430,7 @@
   function sendDrawing() {
     if (!pad || !ch) return;
     pad.sent = true; pad.sentAt = Date.now();
-    ch.send("drawing", { pid: me.pid, seq: pad.seq, s: pad.strokes });
+    tx("drawing", { pid: me.pid, seq: pad.seq, s: pad.strokes });
     render();
   }
 
@@ -491,7 +500,7 @@
     } else if (e.target.id === "fibForm") {
       const v = $("#fibIn").value.trim().slice(0, 40);
       if (!v || !S || S.phase !== "fibwrite") return;
-      ch.send("fibsub", { pid: me.pid, seq: S.fib.seq, pi: S.fib.pi, t: v }); buzz([30]);
+      tx("fibsub", { pid: me.pid, seq: S.fib.seq, pi: S.fib.pi, t: v }); buzz([30]);
       const st = $("#fibStatus"); if (st) st.textContent = "Sending…";
       $("#fibIn").blur();
     } else if (e.target.id === "nameForm") {
@@ -507,7 +516,7 @@
     if (p && S && S.phase === "question" && !S.paused) {
       const c = +p.dataset.pick;
       picks[S.epoch] = c;
-      ch.send("answer", { pid: me.pid, epoch: S.epoch, c });
+      tx("answer", { pid: me.pid, epoch: S.epoch, c });
       buzz([30]); render();
       return;
     }
@@ -516,11 +525,11 @@
     const gq = e.target.closest("[data-gq]");
     if (gq && S && S.phase === "gifpick") { const q = $("#gifQ"); if (q) q.value = gq.dataset.gq; searchGif(gq.dataset.gq); return; }
     const gv = e.target.closest("[data-gv]");
-    if (gv && S && S.phase === "gifvote" && !gv.disabled) { myVote = gv.dataset.gv; ch.send("gifvote", { pid: me.pid, seq: S.gif.seq, pi: S.gif.pi, for: myVote }); buzz([30]); last["#view"] = null; S.gif.voted.push(me.pid); render(); return; }
+    if (gv && S && S.phase === "gifvote" && !gv.disabled) { myVote = gv.dataset.gv; tx("gifvote", { pid: me.pid, seq: S.gif.seq, pi: S.gif.pi, for: myVote }); buzz([30]); last["#view"] = null; S.gif.voted.push(me.pid); render(); return; }
     const fv = e.target.closest("[data-fv]");
-    if (fv && S && S.phase === "fibvote" && !fv.disabled) { const i = +fv.dataset.fv; fibPick[S.fib.seq + ":" + S.fib.pi] = i; ch.send("fibvote", { pid: me.pid, seq: S.fib.seq, pi: S.fib.pi, i }); buzz([30]); render(); return; }
+    if (fv && S && S.phase === "fibvote" && !fv.disabled) { const i = +fv.dataset.fv; fibPick[S.fib.seq + ":" + S.fib.pi] = i; tx("fibvote", { pid: me.pid, seq: S.fib.seq, pi: S.fib.pi, i }); buzz([30]); render(); return; }
     const dp = e.target.closest("[data-dpick]");
-    if (dp && S && S.phase === "drawpick") { const i = +dp.dataset.dpick; S.draw.picks[me.pid] = i; ch.send("drawpick", { pid: me.pid, seq: S.draw.seq, i }); buzz([30]); last["#view"] = null; render(); return; }
+    if (dp && S && S.phase === "drawpick") { const i = +dp.dataset.dpick; S.draw.picks[me.pid] = i; tx("drawpick", { pid: me.pid, seq: S.draw.seq, i }); buzz([30]); last["#view"] = null; render(); return; }
     const col = e.target.closest("[data-col]"), size = e.target.closest("[data-size]");
     if (pad && (col || size)) { if (col) pad.col = +col.dataset.col; if (size) pad.size = +size.dataset.size; render(); return; }
     const av = e.target.closest("[data-av]");
@@ -536,7 +545,7 @@
     if (k === "gifgo") { const q = $("#gifQ"); if (q && q.value.trim()) { q.blur(); searchGif(q.value.trim()); } }
     if (k === "gifsend" && gif.sel && S && S.phase === "gifpick") {
       const cap = ($("#gifCap") || {}).value || "";
-      ch.send("gifsub", { pid: me.pid, seq: S.gif.seq, pi: S.gif.pi, gif: { s: gif.sel.s, b: gif.sel.b }, cap });
+      tx("gifsub", { pid: me.pid, seq: S.gif.seq, pi: S.gif.pi, gif: { s: gif.sel.s, b: gif.sel.b }, cap });
       const c = $("#gifCap"); if (c) c.blur();
       const st = $("#gifStatus"); if (st) st.textContent = "Sent! Pick another to change it."; buzz([30]);
     }

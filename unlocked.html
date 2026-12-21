@@ -25,22 +25,22 @@
   const C = window.TRIVIA_CONFIG || {}, q = new URLSearchParams(location.search), id = q.get("c") || "";
   const card = document.getElementById("card");
   const show = html => { card.innerHTML = html; };
-  if (q.get("cancel")) return show(`<p class="big">👋</p><h1>No charge</h1><p>You didn’t buy anything. Press 🔓 Unlock PRO on the TV any time to try again.</p>`);
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return show(`<h1>Link not recognised</h1><p>Press 🔓 Unlock PRO on the TV and scan the code again.</p>`);
+  if (q.get("cancel")) return show(`<p class="big">👋</p><h1>No charge</h1><p>You didn’t buy anything. Press ⭐ Upgrade to PRO on the TV any time to try again.</p>`);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return show(`<h1>Link not recognised</h1><p>Press ⭐ Upgrade to PRO on the TV and scan the code again.</p>`);
   let tries = 0;
   async function check() {
     let j = {};
     try {
       const r = await fetch(C.supabaseUrl + "/functions/v1/rewind-pro", { method: "POST",
         headers: { "Content-Type": "application/json", apikey: C.supabaseKey, Authorization: "Bearer " + C.supabaseKey },
-        body: JSON.stringify({ action: "receipt", checkout: id }) });
+        body: JSON.stringify({ action: "receipt", checkout: id, n: tries }) });
       j = await r.json();
     } catch (e) {}
     if (j.paid) return show(`<p class="big">🎉</p><h1>Thanks! PRO is yours.</h1>
       <p>Your TV unlocks by itself in a few seconds.</p>
       <p>Your restore code:</p><div class="code">${j.code}</div>
-      <p class="small">It’s on your emailed receipt too. To unlock another TV, press 🔓 Unlock PRO there and enter
-        the email you paid with and this code. One purchase works on up to 3 TVs.</p>`);
+      <p class="small">It’s on your emailed receipt too. To unlock another TV, press ⭐ Upgrade to PRO there, choose “Already bought it?” and enter
+        the email you paid with and this code. One purchase works on up to 5 TVs.</p>`);
     if (++tries < 40) return setTimeout(check, 3000);
     show(`<h1>Still waiting on the payment</h1><p>If you were charged, your TV will unlock shortly and your receipt has your restore code.
       Refresh this page to check again.</p>`);

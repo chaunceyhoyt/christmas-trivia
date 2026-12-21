@@ -50,10 +50,12 @@ Test it on the company computer a day before. It needs to reach `github.io`, `su
 (`office.html` stays exactly as it was.)
 
 - Five themes: Movie Night, Christmas, plus three add-on packs marked **PRO**: 🚀 Sci-Fi, 🦸 Superheroes, 🎨 Animation.
-- **Free** (the default): Movie Night all year, Christmas during December, Play now only (4 random rounds, the last
-  one the double-points finale, then the awards). No host controller (the host page shows a PRO notice), no choosing rounds.
-- **PRO** (one-time $4.99): host controller, choosing rounds, full-length games, surprise rounds, every pack.
-  Bought with **🔓 Unlock PRO** in the lobby; see "Selling PRO (Stripe)" below.
+- The lobby has just **▶ Start game**, **Host controller** and (free) **⭐ Upgrade to PRO**. Start game opens
+  **Pick your trivia** (theme tiles and Kid mode). Locked themes and the locked host controller open the upgrade window.
+- **Free** (the default): up to **8 players**, Movie Night all year, Christmas during December, 4-round games (the last
+  one the double-points finale, then the awards). No host controller, no choosing rounds. Extra phones see "This game is full".
+- **PRO** (one-time $4.99): up to **50 players**, host controller, choosing rounds, full-length games, surprise rounds,
+  every pack. Bought with **⭐ Upgrade to PRO**; see "Selling PRO (Stripe)" below.
 - No picture, sound or video rounds (there are no media files on GitHub Pages). Its saved game is kept apart from the home game.
 - Each pack has the same lineup as Movie Night: 8 topic rounds, quotes, emoji, Name That Year, Lightning Round,
   a double-points finale, Sudden Death tiebreakers, 5 surprise rounds, 2 kid rounds and the 3 party games
@@ -67,13 +69,15 @@ Test it on the company computer a day before. It needs to reach `github.io`, `su
 ## Selling PRO (Stripe)
 
 How it works:
-1. In the beta lobby, **🔓 Unlock PRO** shows a QR code. The buyer scans it and pays on their phone (Stripe Checkout:
+1. In the beta lobby, **⭐ Upgrade to PRO** shows a QR code. The buyer scans it and pays on their phone (Stripe Checkout:
    Apple Pay, Google Pay or a card).
 2. Stripe tells the `rewind-stripe-webhook` function, which records the purchase under the buyer's email. The TV checks
-   every 3 seconds and unlocks by itself. The phone lands on `unlocked.html`, which shows the **restore code**
+   every 3 seconds and unlocks by itself. If the webhook is late or misconfigured, the TV's check also asks Stripe directly
+   (every ~12 seconds), so a buyer is never left waiting. The phone lands on `unlocked.html`, which shows the **restore code**
    (it's also on the Stripe receipt).
-3. On another TV: **🔓 Unlock PRO → Already bought it?** with the email and restore code.
-4. One purchase works on **3 TVs**. A 4th pushes out the one used least recently. **Manage → Lock this TV** frees a spot.
+3. On another TV: **⭐ Upgrade to PRO → Already bought it?** with the email and restore code.
+4. One purchase works on **5 TVs**. A 6th pushes out the one used least recently (nobody gets locked out).
+   **Manage → Lock this TV** frees a spot.
 
 Server parts (Supabase project `qhvzfgsfkqrnykgryvej`):
 - Edge functions (code in `supabase/functions/`): `rewind-pro` (checkout, unlock check, restore, packs),
@@ -93,6 +97,17 @@ Switching payments on (do it in **test mode** first):
 
 Giving someone PRO for free: make a promotion code in Stripe (checkout accepts them), or a "comp" purchase with the
 `rewind-admin` function (`{"action":"comp","email":"…"}`), which returns a restore code.
+
+## Big games and Supabase limits
+
+Every game runs over Supabase Realtime, and every message counts against the project's plan
+(Free: 100 messages/second and 200 connections for the whole project; Pro: 500/s and 500; Pro without spend cap: 2,500/s and 10,000).
+- Phones send to the TV's inbox (`xmas-CODE-in`) with an HTTP request, so an answer is delivered once instead of to every phone.
+  If that request fails, the phone falls back to its live connection.
+- The TV spaces out routine updates as the game grows (every 120 ms with a few players, up to every 2 s with 50); a new
+  question, phase or round always goes out at once. A heartbeat goes out every 5 s.
+- Measured with 50 players: about 13 messages/s idle in the lobby and about 80–105/s at the busiest moment of a question
+  (it was 340/s and 1,400/s before).
 
 ## Party night
 

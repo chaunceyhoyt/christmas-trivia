@@ -21,7 +21,19 @@ window.Net = (() => {
       close: () => getClient().removeChannel(ch)
     };
   }
-  return { open };
+  /* Phones send to the TV with an HTTP request instead of over their live connection. A message sent over the
+     live connection is copied to every phone in the game (so 50 players answering would be 2,500 messages);
+     this way each answer is delivered once, to the TV, which keeps big games under Supabase's message limits. */
+  function post(topic, event, payload) {
+    const cfg = window.TRIVIA_CONFIG, ctl = window.AbortController ? new AbortController() : null;
+    const t = ctl && setTimeout(() => ctl.abort(), 6000);
+    return fetch(cfg.supabaseUrl + "/realtime/v1/api/broadcast", {
+      method: "POST", signal: ctl ? ctl.signal : undefined,
+      headers: { apikey: cfg.supabaseKey, Authorization: "Bearer " + cfg.supabaseKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ topic, event, payload }] })
+    }).then(r => { clearTimeout(t); if (!r.ok) throw new Error("broadcast " + r.status); });
+  }
+  return { open, post };
 })();
 
 window.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

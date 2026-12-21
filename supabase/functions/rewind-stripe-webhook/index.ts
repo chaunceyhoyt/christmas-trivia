@@ -1,6 +1,6 @@
 // Stripe calls this when a checkout is paid. It records the purchase (by the buyer's email)
 // and unlocks the TV that showed the checkout QR code.
-import { db, registerDevice } from "../_shared/rewind.ts";
+import { fulfill } from "../_shared/rewind.ts";
 
 async function verify(body: string, header: string, secret: string): Promise<boolean> {
   const parts = Object.fromEntries(header.split(",").map(x => x.split("=", 2)).filter(x => x.length === 2).map(([k, v]) => [k, v]));
@@ -23,19 +23,8 @@ Deno.serve(async req => {
   const paid = (ev.type === "checkout.session.completed" && s?.payment_status === "paid") || ev.type === "checkout.session.async_payment_succeeded";
   if (!paid || !s?.client_reference_id) return new Response("ignored");
   try {
-    const { data: c } = await db.from("rewind_checkouts").select("id, device_id, restore_code, status, purchase_id").eq("id", s.client_reference_id).maybeSingle();
-    if (!c) return new Response("unknown checkout");
-    if (c.status === "paid" && c.purchase_id) return new Response("already done");
-    const email = String(s.customer_details?.email || s.customer_email || "").trim().toLowerCase();
-    let { data: p } = await db.from("rewind_purchases").select("id").eq("stripe_session", s.id).maybeSingle();
-    if (!p) {
-      const ins = await db.from("rewind_purchases").insert({ email, restore_code: c.restore_code, stripe_session: s.id }).select("id").single();
-      if (ins.error) throw ins.error;
-      p = ins.data;
-    }
-    await db.from("rewind_checkouts").update({ status: "paid", purchase_id: p!.id }).eq("id", c.id);
-    await registerDevice(p!.id, c.device_id);
-    return new Response("ok");
+    const done = await fulfill(s.client_reference_id, s);
+    return new Response(done ? "ok" : "unknown checkout");
   } catch (e) {
     console.error(e);
     return new Response("error", { status: 500 }); // Stripe retries
