@@ -20,7 +20,7 @@
   /* How long the autopilot holds each screen (ms). */
   const HOLD = { intro: 8000, alarm: 11000, land: 3200, reveal: 8000, note: 2500, roundend: 14000, silly: 16000, drawpick: 25000 };
   /* Phases that always move on by themselves when their clock runs out, even with the autopilot off. */
-  const TIMED = ["ready", "question", "drawpick", "drawing", "finale", "gifpick", "gifvote", "fibwrite", "fibvote"];
+  const TIMED = ["opening", "ready", "question", "drawpick", "drawing", "finale", "gifpick", "gifvote", "fibwrite", "fibvote"];
   const GIFKEY = (window.TRIVIA_CONFIG && TRIVIA_CONFIG.giphyKey) || "";
   const giphyUrl = u => typeof u === "string" && /^https:\/\/(media\d*|i)\.giphy\.com\/[\w\-./?=&%]+$/.test(u) && u.length < 400;
   const QPHASES = ["ready", "question", "locked", "reveal"];
@@ -705,7 +705,10 @@
       case "lobby": case "menu":
         /* Space / A in the lobby with nothing queued opens "Pick your trivia"; pressing it again starts. */
         if (G.phase === "lobby" && !G.queue.length && THEME_ORDER.length > 1 && !showStart) { showStart = true; break; }
-        showStart = false; G.hold = false; startFromQueue(); if (G.phase === "lobby") toMenu(); break;
+        showStart = false; G.hold = false;
+        if (G.phase === "lobby" && G.queue.length && Object.keys(G.players).length && !(ED && ED.id === "office")) { startOpening(); break; }
+        startFromQueue(); if (G.phase === "lobby") toMenu(); break;
+      case "opening": openingNext(); break;
       case "intro": if (cur() && cur().kind === "gif") gifOpen(); else if (cur() && cur().kind === "fib") fibOpen(); else openReady(); break;
       case "fibwrite": fibToVote(); break;
       case "fibvote": fibResult(); break;
@@ -737,7 +740,7 @@
     else if (G.phase === "drawing") { G.phase = "drawpick"; G.tEnd = 0; G.stepAt = Date.now() + HOLD.drawpick; }
   }
   /* Running totals for the finale awards. */
-  const st = pid => (G.stats[pid] = G.stats[pid] || { a: 0, ok: 0, wr: 0, bl: 0, t: 0, best: 0, gold: 0, fans: 0, lost: 0, quick: 0, round: 0 });
+  const st = pid => (G.stats[pid] = G.stats[pid] || { a: 0, ok: 0, wr: 0, bl: 0, t: 0, best: 0, gold: 0, fans: 0, lost: 0, quick: 0, round: 0, worst: 0 });
   function tally(res, artist) {
     const fastest = Object.keys(res).filter(id => res[id].ok).sort((a, b) => G.ans[a].t - G.ans[b].t)[0];
     Object.keys(G.players).forEach(pid => {
@@ -754,6 +757,7 @@
   function endRound() {
     stopMedia();
     Object.entries(G.players).forEach(([pid, p]) => { const s = st(pid); s.round = Math.max(s.round, p.score - (G.roundStart[pid] ?? p.score)); });
+    sorted().forEach((p, i) => { const s = st(p.id); s.worst = Math.max(s.worst || 0, i + 1); }); /* lowest place, for the Comeback award */
     G.phase = "roundend"; G.tEnd = 0; G.stepAt = Date.now() + HOLD.roundend;
     SFX.play("round_end");
   }
@@ -768,31 +772,50 @@
         laugh: ["🤣", "The Jester of Whoville", "The Whos are still laughing."], fib: ["🤥", "The Bad Santa", "Shameless."],
         art: ["🎨", "The Picasso Elf", "Straight to the fridge."], oops: ["🚐", "The Cousin Eddie", "Merry Christmas, Clark!"],
         blank: ["🏠", "The Kevin McCallister", "Left them home alone."], lost: ["💚", "The Grinch", "Heart still two sizes too small."],
-        last: ["🩼", "The Tiny Tim", "Dead last, but God bless us, every one!"] },
+        last: ["🩼", "The Tiny Tim", "Dead last, but God bless us, every one!"],
+        sharp: ["🎯", "The Know-It-All Elf", "Santa checked the list twice. So did they."], first: ["🔔", "First Bell Ringer", "Every time a bell rings…"],
+        comeback: ["⛄", "The Frosty Comeback", "Happy birthday! Back from a puddle."], slow: ["🦌", "The Slowest Reindeer", "Fashionably late, like Santa."],
+        close: ["🍪", "Almost Santa’s Favorite", "So close you could smell the cookies."] },
       movies: { quick: ["⚡", "The Speed Demon", "Faster than the Millennium Falcon."], streak: ["🔥", "The Franchise", "Sequel after sequel after sequel."],
         round: ["💰", "The Box Office Smash", "Biggest opening of the night."], gold: ["🎟️", "Golden Ticket Holder", ""],
         laugh: ["🤣", "The Comic Relief", "Stole every scene."], fib: ["🎭", "Best Actor in a Lie", "And the Oscar goes to…"],
         art: ["🎨", "The Storyboard Artist", "A future Pixar legend."], oops: ["💥", "The Blooper Reel", "Roll the outtakes!"],
         blank: ["📵", "The Phone Checker", "Were you texting during the movie?"], lost: ["🦹", "The Villain", "Every story needs one."],
-        last: ["🐢", "The Underdog", "Dead last, but everybody loves an underdog story."] }
-    }; A = T().awards || A[T().id] || A[T().look] || A.movies;
+        last: ["🐢", "The Underdog", "Dead last, but everybody loves an underdog story."],
+        sharp: ["🎯", "The Critic’s Pick", "Two thumbs way up."], first: ["🎬", "First Take", "Nailed it in one."],
+        comeback: ["📈", "The Comeback Kid", "The sequel was better than the original."], slow: ["🍿", "The Director’s Cut", "Took their time. Worth it."],
+        close: ["🥈", "The Photo Finish", "Robbed! Demand a recount."] }
+    };
+    /* Awards added later fall back to these when a theme doesn’t name its own. */
+    const MORE = { sharp: ["🎯", "The Sharpshooter", "Barely missed a thing."], first: ["🔔", "First on the Buzzer", "Always first in line."],
+      comeback: ["📈", "The Comeback Kid", "Never count them out."], slow: ["🐌", "The Deep Thinker", "Took their time. Worth it."],
+      close: ["🥈", "So Close", "Demand a recount!"] }; A = Object.assign({}, A.movies, MORE, A[T().look] || {}, A[T().id] || {}, T().awards || {});
+    const nth = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+    const place = id => sorted().findIndex(p => p.id === id) + 1;
+    const pct = id => (S(id).a ? S(id).ok / S(id).a : 0);
     const aw = (k, pick, line) => ({ e: A[k][0], title: A[k][1], pick, line: id => (line(id) + " " + A[k][2]).trim() });
     const defs = [
       aw("quick", () => ids.filter(id => S(id).a >= 3).sort((a, b) => avg(a) - avg(b))[0], id => `Answered in ${avg(id).toFixed(1)} seconds on average.`),
       aw("streak", () => ids.filter(id => S(id).best >= 3).sort((a, b) => S(b).best - S(a).best)[0], id => `${S(id).best} right answers in a row.`),
+      aw("sharp", () => ids.filter(id => S(id).a >= 6 && pct(id) >= 0.7).sort((a, b) => pct(b) - pct(a))[0], id => `Got ${Math.round(pct(id) * 100)}% of their answers right.`),
       aw("round", () => ids.filter(id => S(id).round > 0).sort((a, b) => S(b).round - S(a).round)[0], id => `+${S(id).round} points in one round.`),
+      aw("comeback", () => (ids.length >= 4 ? ids.filter(id => (S(id).worst || 0) - place(id) >= 2).sort((a, b) => (S(b).worst - place(b)) - (S(a).worst - place(a)))[0] : null), id => `Climbed from ${nth(S(id).worst)} place to ${nth(place(id))}.`),
       aw("gold", () => ids.filter(id => S(id).gold > 0).sort((a, b) => S(b).gold - S(a).gold)[0], id => `Nailed ${S(id).gold} ${T().gold.toLowerCase()} question${nm(S(id).gold)}.`),
       aw("laugh", () => ids.filter(id => S(id).laughs > 0).sort((a, b) => S(b).laughs - S(a).laughs)[0], id => `${S(id).laughs} vote${nm(S(id).laughs)} for the funniest GIF.`),
       aw("fib", () => ids.filter(id => S(id).fibs > 0).sort((a, b) => S(b).fibs - S(a).fibs)[0], id => `Fooled ${S(id).fibs} ${S(id).fibs === 1 ? "person" : "people"} with made-up answers.`),
       aw("art", () => ids.filter(id => S(id).fans > 0).sort((a, b) => S(b).fans - S(a).fans)[0], id => `${S(id).fans} correct guess${S(id).fans === 1 ? "" : "es"} on their drawing.`),
+      aw("first", () => ids.filter(id => S(id).quick >= 2).sort((a, b) => S(b).quick - S(a).quick)[0], id => `First with the right answer ${S(id).quick} times.`),
       aw("oops", () => ids.filter(id => S(id).wr >= 3).sort((a, b) => S(b).wr - S(a).wr)[0], id => `${S(id).wr} wrong answers, and still having the best time.`),
+      aw("slow", () => (ids.length >= 3 ? ids.filter(id => S(id).a >= 4 && avg(id) >= 5).sort((a, b) => avg(b) - avg(a))[0] : null), id => `Took ${avg(id).toFixed(1)} seconds on average.`),
       aw("blank", () => ids.filter(id => S(id).bl >= 2).sort((a, b) => S(b).bl - S(a).bl)[0], id => `Left ${S(id).bl} questions unanswered.`),
       aw("lost", () => ids.filter(id => S(id).lost >= 100).sort((a, b) => S(b).lost - S(a).lost)[0], id => `Lost ${S(id).lost} points to penalties and thieves.`),
+      aw("close", () => { const ps = sorted(); if (ps.length < 3 || ps[0].score <= 0) return null; const gap = ps[0].score - ps[1].score; return gap > 0 && gap <= Math.max(200, ps[0].score * 0.08) ? ps[1].id : null; },
+        id => `Finished just ${sorted()[0].score - G.players[id].score} points behind first place.`),
       aw("last", () => (ids.length >= 4 ? sorted()[ids.length - 1].id : null), () => "")
     ];
     const used = new Set(), out = [];
     for (const d of defs) {
-      if (out.length >= 6) break;
+      if (out.length >= 8) break;
       const id = d.pick(); if (!id || used.has(id)) continue;
       used.add(id); out.push({ e: d.e, title: d.title, pid: id, line: d.line(id) });
     }
@@ -847,10 +870,28 @@
     return list.filter(Boolean).map(r => r.id).filter((id, i, a) => a.indexOf(id) === i);
   }
   function playNow() {
+    const fresh = G.phase === "lobby";
     G.queue = buildPlaylist();
     if (G.queue.length < (pro() ? 1 : 4)) { G.played = []; G.queue = buildPlaylist(); }
     G.playNow = true; G.auto = true; G.hold = false; if (!G.kid) G.surprise = pro();
+    if (fresh && Object.keys(G.players).length && !(ED && ED.id === "office")) return startOpening();
     toMenu(); G.stepAt = Date.now() + Math.max(15, Math.min(G.breakSec, 30)) * 1000;
+  }
+  /* ---------- Opening ceremony: welcome, how it works, tonight's lineup. Runs by itself; Skip jumps to the first round. ---------- */
+  const openingSteps = () => ["welcome", "rules"].concat(G.queue.length ? ["lineup"] : []);
+  function startOpening() {
+    stopMedia(); G.rid = null; G.showScores = false; G.tEnd = 0;
+    G.opening = { i: 0, k: "welcome" }; G.phase = "opening"; openingStep();
+  }
+  function openingStep() {
+    const k = G.opening.k = openingSteps()[G.opening.i];
+    G.stepAt = Date.now() + (k === "welcome" ? 6500 : k === "rules" ? 12000 : 8000 + Math.max(0, G.queue.length - 5) * 700);
+    SFX.play(k === "welcome" ? "fanfare" : "award", 0.2);
+  }
+  function openingNext() { if (G.opening && ++G.opening.i < openingSteps().length) return openingStep(); openingDone(); }
+  function openingDone() {
+    G.opening = null; G.phase = "menu"; G.stepAt = 0; G.hold = false;
+    startFromQueue(); if (G.phase === "menu" || G.phase === "lobby") toMenu();
   }
 
   function toMenu() { stopMedia(); G.phase = "menu"; G.rid = null; G.showScores = false; G.tEnd = 0; G.stepAt = 0; arm(); }
@@ -985,7 +1026,7 @@
     const r = cur(), inQ = r && QPHASES.includes(G.phase);
     const mid = r ? `<div class="mast-round"><span class="label">${r.kind === "alarm" ? "SURPRISE ROUND" : r.kind === "kid" ? "KID ROUND" : "NOW PLAYING"}</span><b>${esc(r.title)}</b>
         ${inQ ? `<span class="qn">Question ${G.qi + 1} of ${G.order.length}</span>${toughMeter(toughOf(r, qIndex()), r.mult)}` : ""}</div>`
-      : `<div class="mast-round"><span class="label">${esc(T().name.toUpperCase())}</span><b>${G.phase === "lobby" ? esc(T().doors || "Doors open!") : G.phase === "finale" ? "The Grand Finale" : "Intermission"}</b></div>`;
+      : `<div class="mast-round"><span class="label">${esc(T().name.toUpperCase())}</span><b>${G.phase === "lobby" ? esc(T().doors || "Doors open!") : G.phase === "finale" ? "The Grand Finale" : G.phase === "opening" ? "Showtime!" : "Intermission"}</b></div>`;
     return `${brandBox(T())}${G.kid ? `<span class="kid-badge">🧸 Kids</span>` : ""}${mid}
       ${G.phase !== "lobby" ? `<div class="join-tag">${qr(joinUrl()) ? `<img src="${qr(joinUrl())}" alt="QR code to join">` : ""}<div class="lines"><span>JOIN AT</span><b>${esc(shortJoin())}</b><span>CODE</span><span class="code">${G.code}</span></div></div>` : ""}`;
   }
@@ -1037,6 +1078,36 @@
       <div class="stockings">${["🧦", "🧦", "🧦", "🧦", "🧦"].map((x, i) => `<span style="animation-delay:-${i * 0.7}s">${x}</span>`).join("")}</div>
       <div class="firebox">${fireOk ? `<video src="assets/media/fireplace.mp4" autoplay muted loop playsinline></video>`
         : `<div class="glow"></div><div class="flames">${"<i></i>".repeat(7)}</div><div class="logs"><i></i><i></i></div>`}</div></div>`;
+  }
+  function vOpening() {
+    const o = G.opening || { k: "welcome", i: 0 }, k = o.k, steps = openingSteps(), ps = sorted();
+    const dots = `<div class="open-dots">${steps.map((x, i) => `<i class="${i === o.i ? "on" : ""}"></i>`).join("")}</div>`;
+    const skip = `<button class="btn small-btn open-skip" data-k="skipopen">Skip intro ⏭</button>`;
+    let body;
+    if (k === "welcome") body = `<div class="rain">${emojiRain(T().finaleRain, 18)}</div><p class="label">TONIGHT ON ${esc(brandName().toUpperCase())}</p>
+      <div class="open-emoji">${T().emoji}</div><h1>Welcome to ${esc(T().brand === "Trivia" ? brandName() + " Trivia" : T().brand)}!</h1>
+      <ul class="hanging${ps.length > 6 ? " many" : ""}">${ps.slice(0, 16).map(p => `<li>${ornament(pl(p.id))}<span>${esc(p.name)}</span></li>`).join("")}</ul>
+      <p class="script sub">${esc(T().count(ps.length))}${G.kid ? " · 🧸 Kid mode" : ""}</p>`;
+    else if (k === "rules") {
+      const local = localIds().length && !phoneIds().length;
+      const cards = [
+        [local ? "🎮" : "📱", local ? "Answer with your controller" : "Answer on your phone", local ? "A B X Y pick the answers. Watch the timer!" : "The question is on the TV. Tap your answer on your phone before time runs out."],
+        ["⚡", "Fast and right wins", G.kid ? "Every right answer scores. Wrong answers never lose points." : "Easy 100, medium 200, hard 300. Answer fast for up to double."],
+        [T().streakIcon || "🔥", "Build a streak", "Three right in a row starts a streak bonus. Keep it going!"],
+        G.kid ? ["🤪", "Silly breaks", "Every few questions, everybody gets up and gets silly."]
+          : G.surprise ? ["🚨", "Watch for surprises", "Surprise rounds can pop up anytime: steals, double points, lightning speed…"]
+          : [T().goldIcon || "⭐", `The ${T().gold.toLowerCase()}`, "One question each round is worth double. Nobody knows which!"]
+      ];
+      body = `<p class="label">HOW IT WORKS</p><h1>Here’s the deal</h1>
+        <div class="open-cards">${cards.map(c => `<div class="doily"><span class="e">${c[0]}</span><b>${esc(c[1])}</b><p>${esc(c[2])}</p></div>`).join("")}</div>`;
+    } else {
+      const ic = r => r.mult && r.kind === "feature" ? "🏆" : r.speed ? "⚡" : r.kind === "draw" ? "🎨" : r.kind === "gif" ? "😂" : r.kind === "fib" ? "🤥" : r.kind === "kid" ? "🧸" : r.kind === "media" ? "🎬" : "🎞️";
+      const rs = G.queue.map(id => byId[id]).filter(Boolean);
+      body = `<p class="label">${rs.length} ROUND${rs.length === 1 ? "" : "S"}</p><h1>Tonight’s lineup</h1>
+        <ol class="open-lineup${rs.length > 6 ? " many" : ""}">${rs.map((r, i) => `<li style="--d:${(i * 0.12).toFixed(2)}s"><span class="n">${i + 1}</span><span class="e">${ic(r)}</span><span><b>${esc(r.title)}</b><small>${esc(r.sub || "")}</small></span></li>`).join("")}</ol>
+        ${G.surprise ? `<p class="script sub">…plus a surprise or two along the way.</p>` : ""}`;
+    }
+    return `<section class="intro opening open-${k}">${body}<div class="open-foot">${dots}${skip}</div></section>`;
   }
   function vFinale() {
     const f = G.finale, k = f.k || "intro", ps = sorted();
@@ -1404,8 +1475,8 @@
     theme();
     put("#mast", mast());
     const r = cur();
-    const v = { lobby: vLobby, menu: vMenu, intro: vIntro, alarm: vIntro, silly: vSilly, ready: vReady, question: vQuestion, locked: vQuestion, reveal: vQuestion, roundend: vRoundEnd, drawpick: vDrawPick, drawing: vDrawing, finale: vFinale, gifpick: vGifPick, gifvote: vGifBoard, gifresult: vGifBoard, fibwrite: vFibWrite, fibvote: vFibBoard, fibresult: vFibBoard }[G.phase] || vLobby;
-    put("#stage", r || ["lobby", "menu", "finale"].includes(G.phase) ? v() : vLobby());
+    const v = { lobby: vLobby, menu: vMenu, intro: vIntro, alarm: vIntro, silly: vSilly, ready: vReady, question: vQuestion, locked: vQuestion, reveal: vQuestion, roundend: vRoundEnd, drawpick: vDrawPick, drawing: vDrawing, finale: vFinale, opening: vOpening, gifpick: vGifPick, gifvote: vGifBoard, gifresult: vGifBoard, fibwrite: vFibWrite, fibvote: vFibBoard, fibresult: vFibBoard }[G.phase] || vLobby;
+    put("#stage", r || ["lobby", "menu", "finale", "opening"].includes(G.phase) ? v() : vLobby());
     attachMedia();
     renderTray();
     put("#overlay", overlay());
@@ -1436,6 +1507,7 @@
       case "closestart": showStart = false; break;
       case "howto": showHow = true; howTab = "how"; showStart = false; showHostQr = false; break;
       case "closehow": showHow = false; break;
+      case "skipopen": if (G.phase === "opening") openingDone(); break;
       case "finale": showPicker = false; startFinale(); break;
       case "localjoin": addLocal(); break;
       case "localdrop": dropLocal(); break;

@@ -23,9 +23,9 @@
     if (!H) return "Next";
     const last = H.round && H.qi + 1 >= H.round.n;
     return { lobby: "Start the show", menu: H.queue.length ? "Start the next round now" : "Play the next round", intro: "First question", alarm: "First question", silly: "Next question",
-      ready: "Open answers now", fibwrite: "Close fibbing, start the vote", fibvote: "Reveal the truth", fibresult: H.fib && H.fib.pi + 1 >= H.fib.n ? "Finish the round" : "Next fact", gifpick: "Close GIF picking, start the vote", gifvote: "Close the vote", gifresult: H.gif && H.gif.pi + 1 >= H.gif.n ? "Finish the round" : "Next prompt", finale: H.finale && H.finale.k === "end" ? "Back to intermission" : "Next award", drawpick: "Start drawing now", drawing: "Done drawing, start guessing", question: "Lock answers now", locked: "Reveal the answer", reveal: last ? "Finish the round" : "Next question", roundend: "Back to intermission" }[H.phase] || "Next";
+      ready: "Open answers now", fibwrite: "Close fibbing, start the vote", fibvote: "Reveal the truth", fibresult: H.fib && H.fib.pi + 1 >= H.fib.n ? "Finish the round" : "Next fact", gifpick: "Close GIF picking, start the vote", gifvote: "Close the vote", gifresult: H.gif && H.gif.pi + 1 >= H.gif.n ? "Finish the round" : "Next prompt", opening: "Skip ahead", finale: H.finale && H.finale.k === "end" ? "Back to intermission" : "Next award", drawpick: "Start drawing now", drawing: "Done drawing, start guessing", question: "Lock answers now", locked: "Reveal the answer", reveal: last ? "Finish the round" : "Next question", roundend: "Back to intermission" }[H.phase] || "Next";
   };
-  const phaseName = p => ({ lobby: "Lobby", menu: "Intermission", intro: "Round intro", alarm: "SURPRISE!", silly: "Silly break", ready: "Reading time", fibwrite: "Writing fibs", fibvote: "Finding the truth", fibresult: "The truth is out", gifpick: "Picking GIFs", gifvote: "Voting", gifresult: "GIF results", finale: "Finale ceremony", drawpick: "Picking movies", drawing: "Drawing", question: "Answers open", locked: "Avatars landing", reveal: "Answer revealed", roundend: "Round over" }[p] || p);
+  const phaseName = p => ({ lobby: "Lobby", menu: "Intermission", opening: "Opening ceremony", intro: "Round intro", alarm: "SURPRISE!", silly: "Silly break", ready: "Reading time", fibwrite: "Writing fibs", fibvote: "Finding the truth", fibresult: "The truth is out", gifpick: "Picking GIFs", gifvote: "Voting", gifresult: "GIF results", finale: "Finale ceremony", drawpick: "Picking movies", drawing: "Drawing", question: "Answers open", locked: "Avatars landing", reveal: "Answer revealed", roundend: "Round over" }[p] || p);
   const left = ms => Math.max(0, Math.ceil((ms - (H && !H.paused ? Date.now() - gotAt : 0)) / 1000));
 
   function renderHead() {
@@ -46,6 +46,7 @@
     if (H.phase === "fibvote") return `Voting · ${left(H.tLeft)}s left · ${H.fib ? H.fib.voted.length : 0} voted`;
     if (H.phase === "gifpick") return `Picking GIFs · ${left(H.tLeft)}s left · ${H.gif ? H.gif.done.length : 0} sent`;
     if (H.phase === "gifvote") return `Voting · ${left(H.tLeft)}s left · ${H.gif ? H.gif.voted.length : 0} voted`;
+    if (H.phase === "opening") return "🎬 The opening ceremony runs by itself. Tap the red button to skip ahead.";
     if (H.phase === "finale") return H.finale && H.finale.k === "end" ? "🏆 " + themeOf(H.theme).wrap : "🏆 The finale runs by itself. Tap the red button to skip ahead.";
     if (H.phase === "drawpick") return `Players are picking their movie · ${H.draw ? H.draw.done.length : 0} drawings in`;
     if (H.phase === "drawing") return `Drawing · ${left(H.tLeft)}s left · ${H.draw ? H.draw.done.length : 0} done`;

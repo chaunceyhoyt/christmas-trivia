@@ -108,7 +108,10 @@ Object.assign(window.THEMES, {
       laugh: ["🤣", "The Space Clown", "Funny in any galaxy."], fib: ["🤖", "The Rogue AI", "Never trust the computer."],
       art: ["🎨", "The Star Mapper", "Drew it light-years better."], oops: ["💥", "The Red Shirt", "Didn’t make it back to the ship."],
       blank: ["📡", "Lost Signal", "Houston, we have a problem."], lost: ["👾", "The Invader", "Every story needs one."],
-      last: ["🛰️", "The Last Probe", "Dead last, but still sending signals."] }
+      last: ["🛰️", "The Last Probe", "Dead last, but still sending signals."],
+      sharp: ["🎯", "The Vulcan Mind", "Highly logical."], first: ["📡", "First Contact", "Always first to make contact."],
+      comeback: ["🌀", "The Wormhole Jump", "Came out of nowhere."], slow: ["🐌", "Light-Years Behind", "Took the scenic route through space."],
+      close: ["🥈", "The Near Miss", "Just one parsec short."] }
   },
   heroes: {
     id: "heroes", look: "movies", pack: true, name: "Superheroes", brand: "Superhero Trivia", emoji: "🦸", doors: "Be Kind, Rewind",
@@ -131,7 +134,10 @@ Object.assign(window.THEMES, {
       laugh: ["🤣", "The Merc with a Mouth", "Never stops joking."], fib: ["🦹", "The Master of Disguise", "Shape-shifted the truth."],
       art: ["🎨", "The Comic Artist", "Ready for the next issue."], oops: ["🍌", "The Sidekick", "Tripped over the cape."],
       blank: ["🦇", "The Silent Knight", "Lurking in the shadows."], lost: ["🦹", "The Arch-Villain", "Every hero needs one."],
-      last: ["🐢", "The Origin Story", "Dead last, but every hero starts somewhere."] }
+      last: ["🐢", "The Origin Story", "Dead last, but every hero starts somewhere."],
+      sharp: ["🎯", "The Hawkeye", "Never misses."], first: ["🔔", "First Responder", "First on the scene, every time."],
+      comeback: ["📈", "The Rise of the Hero", "Down but never out."], slow: ["🐢", "The Secret Identity", "Took their time changing in the phone booth."],
+      close: ["🥈", "The Sidekick", "So close to top billing."] }
   },
   toons: {
     id: "toons", look: "movies", pack: true, name: "Animation", brand: "Cartoon Trivia", emoji: "🎨", doors: "Be Kind, Rewind",
@@ -154,7 +160,10 @@ Object.assign(window.THEMES, {
       laugh: ["🤣", "The Class Clown", "Funnier than a cartoon pratfall."], fib: ["🐺", "The Big Bad Wolf", "Huffed and puffed the truth."],
       art: ["🎨", "The Lead Animator", "Pixar is calling."], oops: ["🔨", "The Anvil Magnet", "Coyote luck."],
       blank: ["📺", "Static", "Someone unplugged the TV."], lost: ["🦹", "The Cartoon Villain", "Curses! Foiled again!"],
-      last: ["🐢", "The Tortoise", "Dead last, but slow and steady."] }
+      last: ["🐢", "The Tortoise", "Dead last, but slow and steady."],
+      sharp: ["🎯", "The Know-It-Owl", "Wise beyond their years."], first: ["🔔", "First in Line", "Up before the cartoons started."],
+      comeback: ["📈", "The Plot Twist", "Didn’t see that coming!"], slow: ["🐌", "The Sloth", "Why. Rush. It?"],
+      close: ["🥈", "So Close", "Foiled again!"] }
   },
   anime: {
     id: "anime", look: "movies", pack: true, name: "Anime", brand: "Anime Trivia", emoji: "⚡", doors: "Be Kind, Rewind",
@@ -177,7 +186,10 @@ Object.assign(window.THEMES, {
       laugh: ["🤣", "The Comic Relief", "Every crew needs one."], fib: ["😼", "Team Rocket", "Prepare for trouble."],
       art: ["🎨", "The Mangaka", "Ready for Shonen Jump."], oops: ["💫", "The Filler Episode", "Didn’t move the plot forward."],
       blank: ["🥷", "The Silent Ninja", "Never saw them coming. Or answering."], lost: ["😈", "The Villain Arc", "Everyone needs a rival."],
-      last: ["🐢", "The Underdog", "Dead last, but the training arc starts now."] }
+      last: ["🐢", "The Underdog", "Dead last, but the training arc starts now."],
+      sharp: ["🎯", "The Strategist", "Saw every move coming."], first: ["🚄", "The Bullet Train", "First every time."],
+      comeback: ["📈", "The Power of Friendship", "Came back from nowhere."], slow: ["💭", "The Inner Monologue", "Thought about it for three episodes."],
+      close: ["🥈", "The Eternal Rival", "So close. Next season for sure."] }
   },
   horror: {
     id: "horror", look: "movies", pack: true, name: "Horror", brand: "Horror Trivia", emoji: "🎃", doors: "Be Kind, Rewind",
@@ -200,7 +212,10 @@ Object.assign(window.THEMES, {
       laugh: ["🤡", "The Creepy Clown", "Laughing in the dark."], fib: ["🎭", "The Masked Killer", "Never trust the mask."],
       art: ["🎨", "The Haunted Painter", "Its eyes follow you."], oops: ["🚪", "The One Who Went Upstairs", "Never split up."],
       blank: ["🕯️", "The Ghost", "Here, but not really here."], lost: ["👹", "The Monster", "Every story needs one."],
-      last: ["🧟", "The Slow Zombie", "Dead last, but still shuffling along."] }
+      last: ["🧟", "The Slow Zombie", "Dead last, but still shuffling along."],
+      sharp: ["🎯", "The Know-It-All", "Knew the killer all along."], first: ["🏃", "First Out the Door", "Survived by being first."],
+      comeback: ["🧟", "Back From the Dead", "Just when you thought it was over."], slow: ["🐌", "The Slow Walker", "Somehow still caught up."],
+      close: ["🥈", "The Sequel Bait", "Almost. There’s always a part two."] }
   },
   romance: {
     id: "romance", look: "movies", pack: true, name: "Rom-Coms", brand: "Rom-Com Trivia", emoji: "💘", doors: "Be Kind, Rewind",
@@ -223,7 +238,10 @@ Object.assign(window.THEMES, {
       laugh: ["🤣", "The Funny Best Friend", "Steals every scene."], fib: ["💔", "The Heartbreaker", "Lied right to your face."],
       art: ["🎨", "The Love Letter", "Drew it from the heart."], oops: ["☕", "The Meet-Cute", "Spilled coffee on everything."],
       blank: ["🙈", "Too Shy to Say", "Left it all unsaid."], lost: ["😈", "The Ex", "Every rom-com has one."],
-      last: ["🐢", "The Slow Burn", "Dead last, but love takes time."] }
+      last: ["🐢", "The Slow Burn", "Dead last, but love takes time."],
+      sharp: ["🎯", "Mr. or Ms. Right", "Right, again and again."], first: ["💘", "Love at First Bite", "Always first to say it."],
+      comeback: ["📈", "The Second Chance", "Love always finds a way."], slow: ["💭", "The Overthinker", "Wrote three drafts of every answer."],
+      close: ["🥈", "The Runner-Up Bouquet", "Always a bridesmaid…"] }
   }
 });
 window.THEME_ORDER = ["movies", "xmas"];

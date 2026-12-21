@@ -2,7 +2,7 @@
 // and hand the paid theme packs to unlocked TVs. All requests are POST JSON { action, ... }.
 import { db, fulfill, randomCode, registerDevice, stripeSession } from "../_shared/rewind.ts";
 
-const SITE = Deno.env.get("REWIND_SITE") || "https://chaunceyhoyt.github.io/christmas-trivia";
+const SITE = Deno.env.get("REWIND_SITE") || "https://movietimetriviatime.com";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",

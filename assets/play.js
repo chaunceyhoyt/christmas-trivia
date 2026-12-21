@@ -216,6 +216,7 @@
         case "menu": html = scoreCard() + vWait(S.hold ? "Intermission ☕" : S.next && S.next[0] ? "Up next: " + S.next[0] : "Between rounds", waits[Math.floor(gotAt / 30000) % waits.length]); break;
         case "drawpick": html = vDrawPick(); break;
         case "finale": html = vFinale(); break;
+        case "opening": html = `<div class="card welcome">${myOrn("huge")}<h1>Here we go, ${esc(me.name)}!</h1><p>The show is starting. Eyes on the big screen!</p></div>`; break;
         case "gifpick": html = vGifPick(); break;
         case "fibwrite": html = vFibWrite(); break;
         case "fibvote": html = vFibVote(); break;

@@ -2,6 +2,7 @@
    so it runs from GitHub Pages on any computer. Loaded by office.html after questions.js. */
 (() => {
   window.EDITION = { id: "office", theme: "xmas", brandName: "Rewind" };
+  document.documentElement.classList.add("ed-office");
   window.THEME_ORDER = ["xmas"];
   const usesFiles = q => q && q[4] && (q[4].img || q[4].audio || q[4].video);
   window.ROUNDS = window.ROUNDS.filter(r => (r.theme || "xmas") === "xmas" && !(r.qs || []).some(usesFiles));
