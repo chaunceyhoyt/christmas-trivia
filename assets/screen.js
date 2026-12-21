@@ -5,7 +5,7 @@
   const $ = s => document.querySelector(s);
   /* The office edition (office.html) keeps its own game, apart from the home one, in the same browser. */
   const ED = window.EDITION || null;
-  /* Free vs PRO (beta.html only; home and office are always full). Free: no host controller, no choosing rounds,
+  /* Free vs PRO (index.html, the public site; home and office are always full). Free: no host controller, no choosing rounds,
      4-round Play Now games, Movie Night all year and Christmas through December. PRO unlocks everything. */
   const pro = () => !ED || !ED.beta || !!ED.pro;
   const freeTheme = k => pro() || k === "movies" || (k === "xmas" && new Date().getMonth() === 11);

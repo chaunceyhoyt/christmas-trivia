@@ -47,12 +47,13 @@ Guests scan the QR code on the screen with their phones (company Wi-Fi or their 
 
 Test it on the company computer a day before. It needs to reach `github.io`, `supabase.co` (the live connection between the screen and the phones), `fonts.googleapis.com`, and `giphy.com` for GIF Wrapped. If a company firewall blocks Supabase, the screen shows **Connecting…** at the bottom and phones can't join.
 
-## Beta edition and theme packs (test link for the paid version)
+## The public site (paid edition) and theme packs
 
-`beta.html` is the test link for the paid version: **https://chaunceyhoyt.github.io/christmas-trivia/beta.html**
-(`office.html` stays exactly as it was.)
+The home page (`index.html`) is the TV lobby of the public, paid edition: **https://chaunceyhoyt.github.io/christmas-trivia/**
+The old `beta.html` link forwards there. `screen.html` is the family home edition (everything unlocked, picture and video
+rounds from your own media) and `office.html` stays exactly as it was.
 
-- Five themes: Movie Night, Christmas, plus three add-on packs marked **PRO**: 🚀 Sci-Fi, 🦸 Superheroes, 🎨 Animation.
+- Five themes: Movie Time, Christmas, plus three add-on packs marked **PRO**: 🚀 Sci-Fi, 🦸 Superheroes, 🎨 Animation.
 - The lobby has just **▶ Start game**, **Host controller** and (free) **⭐ Upgrade to PRO**. Start game opens
   **Pick your trivia** (theme tiles and Kid mode). Locked themes and the locked host controller open the upgrade window.
 - **Free** (the default): up to **8 players**, Movie Night all year, Christmas during December, 4-round games (the last

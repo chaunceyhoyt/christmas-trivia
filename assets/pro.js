@@ -1,4 +1,4 @@
-/* Rewind Trivia PRO (beta.html): buying, unlocking and restoring PRO on this TV, and loading the paid theme packs.
+/* Rewind Trivia PRO (index.html): buying, unlocking and restoring PRO on this TV, and loading the paid theme packs.
    The packs aren't in this repo: the server sends them only to unlocked TVs.
    - Buy: the TV shows a Stripe checkout QR code. Once the phone pays, this TV unlocks by itself.
    - Restore: email + restore code (on the Stripe receipt) unlocks another TV. One purchase covers up to 5 TVs. */

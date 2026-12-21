@@ -83,7 +83,7 @@ window.THEMES = {
   }
 };
 /* Theme packs (add-ons). They borrow the Movie Night look (look:"movies") and recolor it with body.pack-<id>.
-   They only show up on pages that list them in THEME_ORDER (beta.html for now). */
+   They only show up on pages that list them in THEME_ORDER (index.html, the paid edition). */
 Object.assign(window.THEMES, {
   scifi: {
     id: "scifi", look: "movies", pack: true, name: "Sci-Fi", brand: "Sci-Fi Trivia", emoji: "🚀",

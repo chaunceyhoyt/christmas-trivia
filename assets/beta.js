@@ -1,7 +1,7 @@
-/* Beta edition (beta.html): the test link for the paid version.
+/* The public, paid edition (index.html; beta.html redirects there).
    Free by default. PRO (host controller, choosing rounds, full-length games, every theme pack) is a one-time
    purchase: see assets/pro.js.
-   No picture, sound or video rounds (no media files on GitHub Pages). Loaded by beta.html after the question files. */
+   No picture, sound or video rounds (no media files on GitHub Pages). Loaded by index.html after the question files. */
 (() => {
   /* pro starts false; assets/pro.js turns it on for TVs that bought PRO (and loads the theme packs). */
   try { localStorage.removeItem("rewind-beta-pro"); } catch (e) {} /* old test switch */
