@@ -761,62 +761,70 @@ h1, h2 { text-wrap: balance; }
 .pad-focus { outline: 5px solid var(--gold) !important; outline-offset: 4px; box-shadow: 0 0 0 9px rgba(255, 209, 102, .35), 0 0 30px rgba(255, 209, 102, .6) !important; transform: scale(1.04); z-index: 5; position: relative; }
 .foot .pad-focus { transform: none; }
 
-/* Movie Night intermission: a cinema screen between red curtains */
-.cinema { position: relative; display: grid; grid-template-columns: 1fr 6fr 1fr; aspect-ratio: 16 / 8.5; border-radius: 10px; overflow: hidden;
-  background: #120a12; box-shadow: 0 14px 30px rgba(0, 0, 0, .5), inset 0 0 0 6px #6b4a1c; }
-.cinema .curtain { background: repeating-linear-gradient(90deg, #7a0c1c 0 14px, #b3172c 14px 26px, #8e1020 26px 38px); box-shadow: inset 0 -30px 40px rgba(0, 0, 0, .45); }
-.cinema .curtain.l { border-radius: 0 0 60% 0 / 0 0 18% 0; } .cinema .curtain.r { border-radius: 0 0 0 60% / 0 0 0 18%; }
-.cinema .screen-glow { margin: 8% 4% 12%; border-radius: 6px; display: grid; place-content: center; text-align: center; gap: 1vh;
-  background: radial-gradient(ellipse at 50% 40%, #fffbe8, #e9dcb4 70%); color: var(--ink); box-shadow: 0 0 60px rgba(255, 240, 200, .45); animation: flick 3s ease-in-out infinite alternate; }
-.cinema .screen-glow b { font-family: var(--display); font-weight: 400; font-size: clamp(1.8rem, 4vw, 4.6rem); color: var(--cran); line-height: 1; }
-.cinema .screen-glow .label { color: var(--ink2); }
-.cinema .reel { font-size: clamp(1.4rem, 2.6vw, 3rem); }
+/* Movie Time intermission: an old CRT TV showing the VCR's blue screen */
+.cinema { position: relative; aspect-ratio: 16 / 9.5; border-radius: 22px; padding: 4%; background: linear-gradient(#2b2b31, #141418);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .55), inset 0 2px 0 rgba(255, 255, 255, .08), inset 0 0 0 3px #3a3a42; display: grid; }
+.cinema .crt { position: relative; border-radius: 18px / 26px; overflow: hidden; display: grid; place-content: center; text-align: center; gap: 1.2vh;
+  background: radial-gradient(ellipse at 50% 45%, #2f5fe0, #1436a8 70%, #0b1f6a); color: #fff; font-family: var(--lcd, monospace);
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, .55), 0 0 40px rgba(47, 95, 224, .35); animation: flick 3s ease-in-out infinite alternate; }
+.cinema .crt::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .18) 0 2px, transparent 2px 4px); }
+.cinema .osd { position: absolute; top: 7%; font-size: clamp(.8rem, 1.5vw, 1.7rem); letter-spacing: .1em; text-shadow: 2px 2px 0 rgba(0, 0, 0, .5); }
+.cinema .osd.l { left: 6%; } .cinema .osd.r { right: 6%; }
+.cinema .crt b { font-weight: 700; font-size: clamp(1rem, 2.4vw, 2.8rem); letter-spacing: .02em; text-shadow: 3px 3px 0 rgba(0, 0, 0, .45); }
+.cinema .counter { font-size: clamp(.9rem, 1.6vw, 1.9rem); letter-spacing: .12em; opacity: .9; }
 
-/* ---------- Movie Night theme: a cozy old movie palace ----------
-   Deep plum-and-navy carpet, red velvet curtains instead of plaid, marquee bulbs instead of tree lights,
-   a lit marquee sign instead of the cross-stitch sampler, and a film strip instead of the garland. */
+/* ---------- Movie Time theme: a VCR on a CRT ----------
+   Dark living-room TV glass with scanlines, a black VCR front panel, a red-orange LCD display
+   instead of the cross-stitch sampler, and a VHS rainbow stripe instead of the garland. */
+@font-face { font-family: "DSEG14"; src: url("fonts/DSEG14Classic-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "DSEG14"; src: url("fonts/DSEG14Classic-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 body.theme-movies {
-  --wall: #22163a; --wall2: #170f29;
-  --cran: #c8102e; --cran2: #7d0a1d; --pine: #1f4e8c; --pine2: #15335c;
-  --gold: #f2c14e; --gold2: #b8862a; --mauve: #8f7bd6;
-  --fancy: "Shrikhand", "Cooper Black", Georgia, serif;
+  --vcr: #ff5a1f; --lcd: "DSEG14", "Courier New", monospace;
+  --wall: #0d0f1c; --wall2: #080912;
+  --cran: #ff4a1c; --cran2: #a82a0a; --pine: #2a6fd6; --pine2: #1b4a96;
+  --gold: #ffb627; --gold2: #c27f0c; --mauve: #6fa8ff;
   background-color: var(--wall);
   background-image:
-    radial-gradient(ellipse 70% 55% at 50% 30%, rgba(255, 200, 120, .14), transparent 70%),
-    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(6, 2, 14, .55)),
-    radial-gradient(circle at 50% 50%, rgba(242, 193, 78, .16) 0 3px, transparent 3.6px),
-    linear-gradient(45deg, rgba(143, 123, 214, .07) 25%, transparent 25% 75%, rgba(143, 123, 214, .07) 75%),
-    linear-gradient(-45deg, rgba(143, 123, 214, .07) 25%, transparent 25% 75%, rgba(143, 123, 214, .07) 75%);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px, 48px 48px;
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 75% 60% at 50% 35%, rgba(42, 111, 214, .22), transparent 70%),
+    radial-gradient(ellipse 120% 95% at 50% 50%, transparent 55%, rgba(0, 0, 6, .7));
+  background-size: 100% 3px, 100% 100%, 100% 100%;
 }
 body.theme-movies .plaid {
   background-color: var(--theme);
-  background-image: repeating-linear-gradient(90deg, rgba(0, 0, 0, .28) 0 10px, rgba(255, 255, 255, .06) 10px 18px, rgba(0, 0, 0, .12) 18px 30px),
-    linear-gradient(rgba(255, 255, 255, .08), rgba(0, 0, 0, .25));
+  background-image: linear-gradient(rgba(12, 12, 16, .78), rgba(4, 4, 8, .9)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .04) 0 2px, transparent 2px 6px);
+  border-bottom: 2px solid #2c2f3a;
 }
 body.theme-movies .sampler, body.theme-movies .brand {
-  background: #15101e; border: 6px solid var(--gold2); border-radius: 10px; color: #fff;
-  box-shadow: 0 0 0 2px #5b3f10, inset 0 0 0 3px rgba(242, 193, 78, .35), 0 0 22px rgba(242, 193, 78, .35), 0 5px 0 rgba(0, 0, 0, .3);
+  background: linear-gradient(#140805, #050203); border: 3px solid #2a2a30; border-radius: 8px; color: var(--vcr); padding: .35em .9em .3em;
+  box-shadow: 0 0 0 2px #000, inset 0 0 18px rgba(255, 90, 31, .18), inset 0 2px 0 rgba(255, 255, 255, .06), 0 5px 0 rgba(0, 0, 0, .4);
 }
-body.theme-movies .sampler .n1, body.theme-movies .brand .n1 { color: var(--gold); font-family: var(--display); font-weight: 400; letter-spacing: .04em; }
-body.theme-movies .sampler .n2, body.theme-movies .brand .n2 { color: #fff; text-shadow: 0 0 10px rgba(255, 255, 255, .45); }
-body.theme-movies .sampler::after, body.theme-movies .brand::after { content: "★ ★ ★"; color: var(--gold); }
-body.theme-movies .lights { border-top-color: #3a2a12; }
-body.theme-movies .lights i { --c: #ffe7a3 !important; width: 1.1vw; min-width: 10px; height: 1.1vw; min-height: 10px; border-radius: 50%; margin-top: 6px; }
-body.theme-movies .lights i:nth-child(odd) { margin-top: 6px; }
-body.theme-movies .lights i::before { display: none; }
-body.theme-movies .lights i:nth-child(3n) { animation-delay: -.8s !important; }
+body.theme-movies .sampler .n1, body.theme-movies .brand .n1 {
+  font-family: var(--lcd); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--vcr); font-size: 1.05em;
+  text-shadow: 0 0 6px rgba(255, 90, 31, .9), 0 0 18px rgba(255, 90, 31, .55);
+}
+body.theme-movies .sampler .n2, body.theme-movies .brand .n2 {
+  font-family: system-ui, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .28em; color: #c9ccd6; font-size: .55em;
+  text-shadow: none; margin-top: .45em;
+}
+body.theme-movies .sampler::after, body.theme-movies .brand::after {
+  content: "▶ PLAY · SP"; font-family: var(--lcd); font-weight: 400; font-size: .3em; letter-spacing: .2em; color: #ff8a3d; opacity: .85; margin-top: .5em;
+}
+body.theme-movies .lights { display: none; }
 body.theme-movies .garland {
-  height: 20px; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .5));
-  background-image: linear-gradient(90deg, #f4ecd8 0 8px, transparent 8px 22px), linear-gradient(90deg, #f4ecd8 0 8px, transparent 8px 22px);
-  background-size: 22px 4px, 22px 4px; background-position: 4px 3px, 4px 13px; background-repeat: repeat-x; background-color: #121016;
+  height: 14px; margin-top: 0; filter: none;
+  background: linear-gradient(#e8283c 0 20%, #ff7a1a 20% 40%, #ffc21a 40% 60%, #2fb35a 60% 80%, #2a6fd6 80% 100%);
 }
+body.theme-movies .mast-round .label { font-family: var(--lcd); font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--vcr);
+  text-shadow: 0 0 6px rgba(255, 90, 31, .85), 0 0 16px rgba(255, 90, 31, .45); }
+body.theme-movies .mast-round > b { color: #fff; text-shadow: 0 0 10px rgba(111, 168, 255, .55), 0 2px 0 rgba(0, 0, 0, .5); }
 body.theme-movies .orn .cap { display: none; }
 body.theme-movies .orn { height: var(--o); }
-body.theme-movies .orn .ball { border-style: dashed; border-color: var(--gold); }
-body.theme-movies .doily { outline-style: solid; outline-width: 3px; outline-color: var(--gold); }
-body.theme-movies .doily::after { border-color: rgba(200, 16, 46, .35); }
-body.theme-movies .code, body.theme-movies .join-tag .code { color: var(--cran); }
+body.theme-movies .orn .ball { border-style: solid; border-color: var(--gold); }
+body.theme-movies .doily { outline-style: solid; outline-width: 3px; outline-color: #2a2a30; }
+body.theme-movies .doily::after { border-color: rgba(255, 90, 31, .3); }
+body.theme-movies .code, body.theme-movies .join-tag .code { font-family: var(--lcd); color: var(--vcr); text-shadow: 0 0 8px rgba(255, 90, 31, .7); }
 .menu-right { display: grid; align-content: start; gap: 2vh; min-height: 0; }
 
 /* Screen players: controller button hints on each answer, and the picked answer when one person plays on the TV. */
@@ -956,3 +964,24 @@ body.pack-toons {
 .upsell { display: flex; align-items: center; justify-content: center; gap: 1.2vw; flex-wrap: wrap; background: rgba(220, 170, 69, .18);
   border: 2px dashed var(--gold); border-radius: 14px; padding: 1.2vh 1.2vw; margin: 0 0 1.4vh; font-size: clamp(.85rem, min(1.1vw, 2vh), 1.2rem); }
 .start-actions { display: flex; gap: 1vw; justify-content: center; flex-wrap: wrap; }
+
+/* About page and contact form */
+.about { max-width: 760px; margin: 0 auto; padding: 3vh 4vw 6vh; display: grid; gap: 3vh; }
+.about-head { display: flex; justify-content: center; padding: 1.6vh 4vw; }
+.about-head .brand { font-size: clamp(1.6rem, 6vw, 2.6rem); }
+.about-card { padding: clamp(1rem, 3vw, 2rem); line-height: 1.5; }
+.about-card h1, .about-card h2 { font-family: var(--display); font-weight: 400; color: var(--cran); margin: 0 0 .6em; line-height: 1.1; }
+.about-card p { margin: 0 0 .9em; }
+.about-links { display: flex; flex-wrap: wrap; gap: .8em; margin-top: 1.2em !important; }
+.about-links .btn { text-decoration: none; }
+.fb-form { display: grid; gap: 1em; }
+.fb-form label { display: grid; gap: .35em; font-weight: 800; }
+.fb-form input, .fb-form select, .fb-form textarea { font: inherit; font-weight: 400; padding: .6em .75em; border-radius: 10px; border: 2px solid rgba(0, 0, 0, .2); background: #fff; color: #1a1a22; width: 100%; box-sizing: border-box; }
+.fb-form textarea { resize: vertical; min-height: 8em; }
+.fb-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1em; }
+.fb-form .btn { justify-self: start; }
+.fb-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
+.fb-msg { margin: 0; font-weight: 800; min-height: 1.4em; }
+.site-links { text-align: center; font-size: .9rem; opacity: .85; margin: 2vh 0; }
+.site-links a { color: inherit; }
+body.theme-movies .foot { background: linear-gradient(#1b1c22, #0e0f14); border-top: 2px solid #2c2f3a; }

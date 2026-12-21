@@ -6,11 +6,30 @@
   const cleanCode = s => String(s || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
   let code = cleanCode(new URLSearchParams(location.search).get("g"));
 
-  let me = null;
-  try { me = JSON.parse(localStorage.getItem("xmas-me") || "null"); } catch (e) {}
-  if (!me || !me.pid) me = { pid: "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36), name: "" };
+  /* Who this phone is. Kept in several places, because some phones lose browser storage (private tabs, the
+     in-app browsers of QR scanners, iPhones reloading a tab in the background). If all of them were lost,
+     the phone would come back as a brand-new player with the same name. */
+  const ID_RE = /^p[a-z0-9]{6,30}$/;
+  function loadMe() {
+    const tries = [
+      () => JSON.parse(localStorage.getItem("xmas-me") || "null"),
+      () => JSON.parse(sessionStorage.getItem("xmas-me") || "null"),
+      () => { const m = document.cookie.match(/(?:^|; )mt-me=([^;]*)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; },
+      () => { const m = location.hash.match(/me=([^&]+)/); if (!m) return null; const [pid, name, av] = decodeURIComponent(m[1]).split("~"); return { pid, name: name || "", av: av || "" }; }
+    ];
+    for (const t of tries) { try { const v = t(); if (v && ID_RE.test(v.pid || "")) return v; } catch (e) {} }
+    return null;
+  }
+  let me = loadMe();
+  if (!me) me = { pid: "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36), name: "" };
   if (!me.av) me.av = THEMES.movies.avatars[Math.floor(Math.random() * THEMES.movies.avatars.length)];
-  const saveMe = () => { try { localStorage.setItem("xmas-me", JSON.stringify(me)); } catch (e) {} };
+  const saveMe = () => {
+    try { localStorage.setItem("xmas-me", JSON.stringify(me)); } catch (e) {}
+    const small = { pid: me.pid, name: me.name, av: me.av };
+    try { sessionStorage.setItem("xmas-me", JSON.stringify(me)); } catch (e) { try { sessionStorage.setItem("xmas-me", JSON.stringify(small)); } catch (e2) {} }
+    try { document.cookie = "mt-me=" + encodeURIComponent(JSON.stringify(small)) + "; max-age=2592000; path=/; SameSite=Lax"; } catch (e) {}
+    try { history.replaceState(null, "", location.pathname + location.search + "#me=" + encodeURIComponent([me.pid, me.name, me.av].join("~"))); } catch (e) {}
+  };
   saveMe();
   const myOrn = (cls = "") => ornament({ id: me.pid, av: me.av, photo: me.photo || "" }, cls);
 
@@ -19,7 +38,7 @@
   const picks = {}; // epoch -> choice index
   let seenAlarm = "", seenReveal = -1, alarmSeenAt = 0;
   /* The theme comes from the big screen. Until it answers, use the last one we saw. */
-  let lastTheme = ""; try { lastTheme = localStorage.getItem("xmas-theme") || ""; } catch (e) {}
+  let lastTheme = ""; try { lastTheme = localStorage.getItem("xmas-theme") || ""; window.TV_BRAND = localStorage.getItem("mt-brand") || undefined; } catch (e) {}
   const TH = () => themeOf((S && S.theme) || lastTheme);
 
   function connect() {
@@ -37,16 +56,19 @@
     const room = "xmas-" + code.toLowerCase();
     return Net.post(room + "-in", event, payload).catch(() => { if (ch) ch.send(event, payload); });
   }
-  function join(again) { if (ch && me.name && !editing) tx("join", { pid: me.pid, name: me.name, av: me.av, ph: me.photo ? me.ph : "", again: !!again }); }
+  function join(again, claim) { if (ch && me.name && !editing) tx("join", { pid: me.pid, name: me.name, av: me.av, ph: me.photo ? me.ph : "", again: !!again, claim: !!claim }); }
   const removed = () => !!(S && S.kicked && S.kicked.includes(me.pid));
   /* The TV said the game is full (we keep asking every 15 seconds in case a spot opens). */
   const full = () => !!(S && S.full && S.full.includes(me.pid) && !inRoster());
+  /* The TV already has a player with this name (maybe us, from before this phone lost track of who it was). */
+  const clash = () => !!(S && S.clash && S.clash.includes(me.pid) && !inRoster());
   setInterval(join, 30000);
   setInterval(() => { if (code && online && Date.now() - gotAt > 8000) tx("hello", { pid: me.pid }); render(); }, 4000);
 
   function onState(s) {
     if (!s || typeof s !== "object") return;
     S = s; gotAt = Date.now();
+    if (typeof s.brand === "string" && s.brand.length < 30 && s.brand !== window.TV_BRAND) { window.TV_BRAND = s.brand; try { localStorage.setItem("mt-brand", s.brand); } catch (e) {} }
     const alarmKey = s.phase === "alarm" && s.round ? s.round.id : "";
     if (alarmKey && alarmKey !== seenAlarm) { alarmSeenAt = Date.now() - Math.min(s.alarmAge || 0, 3000); buzz([300, 120, 300, 120, 500]); }
     seenAlarm = alarmKey;
@@ -56,7 +78,7 @@
       if (r) buzz(r.ok ? [80] : [250, 80, 250]);
     }
     const row = myRow();
-    if (inRoster() === false && me.name && !editing && !removed() && !full()) join();
+    if (inRoster() === false && me.name && !editing && !removed() && !full() && !clash()) join();
     if (s.draw && pad && pad.sent && pad.seq === s.draw.seq && !s.draw.done.includes(me.pid) && Date.now() - pad.sentAt > 3000) sendDrawing();
     if (row && me.photo && row.ph !== me.ph && Date.now() - photoSentAt > 4000) { photoSentAt = Date.now(); tx("photo", { pid: me.pid, ph: me.ph, data: me.photo }); }
     render();
@@ -175,7 +197,7 @@
     const row = myRow();
     applyTheme(TH().id, "Play");
     if (S && S.theme && S.theme !== lastTheme) { lastTheme = S.theme; try { localStorage.setItem("xmas-theme", lastTheme); } catch (e) {} }
-    put("#head", `<div class="brand"><span class="n1">Rewind</span><span class="n2">${esc(TH().brand)}</span></div>
+    put("#head", `${brandBox(TH(), "brand")}
       <div class="me">${me.name && !editing ? `${myOrn("head")}<span><b>${esc(me.name)}</b>${row ? `${row.score.toLocaleString()} pts · #${rank()}` : ""}</span>` : code ? `Game ${esc(code)}` : ""}</div>`);
     let html = "", over = "";
     if (!code) html = vCode();
@@ -184,11 +206,13 @@
       ? vWait("Can’t find that game", `Nothing is answering for code ${code}. Check the code on the big screen.`) + `<button class="btn big-btn" data-act="code">Enter a different code</button>`
       : vWait("Finding the big screen…", `Game ${code}`);
     else if (removed()) html = vWait("You were taken out of the game", "No hard feelings! Tap below to hop back in.") + `<button class="btn red big-btn" data-act="again">Join again</button>`;
+    else if (clash()) html = vWait(`Someone named ${me.name} is already playing`, "Is that you, from before your phone lost its place? Pick up where you left off, points and all.")
+      + `<button class="btn red big-btn" data-act="claim">Yes, that’s me</button><button class="btn big-btn" data-act="rename">No, use a different name</button>`;
     else if (full()) html = vWait("This game is full", `The big screen has room for ${S.maxPlayers || "no more"} players. If someone leaves, you’ll be let in automatically. Or team up with someone already playing!`);
     else if (!inRoster()) html = vWait("Signing you in…", "Hang on a second.");
     else {
       switch (S.phase) {
-        case "lobby": html = `<div class="card welcome">${myOrn("huge")}<h1>You’re in, ${esc(me.name)}!</h1><p>Look for your face on the big screen. The game starts soon.</p></div><p class="p-status">${S.players.length} on the nice list</p>`; break;
+        case "lobby": html = `<div class="card welcome">${myOrn("huge")}<h1>You’re in, ${esc(me.name)}!</h1><p>Look for your face on the big screen. The game starts soon.</p></div><p class="p-status">${esc(TH().count(S.players.length))}</p>`; break;
         case "menu": html = scoreCard() + vWait(S.hold ? "Intermission ☕" : S.next && S.next[0] ? "Up next: " + S.next[0] : "Between rounds", waits[Math.floor(gotAt / 30000) % waits.length]); break;
         case "drawpick": html = vDrawPick(); break;
         case "finale": html = vFinale(); break;
@@ -213,7 +237,7 @@
     put("#view", html);
     put("#overlay", over);
     put("#foot", `<span>${online ? "● Online" : "○ Connecting"}</span>${code ? `<span>Game ${esc(code)}</span>` : ""}
-      ${me.name && !editing ? `<button data-act="rename">Change name or face</button>` : ""}${code ? `<button data-act="code">Different game</button>` : ""}`);
+      ${me.name && !editing ? `<button data-act="rename">Change name or face</button>` : ""}${code ? `<button data-act="code">Different game</button>` : ""}${brandName() !== "Rewind" ? `<a href="about.html" target="_blank">About</a>` : ""}`);
     timers(); attachPad(); attachGif(); fibStatus();
     const f = $("#nameIn") || $("#codeIn");
     if (f && !f.value) f.focus();
@@ -542,6 +566,7 @@
     if (k === "cropCancel") { cropping = null; last["#overlay"] = null; $("#overlay").innerHTML = ""; render(); }
     if (k === "cropOk") finishCrop();
     if (k === "again") join(true);
+    if (k === "claim") join(false, true);
     if (k === "gifgo") { const q = $("#gifQ"); if (q && q.value.trim()) { q.blur(); searchGif(q.value.trim()); } }
     if (k === "gifsend" && gif.sel && S && S.phase === "gifpick") {
       const cap = ($("#gifCap") || {}).value || "";

@@ -1,4 +1,7 @@
-# Rewind Christmas Trivia
+# Movie Time Trivia
+
+The brand is **Movie Time**. Each theme adds its own line: "Movie Time Trivia" (the VCR look), "Movie Time: Christmas Trivia",
+"Movie Time: Sci-Fi Trivia" and so on. The office edition (`office.html`) keeps its old name, "Rewind".
 
 A Christmas movie trivia night styled like Grandma’s over-decorated living room.
 
@@ -86,7 +89,7 @@ Server parts (Supabase project `qhvzfgsfkqrnykgryvej`):
   `rewind_restore_fails` (8 wrong restore tries per email per hour), `rewind_admin_keys`.
 
 Switching payments on (do it in **test mode** first):
-1. Stripe dashboard → **Product catalog → Add product**: "Rewind Trivia PRO", one-time, $4.99. Copy the **price ID** (`price_…`).
+1. Stripe dashboard → **Product catalog → Add product**: "Movie Time Trivia PRO", one-time, $4.99. Copy the **price ID** (`price_…`).
 2. **Developers → Webhooks → Add endpoint**:
    `https://qhvzfgsfkqrnykgryvej.supabase.co/functions/v1/rewind-stripe-webhook`, events
    `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Copy its **signing secret** (`whsec_…`).
@@ -97,6 +100,29 @@ Switching payments on (do it in **test mode** first):
 
 Giving someone PRO for free: make a promotion code in Stripe (checkout accepts them), or a "comp" purchase with the
 `rewind-admin` function (`{"action":"comp","email":"…"}`), which returns a restore code.
+
+## About page and contact form
+
+`about.html` explains where the game came from and has a form for suggestions and bug reports. It's linked from the
+landing page, the free-version note on the big screen and the phone footer.
+
+Messages go to the `rewind-feedback` edge function. Bots are filtered with a hidden field and a limit of 6 messages an hour per
+connection. Every message is saved in the `rewind_feedback` table (Supabase → Table Editor), so nothing is lost.
+
+To also get each message by email (one time, about 5 minutes):
+1. Make a free account at resend.com → **API Keys → Create API key**.
+2. Supabase dashboard → **Edge Functions → Secrets**, add:
+   - `RESEND_API_KEY`: the key from step 1
+   - `FEEDBACK_TO`: the email address that should receive the messages
+3. That's it. Replies go straight to the sender when they left their email. Without your own domain, Resend only delivers to
+   the address you signed up with, so use that one for `FEEDBACK_TO`.
+
+## Players who lose their place
+
+If a phone forgets who it is (private tab, QR-scanner browser, iPhone clearing storage), the player used to come back as a new
+person, so their points were split across several copies of their name. Now the phone keeps its identity in four places
+(local storage, session storage, a cookie and the page address), and if someone joins with a name that's already in the game,
+the phone asks "Is that you?". "Yes, that's me" takes over the old player, points and all; otherwise they pick another name.
 
 ## Big games and Supabase limits
 

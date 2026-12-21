@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f1c">
+<title>About · Movie Time Trivia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="theme-movies">
+<header class="phone-head plaid about-head" id="head"></header>
+<div class="garland"></div>
+<main class="about">
+  <section class="card doily about-card">
+    <h1>About Movie Time</h1>
+    <p>Movie Time started as a personal project: a trivia game for my family’s movie nights and Christmas parties.
+      The TV shows the questions, everyone plays on their phone, and the big screen keeps score.</p>
+    <p>It was vibe coded with AI: I described what I wanted, and AI wrote the code and helped write the questions.</p>
+    <p>Then friends played it and wanted it for their own parties, so here it is. The free version stays free.
+      <b>PRO</b> is a one-time purchase, and that money goes to keeping the game servers running, the website,
+      and maintenance, fixes and new questions.</p>
+    <p class="small">Thanks for playing. Grab the popcorn. 🍿</p>
+    <p class="about-links"><a class="btn red" href="beta.html">▶ Open the big screen</a><a class="btn" href="play.html">Join a game</a></p>
+  </section>
+
+  <section class="card doily about-card" id="contact">
+    <h2>Suggestions and bug reports</h2>
+    <p>Found a wrong answer, a bug, or have an idea for a question or a theme? Send it here. It goes straight to me.</p>
+    <form id="fb" class="fb-form" autocomplete="on">
+      <label>What’s this about?
+        <select name="kind">
+          <option value="idea">💡 A suggestion</option>
+          <option value="bug">🐞 Something’s broken</option>
+          <option value="question">❓ A question</option>
+          <option value="other">💬 Something else</option>
+        </select>
+      </label>
+      <label>Message
+        <textarea name="message" rows="6" maxlength="4000" required
+          placeholder="What happened, or what would you like? For a bug: what you pressed, what you expected, and what you saw. Which phone or browser helps too."></textarea>
+      </label>
+      <div class="fb-row">
+        <label>Your name <span class="small">(optional)</span><input name="name" maxlength="80" autocomplete="name"></label>
+        <label>Your email <span class="small">(optional, if you’d like a reply)</span><input name="email" type="email" maxlength="200" autocomplete="email"></label>
+      </div>
+      <!-- Hidden from people; bots fill it in. -->
+      <input class="fb-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn red" type="submit">Send</button>
+      <p class="fb-msg" role="status"></p>
+    </form>
+  </section>
+</main>
+<script src="assets/config.js"></script>
+<script src="assets/net.js"></script>
+<script>
+  applyTheme("movies");
+  document.getElementById("head").innerHTML = brandBox(THEMES.movies, "brand");
+  const f = document.getElementById("fb"), msg = f.querySelector(".fb-msg"), btn = f.querySelector("button");
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    btn.disabled = true; msg.textContent = "Sending…";
+    const C = window.TRIVIA_CONFIG, data = Object.fromEntries(new FormData(f));
+    data.page = document.referrer ? new URL(document.referrer).pathname.split("/").pop() : "";
+    let ok = false, err = "";
+    try {
+      const r = await fetch(C.supabaseUrl + "/functions/v1/rewind-feedback", { method: "POST",
+        headers: { "Content-Type": "application/json", apikey: C.supabaseKey, Authorization: "Bearer " + C.supabaseKey }, body: JSON.stringify(data) });
+      const j = await r.json().catch(() => ({})); ok = !!j.ok; err = j.error || "";
+    } catch (x) {}
+    if (ok) { f.reset(); msg.textContent = "Thanks! Got it. 🎬"; }
+    else msg.textContent = err === "too_many" ? "That’s a lot of messages in one hour. Try again a bit later." : err === "empty" ? "Write a little more in the message box." : "Couldn’t send that. Check your connection and try again.";
+    btn.disabled = false;
+  });
+</script>
+</body>
+</html>

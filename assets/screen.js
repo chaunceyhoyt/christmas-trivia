@@ -32,7 +32,7 @@
       rid: null, order: [], qi: 0, phase: "lobby", choices: [], correct: -1, ans: {}, res: null, scored: {},
       tEnd: 0, tLimit: 20, qOpenAt: 0, readMs: 0, stepAt: 0, epoch: 0, golden: -1, silly: "",
       showScores: false, roundStart: {}, alarmAt: 0, queue: [], auto: true, surprise: false, kid: false,
-      paused: false, pausedAt: 0, lastKind: "", hold: false, theme: ED ? ED.theme : "movies", playNow: false, breakSec: 20, drawings: {}, drawSeq: 0, stats: {}, finale: null, gif: null, fib: null, lastKey: "", lastLabel: "", full: [] };
+      paused: false, pausedAt: 0, lastKind: "", hold: false, theme: ED ? ED.theme : "movies", playNow: false, breakSec: 20, drawings: {}, drawSeq: 0, stats: {}, finale: null, gif: null, fib: null, lastKey: "", lastLabel: "", full: [], clash: [] };
   }
   let G = null, photos = {};
   try { G = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
@@ -215,11 +215,27 @@
     if (G.kicked.includes(pid)) { if (!p.again) return; G.kicked = G.kicked.filter(x => x !== pid); }
     /* A photo avatar arrives separately ("photo" event); the join only says whether the player wants one. */
     const av = typeof p.av === "string" && p.av.length <= 12 ? p.av : T().defaultAv, wantsPhoto = !!p.ph;
-    const cur = G.players[pid];
+    let cur = G.players[pid];
     if (!cur) {
+      /* Same name as someone already in the game: probably the same person on a phone that lost track of who it
+         was (private tab, QR-scanner browser, page reloaded). Ask that phone "Is that you?" instead of making a
+         second copy of the player. If it says yes, it takes over the existing player, points and all. */
+      const twin = Object.keys(G.players).find(id => !isLocal(id) && G.players[id].name.trim().toLowerCase() === name.toLowerCase());
+      if (twin && p.claim) {
+        G.players[pid] = Object.assign(G.players[twin], { seen: Date.now() });
+        delete G.players[twin];
+        /* Carry over everything kept per player (answers, awards stats, round scores). */
+        [G.ans, G.stats, G.roundStart].forEach(m => { if (m && m[twin] !== undefined) { m[pid] = m[twin]; delete m[twin]; } });
+        if (photos[twin]) { photos[pid] = photos[twin]; delete photos[twin]; savePhotos(); }
+        G.clash = G.clash.filter(x => x !== pid);
+        cur = G.players[pid];
+        save(); render(); publish();
+        return;
+      }
+      if (twin) { if (!G.clash.includes(pid)) { G.clash = G.clash.concat(pid).slice(-40); publish(); } return; }
       /* Game full: tell that phone (it shows "This game is full") instead of quietly ignoring it. */
       if (Object.keys(G.players).length >= maxPlayers()) { if (!G.full.includes(pid)) { G.full = G.full.concat(pid).slice(-40); publish(); } return; }
-      G.full = G.full.filter(x => x !== pid);
+      G.full = G.full.filter(x => x !== pid); G.clash = G.clash.filter(x => x !== pid);
       G.players[pid] = { name, score: 0, at: Date.now(), av, ph: "", streak: 0, seen: Date.now() };
       SFX.play("join"); save(); render();
     } else {
@@ -376,7 +392,7 @@
     Object.values(G.ans).forEach(a => counts[a.c]++);
     const m = q && q[4] ? q[4] : {};
     const s = {
-      phase: G.phase, code: G.code, epoch: G.epoch, showScores: G.showScores, paused: G.paused, kid: G.kid, auto: G.auto, theme: G.theme, playNow: G.playNow,
+      phase: G.phase, code: G.code, epoch: G.epoch, brand: brandName(), showScores: G.showScores, paused: G.paused, kid: G.kid, auto: G.auto, theme: G.theme, playNow: G.playNow,
       round: r ? { id: r.id, title: r.title, sub: r.sub || "", kind: r.kind, rule: r.rule || "", lead: r.lead || "", big: !!r.big,
         dark: !!r.dark, squirrel: !!r.squirrel, c1: r.c1 || "", c2: r.c2 || "", ink: r.ink || "", fx: r.fx || "", alarm: r.alarm || "",
         tagline: r.tagline || "", emoji: r.emoji || "", n: G.order.length, timer: timerFor(r), mult: r.mult || 1 } : null,
@@ -398,7 +414,7 @@
         done: Object.keys(G.fib.subs), voted: Object.keys(G.fib.votes), oops: Object.keys(G.fib.oops),
         opts: G.phase === "fibvote" || G.phase === "fibresult" ? G.fib.opts.map(o => ({ t: o.t, authors: o.authors, real: G.phase === "fibresult" ? !!o.real : undefined, house: G.phase === "fibresult" ? !!o.house : undefined })) : null,
         res: G.phase === "fibresult" ? G.fib.res : null } : null,
-      kicked: G.kicked.slice(-60), full: G.full, maxPlayers: maxPlayers(), hold: G.hold, breakSec: G.breakSec,
+      kicked: G.kicked.slice(-60), full: G.full, clash: G.clash, maxPlayers: maxPlayers(), hold: G.hold, breakSec: G.breakSec,
       draw: r && r.kind === "draw" ? { seq: G.drawSeq, sec: drawSecs(r), artist: artistNow(),
         opts: G.phase === "drawpick" || G.phase === "drawing" ? Object.fromEntries(Object.entries(G.drawings).map(([k, d]) => [k, d.opts])) : null,
         picks: Object.fromEntries(Object.entries(G.drawings).map(([k, d]) => [k, d.pick])),
@@ -970,7 +986,7 @@
     const mid = r ? `<div class="mast-round"><span class="label">${r.kind === "alarm" ? "SURPRISE ROUND" : r.kind === "kid" ? "KID ROUND" : "NOW PLAYING"}</span><b>${esc(r.title)}</b>
         ${inQ ? `<span class="qn">Question ${G.qi + 1} of ${G.order.length}</span>${toughMeter(toughOf(r, qIndex()), r.mult)}` : ""}</div>`
       : `<div class="mast-round"><span class="label">${G.kid ? "KID MODE" : T().name.toUpperCase()}</span><b>${G.phase === "lobby" ? "Doors open!" : G.phase === "finale" ? "The Grand Finale" : "Intermission"}</b></div>`;
-    return `<div class="sampler"><span class="n1">Rewind</span><span class="n2">${esc(T().brand)}</span></div>${mid}
+    return `${brandBox(T())}${mid}
       ${G.phase !== "lobby" ? `<div class="join-tag">${qr(joinUrl()) ? `<img src="${qr(joinUrl())}" alt="QR code to join">` : ""}<div class="lines"><span>JOIN AT</span><b>${esc(shortJoin())}</b><span>CODE</span><span class="code">${G.code}</span></div></div>` : ""}`;
   }
   function race(title, withDelta) {
@@ -1003,7 +1019,7 @@
   function lobbyButtons() {
     return `<div class="lobby-actions"><button class="btn red" data-k="start">▶ Start game</button>${pro() ? `<button class="btn" data-k="hostqr">Host controller</button>` : `<button class="btn locked" data-k="hostqr">🔒 Host controller</button>`}${upsell() ? `<button class="btn gold" data-k="unlock">⭐ Upgrade to PRO</button>` : ""}</div>
         <div class="lobby-actions local-row">${localIds().length < LOCAL_MAX ? `<button class="btn small-btn" data-k="localjoin">🎮 ${localIds().length ? "Add a screen player" : "No phones? Play on this screen"}</button>` : ""}${localIds().length ? `<button class="btn small-btn" data-k="localdrop">− Remove one</button>` : ""}</div>
-        ${ED && ED.beta ? `<p class="beta-note">${pro() ? `⭐ PRO is unlocked on this TV. <button class="linkish" data-k="unlock">Manage</button>` : `Free version: up to 8 players, 4-round games. Christmas is free through December 31.`}</p>` : ""}
+        ${ED && ED.beta ? `<p class="beta-note">${pro() ? `⭐ PRO is unlocked on this TV. <button class="linkish" data-k="unlock">Manage</button>` : `Free version: up to 8 players, 4-round games. Christmas is free through December 31.`} <a class="linkish" href="about.html" target="_blank">About &amp; feedback</a></p>` : ""}
         ${localIds().length || pads ? `<p class="lobby-hint">${localIds().length ? localHelp() : "🎮 Controller ready: move with the D-pad, press A to choose."}</p>` : ""}`;
   }
   /* Single-theme editions (the office party) keep the lobby they had: everything on one screen. */
@@ -1016,7 +1032,7 @@
   const localHelp = () => `🎮 Answer with A B X Y, one controller per player${pads ? "" : " (none plugged in yet)"}. Player 1 can also press 1–4 or click.`;
   /* A cozy brick fireplace. Drop assets/media/fireplace.mp4 in to show your own crackling-fire video instead. */
   function fireplace() {
-    if ((T().look || T().id) === "movies") return `<div class="cinema"><div class="curtain l"></div><div class="screen-glow"><span class="label">NOW SHOWING</span><b>Intermission</b><span class="reel">🎞️ 🍿 🥤</span></div><div class="curtain r"></div></div>`;
+    if ((T().look || T().id) === "movies") return `<div class="cinema"><div class="crt"><span class="osd l">PLAY ▶</span><span class="osd r">SP</span><b>INTERMISSION</b><span class="counter">0:${String(new Date().getMinutes()).padStart(2, "0")}:00</span></div></div>`;
     return `<div class="hearth"><div class="mantel"><span class="clock-orn">🕰️</span><span class="candle">🕯️</span><span class="candle">🕯️</span></div>
       <div class="stockings">${["🧦", "🧦", "🧦", "🧦", "🧦"].map((x, i) => `<span style="animation-delay:-${i * 0.7}s">${x}</span>`).join("")}</div>
       <div class="firebox">${fireOk ? `<video src="assets/media/fireplace.mp4" autoplay muted loop playsinline></video>`

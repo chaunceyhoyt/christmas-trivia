@@ -50,7 +50,7 @@ window.emojiRain = (emoji, count) => {
    means adding one entry (plus its questions file and a few lines of CSS under body.theme-<id>). */
 window.THEMES = {
   movies: {
-    id: "movies", name: "Movie Night", brand: "Movie Trivia", emoji: "🎬",
+    id: "movies", name: "Movie Time", brand: "Trivia", emoji: "📼",
     avatars: ["🎬", "🍿", "🎥", "🎟️", "🦖", "👽", "🤖", "🦸", "🧙", "🧛", "🤠", "🏴‍☠️", "🦈", "🦁", "🐼", "🦍", "👻", "🚀", "🧜‍♀️", "🕷️", "🥷", "🧞", "🐉", "🦄"],
     defaultAv: "🍿", face: "Pick your movie star", faceShort: "a movie face",
     lobbyH: "Grab your popcorn, the show’s about to start!", count: n => `${n} in the audience`,
@@ -153,6 +153,16 @@ Object.assign(window.THEMES, {
   }
 });
 window.THEME_ORDER = ["movies", "xmas"];
+/* The brand: "Movie Time". Each theme adds its own line: "Movie Time: Christmas Trivia", "Movie Time: Sci-Fi Trivia".
+   The office party edition keeps its original name (EDITION.brandName = "Rewind"). Phones learn it from the TV. */
+window.brandName = () => (window.EDITION && EDITION.brandName) || window.TV_BRAND || "Movie Time";
+window.brandTitle = t => {
+  const b = brandName();
+  if (b === "Rewind") return `Rewind ${t.brand === "Trivia" ? "Movie Trivia" : t.brand}`;
+  return t.brand === "Trivia" ? `${b} Trivia` : `${b}: ${t.brand}`;
+};
+/* The logo box: brand on top, the theme's line underneath. */
+window.brandBox = (t, cls = "sampler") => `<div class="${cls}"><span class="n1">${esc(brandName())}</span><span class="n2">${esc(t.brand === "Trivia" && brandName() === "Rewind" ? "Movie Trivia" : t.brand)}</span></div>`;
 window.themeOf = id => THEMES[id] || THEMES.movies;
 /* Show the page in a theme: body class (for colors) and the browser tab title. */
 window.applyTheme = (id, page) => {
@@ -161,7 +171,7 @@ window.applyTheme = (id, page) => {
     document.body.classList.toggle("theme-" + k, k === (t.look || t.id));
     document.body.classList.toggle("pack-" + k, !!t.look && k === t.id);
   });
-  if (page) document.title = `${page} · Rewind ${t.brand}`;
+  if (page) document.title = `${page} · ${brandTitle(t)}`;
   return t;
 };
 /* Christmas avatars, kept for older code. Pages use themeOf(theme).avatars. */
