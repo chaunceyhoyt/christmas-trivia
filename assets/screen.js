@@ -710,7 +710,7 @@
     const ids = Object.keys(G.players), S = id => st(id), nm = n => n === 1 ? "" : "s";
     const avg = id => (S(id).a ? S(id).t / S(id).a / 1000 : 99);
     /* Award names and jokes for each theme. The stat that wins each one is the same in every theme. */
-    const A = {
+    let A = {
       xmas: { quick: ["🧝", "The Quickest Elf", "Buddy would be proud."], streak: ["❄️", "Snowball Fight Champion", "That snowball got huge."],
         round: ["💡", "The Clark Griswold", "Lit up the whole neighborhood."], gold: ["🌟", "Golden Ornament Collector", ""],
         laugh: ["🤣", "The Jester of Whoville", "The Whos are still laughing."], fib: ["🤥", "The Bad Santa", "Shameless."],
@@ -723,7 +723,7 @@
         art: ["🎨", "The Storyboard Artist", "A future Pixar legend."], oops: ["💥", "The Blooper Reel", "Roll the outtakes!"],
         blank: ["📵", "The Phone Checker", "Were you texting during the movie?"], lost: ["🦹", "The Villain", "Every story needs one."],
         last: ["🐢", "The Underdog", "Dead last, but everybody loves an underdog story."] }
-    }[T().id] || {};
+    }; A = T().awards || A[T().id] || A[T().look] || A.movies;
     const aw = (k, pick, line) => ({ e: A[k][0], title: A[k][1], pick, line: id => (line(id) + " " + A[k][2]).trim() });
     const defs = [
       aw("quick", () => ids.filter(id => S(id).a >= 3).sort((a, b) => avg(a) - avg(b))[0], id => `Answered in ${avg(id).toFixed(1)} seconds on average.`),
@@ -955,15 +955,16 @@
         <p class="count">${ps.length ? T().count(ps.length) : "Nobody yet. Be the first!"}</p>
         <div class="lobby-actions"><button class="btn red" data-k="playnow">▶ Play now</button><button class="btn" data-k="picker">Choose rounds</button><button class="btn" data-k="hostqr">Host controller</button></div>
         <div class="lobby-actions local-row">${localIds().length < LOCAL_MAX ? `<button class="btn" data-k="localjoin">🎮 ${localIds().length ? "Add a screen player" : "Play on this screen"}</button>` : ""}${localIds().length ? `<button class="btn" data-k="localdrop">− Remove one</button>` : ""}</div>
-        <div class="lobby-opts">${THEME_ORDER.length < 2 ? "" : `<span class="seg tvseg">${THEME_ORDER.map(k => `<button data-k="theme:${k}" class="${G.theme === k ? "on" : ""}">${THEMES[k].emoji} ${esc(THEMES[k].name)}</button>`).join("")}</span>`}
+        <div class="lobby-opts">${THEME_ORDER.length < 2 ? "" : `<span class="seg tvseg">${THEME_ORDER.map(k => `<button data-k="theme:${k}" class="${G.theme === k ? "on" : ""}">${THEMES[k].emoji} ${esc(THEMES[k].name)}${ED && ED.beta && THEMES[k].pack ? `<i class="pro-tag">PRO</i>` : ""}</button>`).join("")}</span>`}
           <span class="seg tvseg"><button data-k="kid" class="${G.kid ? "on" : ""}">🧸 Kid mode ${G.kid ? "on" : "off"}</button></span></div>
+        ${ED && ED.beta ? `<p class="beta-note">🧪 Beta test: PRO is unlocked (host controller and all theme packs). It will be a one-time ${esc(ED.price || "")} later.</p>` : ""}
         <p class="lobby-hint">${localIds().length ? localHelp() : pads ? "🎮 Controller ready: move with the D-pad, press A to choose." : "Play now runs a whole game by itself, no host needed. Or pick rounds yourself, or use the host phone."}</p>
       </div></section>`;
   }
   const localHelp = () => `🎮 Answer with A B X Y, one controller per player${pads ? "" : " (none plugged in yet)"}. Player 1 can also press 1–4 or click.`;
   /* A cozy brick fireplace. Drop assets/media/fireplace.mp4 in to show your own crackling-fire video instead. */
   function fireplace() {
-    if (T().id === "movies") return `<div class="cinema"><div class="curtain l"></div><div class="screen-glow"><span class="label">NOW SHOWING</span><b>Intermission</b><span class="reel">🎞️ 🍿 🥤</span></div><div class="curtain r"></div></div>`;
+    if ((T().look || T().id) === "movies") return `<div class="cinema"><div class="curtain l"></div><div class="screen-glow"><span class="label">NOW SHOWING</span><b>Intermission</b><span class="reel">🎞️ 🍿 🥤</span></div><div class="curtain r"></div></div>`;
     return `<div class="hearth"><div class="mantel"><span class="clock-orn">🕰️</span><span class="candle">🕯️</span><span class="candle">🕯️</span></div>
       <div class="stockings">${["🧦", "🧦", "🧦", "🧦", "🧦"].map((x, i) => `<span style="animation-delay:-${i * 0.7}s">${x}</span>`).join("")}</div>
       <div class="firebox">${fireOk ? `<video src="assets/media/fireplace.mp4" autoplay muted loop playsinline></video>`

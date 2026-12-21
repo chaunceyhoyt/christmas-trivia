@@ -858,3 +858,38 @@ body.theme-movies .code, body.theme-movies .join-tag .code { color: var(--cran);
 .full-answer .landed .orn { --o: clamp(1.6rem, 2.4vw, 2.7rem); }
 .pause-card.notice { top: 32%; max-width: 62vw; gap: 1vh; }
 .pause-card.notice b { font-size: clamp(1.6rem, 3vw, 3.2rem); }
+
+/* ---------- Theme packs (beta.html): each borrows the Movie Night look and recolors it ---------- */
+body.pack-scifi {
+  --wall: #0b1233; --wall2: #060a1f; --cran: #e0245e; --cran2: #8c0f37; --pine: #5b21b6; --pine2: #3b1580;
+  --gold: #7dd3fc; --gold2: #2f7fc1; --mauve: #22d3ee;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, .9) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, .7) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 45% 85%, rgba(125, 211, 252, .8) 0 1.2px, transparent 2px),
+    radial-gradient(ellipse 70% 55% at 50% 30%, rgba(91, 33, 182, .35), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 10, .6));
+  background-size: 140px 140px, 220px 220px, 310px 310px, 100% 100%, 100% 100%;
+}
+body.pack-heroes {
+  --wall: #13235c; --wall2: #0b1640; --cran: #e11d2a; --cran2: #8f0d16; --pine: #1d4ed8; --pine2: #163a9e;
+  --gold: #facc15; --gold2: #c08a06; --mauve: #60a5fa;
+  background-image:
+    radial-gradient(ellipse 70% 55% at 50% 30%, rgba(250, 204, 21, .16), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(2, 6, 23, .55)),
+    radial-gradient(circle at 50% 50%, rgba(250, 204, 21, .14) 0 2.5px, transparent 3px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+}
+body.pack-toons {
+  --wall: #2e1563; --wall2: #1e0c45; --cran: #f43f5e; --cran2: #9f1239; --pine: #059669; --pine2: #046c4e;
+  --gold: #fde047; --gold2: #e08a0b; --mauve: #f0abfc;
+  background-image:
+    radial-gradient(ellipse 70% 55% at 50% 30%, rgba(240, 171, 252, .18), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(10, 2, 25, .5)),
+    radial-gradient(circle at 25% 25%, rgba(253, 224, 71, .13) 0 6px, transparent 7px),
+    radial-gradient(circle at 75% 75%, rgba(240, 171, 252, .13) 0 6px, transparent 7px);
+  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+}
+.pro-tag { display: inline-block; margin-left: .4em; padding: .05em .45em; border-radius: 6px; font-size: .7em; font-weight: 900;
+  letter-spacing: .06em; vertical-align: middle; background: var(--gold); color: #1a1030; }
+.lobby .lobby-side p.beta-note { margin: .6vh 0 0; font-size: clamp(.7rem, .85vw, .95rem); line-height: 1.3; opacity: .8; }

@@ -70,12 +70,85 @@ window.THEMES = {
     finaleEnd: "Merry Christmas, ya filthy animals!", wrap: "That’s a wrap! Merry Christmas!", medal: "🎄"
   }
 };
+/* Theme packs (add-ons). They borrow the Movie Night look (look:"movies") and recolor it with body.pack-<id>.
+   They only show up on pages that list them in THEME_ORDER (beta.html for now). */
+Object.assign(window.THEMES, {
+  scifi: {
+    id: "scifi", look: "movies", pack: true, name: "Sci-Fi", brand: "Sci-Fi Trivia", emoji: "🚀",
+    avatars: ["🚀", "👽", "🤖", "🛸", "🪐", "🌌", "👾", "🧑‍🚀", "🛰️", "☄️", "🔭", "🦾", "🧬", "⚡", "🌠", "🌑", "🐙", "🦖", "🧪", "💫", "🕹️", "🔋", "🧠", "🌍"],
+    defaultAv: "🚀", face: "Pick your space face", faceShort: "a space face",
+    lobbyH: "Strap in, we’re cleared for launch!", count: n => `${n} aboard the ship`,
+    race: "The Space Race", racer: "🚀", finish: "🏁 LIGHT SPEED",
+    pause: "Docking for repairs. Grab a snack.", phonePause: "The host hit pause. Grab some space food!",
+    breakLine: "Stretch your legs, the artificial gravity is still on!", silly: "BEAM ME UP!", sillyEmoji: "🚀👽🤪",
+    quickest: "Fastest in the galaxy", nobody: "Nobody got this one! Lost in space.",
+    fridgeLabel: "THAT’S A WRAP ON SPACE SKETCHES", fridge: "The Star Map", house: "The robot’s fib", houseIcon: "🤖",
+    musicbox: "The ship’s computer is playing…", gifWord: "sci-fi", gifPrefix: "sci-fi",
+    gifChips: ["funny", "Star Trek", "Star Wars", "aliens", "robots", "space", "shocked", "dancing", "fail"],
+    finaleRain: "✨🏆🚀⭐", winRain: "🎉✨🚀👽⭐🏆", finaleSub: "All hands, brace for the final jump.",
+    gold: "Golden meteor", goldIcon: "☄️", streak: "Warp streak", streakIcon: "⚡",
+    finaleEnd: "Live long and prosper!", wrap: "That’s a wrap! See you in the stars.", medal: "🚀",
+    awards: { quick: ["⚡", "The Warp Drive", "Faster than light."], streak: ["🔥", "The Supernova", "Burning bright."],
+      round: ["🪐", "The Planet Conqueror", "Claimed a whole round."], gold: ["☄️", "Meteor Collector", ""],
+      laugh: ["🤣", "The Space Clown", "Funny in any galaxy."], fib: ["🤖", "The Rogue AI", "Never trust the computer."],
+      art: ["🎨", "The Star Mapper", "Drew it light-years better."], oops: ["💥", "The Red Shirt", "Didn’t make it back to the ship."],
+      blank: ["📡", "Lost Signal", "Houston, we have a problem."], lost: ["👾", "The Invader", "Every story needs one."],
+      last: ["🛰️", "The Last Probe", "Dead last, but still sending signals."] }
+  },
+  heroes: {
+    id: "heroes", look: "movies", pack: true, name: "Superheroes", brand: "Superhero Trivia", emoji: "🦸",
+    avatars: ["🦸", "🦹", "🦸‍♀️", "🕷️", "🦇", "⚡", "🛡️", "🔨", "💪", "🐜", "🧲", "🔥", "❄️", "🌀", "🐾", "🧤", "👊", "💥", "🌩️", "🎯", "🏹", "🧙", "🐆", "🤖"],
+    defaultAv: "🦸", face: "Pick your hero face", faceShort: "a hero face",
+    lobbyH: "Suit up, the city needs you!", count: n => `${n} heroes assembled`,
+    race: "The Hero Race", racer: "🦸", finish: "🏁 SAVE THE DAY",
+    pause: "Even heroes need a break.", phonePause: "The host hit pause. Catch your breath, hero!",
+    breakLine: "Stretch those capes!", silly: "HERO POSE!", sillyEmoji: "🦸💥🤪",
+    quickest: "Faster than a speeding bullet", nobody: "Nobody got this one! The villain wins this round.",
+    fridgeLabel: "THAT’S A WRAP ON COMIC SKETCHES", fridge: "The Comic Wall", house: "The villain’s fib", houseIcon: "🦹",
+    musicbox: "The theme music is playing…", gifWord: "superhero", gifPrefix: "superhero",
+    gifChips: ["funny", "Marvel", "Batman", "Spider-Man", "Avengers", "Deadpool", "shocked", "dancing", "fail"],
+    finaleRain: "✨🏆🦸💥", winRain: "🎉✨🦸💥⭐🏆", finaleSub: "Assemble for the final showdown.",
+    gold: "Golden shield", goldIcon: "🛡️", streak: "Power streak", streakIcon: "⚡",
+    finaleEnd: "Excelsior!", wrap: "That’s a wrap! Thanks for saving the day.", medal: "🦸",
+    awards: { quick: ["⚡", "The Speedster", "Faster than the Flash."], streak: ["🔥", "The Unstoppable", "Nobody could slow them down."],
+      round: ["💥", "The Heavy Hitter", "Smashed a whole round."], gold: ["🛡️", "Golden Shield Bearer", ""],
+      laugh: ["🤣", "The Merc with a Mouth", "Never stops joking."], fib: ["🦹", "The Master of Disguise", "Shape-shifted the truth."],
+      art: ["🎨", "The Comic Artist", "Ready for the next issue."], oops: ["🍌", "The Sidekick", "Tripped over the cape."],
+      blank: ["🦇", "The Silent Knight", "Lurking in the shadows."], lost: ["🦹", "The Arch-Villain", "Every hero needs one."],
+      last: ["🐢", "The Origin Story", "Dead last, but every hero starts somewhere."] }
+  },
+  toons: {
+    id: "toons", look: "movies", pack: true, name: "Animation", brand: "Cartoon Trivia", emoji: "🎨",
+    avatars: ["🐭", "🦁", "🐠", "🤠", "🐼", "🧞", "🐉", "🧜‍♀️", "👸", "🦆", "🐰", "🐶", "🐱", "🐸", "🐻", "🧸", "🍄", "🐌", "🦖", "🐷", "🦊", "🐵", "⛄", "🤖"],
+    defaultAv: "🐭", face: "Pick your cartoon face", faceShort: "a cartoon face",
+    lobbyH: "Grab the cereal, Saturday-morning cartoons are on!", count: n => `${n} toons on set`,
+    race: "The Cartoon Chase", racer: "🐰", finish: "🏁 THAT’S ALL FOLKS",
+    pause: "Commercial break! Grab a snack.", phonePause: "The host hit pause. Commercial break!",
+    breakLine: "Stretch your legs, it’s a commercial break!", silly: "TOON TIME!", sillyEmoji: "🎨🐭🤪",
+    quickest: "Quickest draw", nobody: "Nobody got this one! Back to the drawing board.",
+    fridgeLabel: "THAT’S A WRAP ON THE SKETCHBOOK", fridge: "The Animation Cel Wall", house: "The cartoon’s fib", houseIcon: "🐰",
+    musicbox: "The theme song is playing…", gifWord: "cartoon", gifPrefix: "cartoon",
+    gifChips: ["funny", "SpongeBob", "Disney", "Pixar", "Looney Tunes", "Simpsons", "shocked", "dancing", "fail"],
+    finaleRain: "✨🏆🎨⭐", winRain: "🎉✨🐭🎨⭐🏆", finaleSub: "Pour another bowl of cereal and settle in.",
+    gold: "Golden pencil", goldIcon: "✏️", streak: "Toon streak", streakIcon: "🔥",
+    finaleEnd: "Th-th-that’s all, folks!", wrap: "That’s a wrap! Thanks for watching.", medal: "🎨",
+    awards: { quick: ["⚡", "The Road Runner", "Meep meep!"], streak: ["🔥", "The Binge Watcher", "One more episode."],
+      round: ["🏰", "The Happily Ever After", "Won a whole round."], gold: ["✏️", "Golden Pencil Collector", ""],
+      laugh: ["🤣", "The Class Clown", "Funnier than a cartoon pratfall."], fib: ["🐺", "The Big Bad Wolf", "Huffed and puffed the truth."],
+      art: ["🎨", "The Lead Animator", "Pixar is calling."], oops: ["🔨", "The Anvil Magnet", "Coyote luck."],
+      blank: ["📺", "Static", "Someone unplugged the TV."], lost: ["🦹", "The Cartoon Villain", "Curses! Foiled again!"],
+      last: ["🐢", "The Tortoise", "Dead last, but slow and steady."] }
+  }
+});
 window.THEME_ORDER = ["movies", "xmas"];
 window.themeOf = id => THEMES[id] || THEMES.movies;
 /* Show the page in a theme: body class (for colors) and the browser tab title. */
 window.applyTheme = (id, page) => {
   const t = themeOf(id);
-  Object.keys(THEMES).forEach(k => document.body.classList.toggle("theme-" + k, k === t.id));
+  Object.keys(THEMES).forEach(k => {
+    document.body.classList.toggle("theme-" + k, k === (t.look || t.id));
+    document.body.classList.toggle("pack-" + k, !!t.look && k === t.id);
+  });
   if (page) document.title = `${page} · Rewind ${t.brand}`;
   return t;
 };

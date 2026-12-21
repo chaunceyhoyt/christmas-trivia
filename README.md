@@ -44,6 +44,21 @@ Guests scan the QR code on the screen with their phones (company Wi-Fi or their 
 
 Test it on the company computer a day before. It needs to reach `github.io`, `supabase.co` (the live connection between the screen and the phones), `fonts.googleapis.com`, and `giphy.com` for GIF Wrapped. If a company firewall blocks Supabase, the screen shows **Connecting…** at the bottom and phones can't join.
 
+## Beta edition and theme packs (test link for the paid version)
+
+`beta.html` is the test link for the paid version: **https://chaunceyhoyt.github.io/christmas-trivia/beta.html**
+(`office.html` stays exactly as it was.)
+
+- Five themes: Movie Night, Christmas, plus three add-on packs marked **PRO**: 🚀 Sci-Fi, 🦸 Superheroes, 🎨 Animation.
+- In the beta, PRO is unlocked for everyone (host controller and all packs). The plan is a one-time $4.99 unlock later.
+- No picture, sound or video rounds (there are no media files on GitHub Pages). Its saved game is kept apart from the home game.
+- Each pack has the same lineup as Movie Night: 8 topic rounds, quotes, emoji, Name That Year, Lightning Round,
+  a double-points finale, Sudden Death tiebreakers, 5 surprise rounds, 2 kid rounds and the 3 party games
+  (draw, GIF, fibs), with about 280 questions. Every round plays 10 random questions, so games stay fresh.
+- Question files: `assets/pack-scifi.js`, `assets/pack-heroes.js`, `assets/pack-toons.js`. Pack wording (lobby lines,
+  awards, avatars) lives in `THEMES` in `assets/net.js`; pack colors are the `body.pack-<id>` rules in `assets/style.css`.
+- Extra questions for the Christmas and Movie Night rounds are in `assets/questions-more.js` (more variety, same rounds).
+
 ## Party night
 
 1. On the TV laptop, open `https://YOUR-USERNAME.github.io/christmas-trivia/screen.html`. Click once anywhere to turn on sound, then press F11 for full screen.
