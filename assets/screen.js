@@ -12,7 +12,7 @@
   /* Players per game: free 8, PRO 50. The home and office editions keep their old limit. */
   const maxPlayers = () => !ED || !ED.beta ? 60 : pro() ? 50 : 8;
   const fullMsg = () => pro() || !ED || !ED.beta ? `🙅 The game is full (${maxPlayers()} players).` : `🔒 The free version is for up to 8 players. PRO plays up to 50.`;
-  const PRO_MSG = "🔒 That’s part of PRO: the host controller, picking your own rounds, full-length games, every theme pack and up to 50 players. One-time $4.99: press ⭐ Upgrade to PRO in the lobby.";
+  const PRO_MSG = "🔒 That’s part of PRO: the host controller, picking your own rounds, full-length games, every theme pack and up to 50 players. One-time $3.99: press ⭐ Upgrade to PRO in the lobby.";
   /* Show the Upgrade to PRO buttons (beta only, until this TV has PRO). */
   const upsell = () => !!(ED && ED.beta && !pro());
   const openUpgrade = () => { if (window.RewindPro) RewindPro.open(); else tell(PRO_MSG); };

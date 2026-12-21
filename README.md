@@ -57,7 +57,7 @@ Test it on the company computer a day before. It needs to reach `github.io`, `su
   **Pick your trivia** (theme tiles and Kid mode). Locked themes and the locked host controller open the upgrade window.
 - **Free** (the default): up to **8 players**, Movie Night all year, Christmas during December, 4-round games (the last
   one the double-points finale, then the awards). No host controller, no choosing rounds. Extra phones see "This game is full".
-- **PRO** (one-time $4.99): up to **50 players**, host controller, choosing rounds, full-length games, surprise rounds,
+- **PRO** (one-time $3.99): up to **50 players**, host controller, choosing rounds, full-length games, surprise rounds,
   every pack. Bought with **⭐ Upgrade to PRO**; see "Selling PRO (Stripe)" below.
 - No picture, sound or video rounds (there are no media files on GitHub Pages). Its saved game is kept apart from the home game.
 - Each pack has the same lineup as Movie Night: 8 topic rounds, quotes, emoji, Name That Year, Lightning Round,
@@ -89,7 +89,7 @@ Server parts (Supabase project `movie-time`, `jxmekwjkfwigbrdjqruq`, its own fre
   `rewind_restore_fails` (8 wrong restore tries per email per hour), `rewind_admin_keys`.
 
 Switching payments on (do it in **test mode** first):
-1. Stripe dashboard → **Product catalog → Add product**: "Movie Time Trivia PRO", one-time, $4.99. Copy the **price ID** (`price_…`).
+1. Stripe dashboard → **Product catalog → Add product**: "Movie Time Trivia PRO", one-time, $3.99. Copy the **price ID** (`price_…`).
 2. **Developers → Webhooks → Add endpoint**:
    `https://jxmekwjkfwigbrdjqruq.supabase.co/functions/v1/rewind-stripe-webhook`, events
    `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Copy its **signing secret** (`whsec_…`).

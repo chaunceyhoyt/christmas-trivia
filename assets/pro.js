@@ -76,7 +76,7 @@
         <p class="small">One purchase works on up to 5 TVs. Locking this one frees its spot.</p>
         <div class="pro-actions"><button class="btn" data-pro="close">Close</button><button class="btn" data-pro="forget">Lock this TV</button></div></div>`;
     } else {
-      box.innerHTML = `<div class="modal-card doily"><h2>Unlock PRO · ${esc(ED.price || "$4.99")}</h2>
+      box.innerHTML = `<div class="modal-card doily"><h2>Unlock PRO · ${esc(ED.price || "$3.99")}</h2>
         <p>One-time purchase. Up to 50 players, the host controller, picking your own rounds, full-length games,
           the Sci-Fi, Superheroes and Animation packs, and Christmas all year.</p>
         <div class="pro-cols">
