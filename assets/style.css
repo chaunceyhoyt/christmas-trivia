@@ -985,3 +985,6 @@ body.pack-toons {
 .site-links { text-align: center; font-size: .9rem; opacity: .85; margin: 2vh 0; }
 .site-links a { color: inherit; }
 body.theme-movies .foot { background: linear-gradient(#1b1c22, #0e0f14); border-top: 2px solid #2c2f3a; }
+.about-card ul.fine { margin: 0 0 .9em; padding-left: 1.2em; display: grid; gap: .55em; }
+.pro-modal .pro-fine { opacity: .75; margin-top: .6em; }
+.about-card a:not(.btn), .pro-modal .pro-fine a { color: var(--cran2); font-weight: 800; }

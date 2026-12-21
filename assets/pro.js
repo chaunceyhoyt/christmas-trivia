@@ -82,7 +82,9 @@
         <div class="pro-cols">
           <div class="pro-buy"><h3>Buy on your phone</h3><div class="pro-qr"><p class="small">Loading…</p></div>
             <p class="small">Scan, then pay with Apple Pay, Google Pay or a card.<br>This TV unlocks by itself.</p>
-            <p class="small pro-link"></p></div>
+            <p class="small pro-link"></p>
+            <p class="small pro-fine">Movie Time is a small project that’s still in development. Please try the free version first.
+              <a href="about.html#fine-print" target="_blank">The fine print</a></p></div>
           <form class="pro-restore" autocomplete="on"><h3>Already bought it?</h3>
             <p class="small">Use the email you paid with and the restore code from your receipt.</p>
             <input type="email" name="email" placeholder="Email" required>
