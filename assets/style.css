@@ -874,7 +874,10 @@ body.theme-movies .code, body.theme-movies .join-tag .code { font-family: var(--
 body.pack-scifi  { --cran: #22c55e; --cran2: #15803d; --accent-glow: rgba(34, 197, 94, .22); }
 body.pack-heroes { --cran: #ef2b3a; --cran2: #9b111c; --accent-glow: rgba(239, 43, 58, .22); }
 body.pack-toons  { --cran: #2f8cff; --cran2: #1b5fc4; --accent-glow: rgba(47, 140, 255, .24); }
-body.pack-scifi, body.pack-heroes, body.pack-toons {
+body.pack-anime  { --cran: #a855f7; --cran2: #7e22ce; --accent-glow: rgba(168, 85, 247, .24); }
+body.pack-horror { --cran: #b80f2a; --cran2: #5c0612; --accent-glow: rgba(184, 15, 42, .26); }
+body.pack-romance { --cran: #f0509b; --cran2: #be185d; --accent-glow: rgba(240, 80, 155, .22); }
+body.pack-scifi, body.pack-heroes, body.pack-toons, body.pack-anime, body.pack-horror, body.pack-romance {
   background-image:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px),
     radial-gradient(ellipse 75% 60% at 50% 35%, var(--accent-glow), transparent 70%),
@@ -933,6 +936,7 @@ body.pack-scifi, body.pack-heroes, body.pack-toons {
 .lobby .count .cap { color: var(--cream); opacity: .85; font-weight: 600; }
 .start-pick { width: min(1100px, 94vw); }
 .theme-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13vw, 160px), 1fr)); gap: 1vw; margin: 1.5vh 0 1.2vh; }
+.theme-tiles.c4 { grid-template-columns: repeat(4, 1fr); }
 .theme-tiles .tile { display: flex; flex-direction: column; align-items: center; gap: .4vh; padding: 1.6vh .8vw; border-radius: 16px;
   border: 3px solid rgba(58, 20, 32, .15); background: #fff; color: var(--ink); font: inherit; cursor: pointer; transition: transform .12s, border-color .12s; }
 .theme-tiles .tile:hover { transform: translateY(-2px); }

@@ -6,7 +6,7 @@
   /* pro starts false; assets/pro.js turns it on for TVs that bought PRO (and loads the theme packs). */
   try { localStorage.removeItem("rewind-beta-pro"); } catch (e) {} /* old test switch */
   window.EDITION = { id: "beta", theme: "movies", beta: true, price: "$3.99", pro: false };
-  window.THEME_ORDER = ["movies", "xmas", "scifi", "heroes", "toons"];
+  window.THEME_ORDER = ["movies", "xmas", "scifi", "heroes", "toons", "anime", "horror", "romance"];
   const usesFiles = q => q && q[4] && (q[4].img || q[4].audio || q[4].video);
   window.ROUNDS = window.ROUNDS.filter(r => r.kind !== "media" && !(r.qs || []).some(usesFiles));
 })();

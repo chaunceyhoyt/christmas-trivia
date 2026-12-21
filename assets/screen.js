@@ -1303,7 +1303,7 @@
         return "Free";
       };
       html += `<div class="modal" data-k="closestart"><div class="modal-card doily start-pick" data-k="none"><h2>Pick your trivia</h2>
-        <div class="theme-tiles">${THEME_ORDER.map(k => `<button class="tile${G.theme === k ? " on" : ""}${freeTheme(k) ? "" : " locked"}" data-k="theme:${k}">
+        <div class="theme-tiles${THEME_ORDER.length > 5 ? " c4" : ""}">${THEME_ORDER.map(k => `<button class="tile${G.theme === k ? " on" : ""}${freeTheme(k) ? "" : " locked"}" data-k="theme:${k}">
           <span class="te">${THEMES[k].emoji}</span><b>${esc(THEMES[k].name)}</b>${tag(k) ? `<i>${esc(tag(k))}</i>` : ""}</button>`).join("")}</div>
         <div class="start-opts"><span class="seg tvseg"><button data-k="kid" class="${G.kid ? "on" : ""}">🧸 Kid mode ${G.kid ? "on" : "off"}</button></span></div>
         ${upsell() ? `<div class="upsell"><span>⭐ <b>PRO</b> unlocks every pack, the host controller, full-length games and up to 50 players. One-time ${esc(ED.price || "")}.</span><button class="btn gold" data-k="unlock">Upgrade to PRO</button></div>` : ""}

@@ -53,7 +53,7 @@ The home page (`index.html`) is the TV lobby of the public, paid edition: **http
 The old `beta.html` link forwards there. `screen.html` is the family home edition (everything unlocked, picture and video
 rounds from your own media) and `office.html` stays exactly as it was.
 
-- Five themes: Movie Time, Christmas, plus three add-on packs marked **PRO**: 🚀 Sci-Fi, 🦸 Superheroes, 🎨 Animation.
+- Five themes: Movie Time, Christmas, plus six add-on packs marked **PRO**: 🚀 Sci-Fi, 🦸 Superheroes, 🎨 Animation, ⚡ Anime, 🎃 Horror, 💘 Rom-Coms.
 - The lobby has just **▶ Start game**, **Host controller** and (free) **⭐ Upgrade to PRO**. Start game opens
   **Pick your trivia** (theme tiles and Kid mode). Locked themes and the locked host controller open the upgrade window.
 - **Free** (the default): up to **8 players**, Movie Night all year, Christmas during December, 4-round games (the last
