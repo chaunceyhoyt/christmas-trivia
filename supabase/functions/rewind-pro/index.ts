@@ -1,4 +1,4 @@
-// Rewind Trivia PRO: start a Stripe checkout from the TV, unlock the TV once paid, restore on another TV,
+// Movie Time Trivia PRO: start a Stripe checkout from the TV, unlock the TV once paid, restore on another TV,
 // and hand the paid theme packs to unlocked TVs. All requests are POST JSON { action, ... }.
 import { db, fulfill, randomCode, registerDevice, stripeSession } from "../_shared/rewind.ts";
 
@@ -23,7 +23,7 @@ async function stripeCheckout(checkoutId: string, code: string): Promise<{ id: s
     success_url: `${SITE}/unlocked.html?c=${checkoutId}`,
     cancel_url: `${SITE}/unlocked.html?c=${checkoutId}&cancel=1`,
     allow_promotion_codes: "true",
-    "payment_intent_data[description]": `Rewind Trivia PRO · restore code ${code}`,
+    "payment_intent_data[description]": `Movie Time Trivia PRO · restore code ${code}`,
     "metadata[restore_code]": code,
     "custom_text[submit][message]": "Your TV unlocks by itself a few seconds after you pay. Keep your receipt: it has your restore code for unlocking another TV.",
   });

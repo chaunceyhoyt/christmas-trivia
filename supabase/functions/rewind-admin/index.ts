@@ -1,4 +1,4 @@
-// Owner-only tools for Rewind Trivia PRO: upload a theme pack, or give someone a free (comp) purchase.
+// Owner-only tools for Movie Time Trivia PRO: upload a theme pack, or give someone a free (comp) purchase.
 // Send header x-admin-key; its SHA-256 must be in the rewind_admin_keys table.
 import { db, randomCode } from "../_shared/rewind.ts";
 

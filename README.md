@@ -82,7 +82,7 @@ How it works:
 4. One purchase works on **5 TVs**. A 6th pushes out the one used least recently (nobody gets locked out).
    **Manage → Lock this TV** frees a spot.
 
-Server parts (Supabase project `qhvzfgsfkqrnykgryvej`):
+Server parts (Supabase project `movie-time`, `jxmekwjkfwigbrdjqruq`, its own free project, separate from other apps):
 - Edge functions (code in `supabase/functions/`): `rewind-pro` (checkout, unlock check, restore, packs),
   `rewind-stripe-webhook` (Stripe calls it), `rewind-admin` (owner tools: upload a pack, give a free unlock).
 - Tables, all private to the functions: `rewind_purchases`, `rewind_checkouts`, `rewind_devices`, `rewind_packs`,
@@ -91,7 +91,7 @@ Server parts (Supabase project `qhvzfgsfkqrnykgryvej`):
 Switching payments on (do it in **test mode** first):
 1. Stripe dashboard → **Product catalog → Add product**: "Movie Time Trivia PRO", one-time, $4.99. Copy the **price ID** (`price_…`).
 2. **Developers → Webhooks → Add endpoint**:
-   `https://qhvzfgsfkqrnykgryvej.supabase.co/functions/v1/rewind-stripe-webhook`, events
+   `https://jxmekwjkfwigbrdjqruq.supabase.co/functions/v1/rewind-stripe-webhook`, events
    `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Copy its **signing secret** (`whsec_…`).
 3. Supabase dashboard → **Edge Functions → Secrets**, add: `STRIPE_SECRET_KEY` (`sk_test_…`, from Developers → API keys),
    `STRIPE_WEBHOOK_SECRET` (`whsec_…`) and `STRIPE_PRICE_ID` (`price_…`). Never put these in the repo.
