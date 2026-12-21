@@ -50,7 +50,11 @@ Test it on the company computer a day before. It needs to reach `github.io`, `su
 (`office.html` stays exactly as it was.)
 
 - Five themes: Movie Night, Christmas, plus three add-on packs marked **PRO**: 🚀 Sci-Fi, 🦸 Superheroes, 🎨 Animation.
-- In the beta, PRO is unlocked for everyone (host controller and all packs). The plan is a one-time $4.99 unlock later.
+- **Free** (the default): Movie Night all year, Christmas during December, Play now only (4 random rounds, the last
+  one the double-points finale, then the awards). No host controller (the host page shows a PRO notice), no choosing rounds.
+- **PRO** (one-time $4.99, not on sale yet): host controller, choosing rounds, full-length games, surprise rounds, every pack.
+- To test PRO on a screen, open `beta.html?pro=1` (it stays on for that browser); `beta.html?pro=0` goes back to free.
+  This switch is only for testing and gets replaced by the real purchase unlock.
 - No picture, sound or video rounds (there are no media files on GitHub Pages). Its saved game is kept apart from the home game.
 - Each pack has the same lineup as Movie Night: 8 topic rounds, quotes, emoji, Name That Year, Lightning Round,
   a double-points finale, Sudden Death tiebreakers, 5 surprise rounds, 2 kid rounds and the 3 party games

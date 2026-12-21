@@ -5,6 +5,11 @@
   const $ = s => document.querySelector(s);
   /* The office edition (office.html) keeps its own game, apart from the home one, in the same browser. */
   const ED = window.EDITION || null;
+  /* Free vs PRO (beta.html only; home and office are always full). Free: no host controller, no choosing rounds,
+     4-round Play Now games, Movie Night all year and Christmas through December. PRO unlocks everything. */
+  const pro = () => !ED || !ED.beta || !!ED.pro;
+  const freeTheme = k => pro() || k === "movies" || (k === "xmas" && new Date().getMonth() === 11);
+  const PRO_MSG = "🔒 That’s part of PRO: the host controller, picking your own rounds, full-length games and every theme pack. One-time $4.99 (coming soon).";
   const KEY = ED ? ED.id + "-screen-v1" : "xmas-screen-v2", PKEY = ED ? ED.id + "-photos-v1" : "xmas-photos-v2", LETTERS = "ABCD";
   /* How long the autopilot holds each screen (ms). */
   const HOLD = { intro: 8000, alarm: 11000, land: 3200, reveal: 8000, note: 2500, roundend: 14000, silly: 16000, drawpick: 25000 };
@@ -69,7 +74,7 @@
   save();
   const cur = () => (G.rid ? byId[G.rid] : null);
   /* Themes: rounds and prompts without a theme belong to Christmas. */
-  if (!THEMES[G.theme] || !THEME_ORDER.includes(G.theme)) G.theme = THEME_ORDER.includes("movies") ? "movies" : THEME_ORDER[0];
+  if (!THEMES[G.theme] || !THEME_ORDER.includes(G.theme) || !freeTheme(G.theme)) G.theme = THEME_ORDER.includes("movies") ? "movies" : THEME_ORDER[0];
   const T = () => themeOf(G.theme);
   const inTheme = x => (x.theme || "xmas") === G.theme;
   const TR = () => R.filter(inTheme);
@@ -187,7 +192,7 @@
     const room = "xmas-" + G.code.toLowerCase();
     main = Net.open(room, { join: onJoin, answer: onAnswer, photo: onPhoto, drawpick: onDrawPick, drawing: onDrawing, gifsub: onGifSub, gifvote: onGifVote, fibsub: onFibSub, fibvote: onFibVote, hello: p => { seen(p && p.pid); publish(); } },
       s => { netOk = s === "SUBSCRIBED"; if (netOk) publish(); renderFoot(); });
-    host = Net.open(room + "-" + G.pin, { cmd: onCmd, hello: () => { hostSeen = Date.now(); hostJoined(); renderFoot(); publish(); } }, s => { if (s === "SUBSCRIBED") publish(); });
+    host = Net.open(room + "-" + G.pin, { cmd: onCmd, hello: () => { if (pro()) { hostSeen = Date.now(); hostJoined(); renderFoot(); } publish(); } }, s => { if (s === "SUBSCRIBED") publish(); });
   }
   /* The host phone made it: the host QR window on the TV has done its job. */
   function hostJoined() { if (showHostQr) { showHostQr = false; render(); } }
@@ -294,6 +299,7 @@
     render();
   }
   function onCmd(m) {
+    if (!pro()) return; /* free version: the host controller is locked */
     hostSeen = Date.now(); if (showHostQr) showHostQr = false;
     if (!m || typeof m.a !== "string") return;
     switch (m.a) {
@@ -381,7 +387,7 @@
       rounds: TR().map(x => ({ id: x.id, title: x.title, kind: x.kind, n: x.kind === "draw" || x.kind === "fib" ? 1 : x.kind === "gif" ? (GIFKEY ? 1 : 0) : howMany(x) ? Math.min(howMany(x), playable(x).length) : playable(x).length, total: x.qs.length, played: G.played.includes(x.id),
         c1: x.c1 || "", timer: timerFor(x), extra: !!x.extra })),
       queue: G.queue.slice(), surprise: G.surprise, phones: phoneIds().length, lastLabel: G.lastKey && G.scored[G.lastKey] ? G.lastLabel : "",
-      saves: saves.filter(x => x.id !== G.code), backups: canBackup, themes: THEME_ORDER.map(k => ({ id: k, name: THEMES[k].name, emoji: THEMES[k].emoji })), muted: SFX.muted, music: SFX.musicOn,
+      pro: pro(), saves: saves.filter(x => x.id !== G.code), backups: canBackup, themes: THEME_ORDER.map(k => ({ id: k, name: THEMES[k].name, emoji: THEMES[k].emoji })), muted: SFX.muted, music: SFX.musicOn,
       hasMusic: SFX.has("music_lobby") || SFX.has("music_think")
     }));
   }
@@ -572,6 +578,7 @@
     const pool = surprisePool();
     if (G.surprise && pool.length && G.lastKind !== "alarm" && Math.random() < 0.3) return pick(pool[Math.floor(Math.random() * pool.length)].id);
     while (G.queue.length) { const id = G.queue[0]; if (byId[id] && ((byId[id].kind === "draw" && phoneIds().length) || (byId[id].kind === "fib" && phoneIds().length) || (byId[id].kind === "gif" && GIFKEY && phoneIds().length) || playable(byId[id]).length)) return pick(id); G.queue.shift(); }
+    if (!pro()) return playNow(); /* free version: another 4-round game */
     const f = defaultPool()[0]; if (f) pick(f.id);
   }
   function openReady() {
@@ -767,6 +774,7 @@
   /* Switch themes. Rounds from the other theme come off the playlist. */
   function setTheme(id) {
     if (!THEMES[id] || !THEME_ORDER.includes(id) || id === G.theme) return;
+    if (!freeTheme(id)) return tell(`🔒 ${THEMES[id].name} is a PRO theme pack.` + (id === "xmas" ? " (Christmas is free during December.)" : ""));
     G.theme = id; G.queue = G.queue.filter(x => byId[x] && inTheme(byId[x])); G.playNow = false;
     if (G.rid && !inTheme(cur())) toMenu();
   }
@@ -774,6 +782,11 @@
   function buildPlaylist() {
     const ok = r => !G.played.includes(r.id) && playable(r).length;
     const n = phoneIds().length; // party games need phones
+    if (!pro()) { /* free version: 4 random rounds, the last one the double-points finale */
+      if (G.kid) return shuffle(TR().filter(r => r.kind === "kid" && ok(r))).slice(0, 4).map(r => r.id);
+      const fin = TR().find(r => r.kind === "feature" && r.mult && !r.extra && ok(r));
+      return shuffle(TR().filter(r => r.kind === "feature" && !r.extra && !r.mult && ok(r))).slice(0, fin ? 3 : 4).concat(fin ? [fin] : []).map(r => r.id);
+    }
     if (G.kid) {
       const kids = shuffle(TR().filter(r => r.kind === "kid" && ok(r))).slice(0, 4);
       const draw = n >= 2 ? TR().find(r => r.kind === "draw") : null;
@@ -790,8 +803,8 @@
   }
   function playNow() {
     G.queue = buildPlaylist();
-    if (!G.queue.length) { G.played = []; G.queue = buildPlaylist(); }
-    G.playNow = true; G.auto = true; G.hold = false; if (!G.kid) G.surprise = true;
+    if (G.queue.length < (pro() ? 1 : 4)) { G.played = []; G.queue = buildPlaylist(); }
+    G.playNow = true; G.auto = true; G.hold = false; if (!G.kid) G.surprise = pro();
     toMenu(); G.stepAt = Date.now() + Math.max(15, Math.min(G.breakSec, 30)) * 1000;
   }
 
@@ -945,20 +958,20 @@
   }
   function vLobby() {
     const ps = sorted(), img = qr(joinUrl());
-    return `<section class="lobby">
+    return `<section class="lobby${ps.length ? " busy" : ""}">
       <div class="frame"><div class="mat"><p class="script">Scan to join!</p>${img ? `<img src="${img}" alt="QR code to join the game">` : ""}
         <p class="small">${esc(shortJoin())}</p><p class="code-line">CODE <span class="code">${G.code}</span></p></div></div>
       <div class="lobby-side">
         <h1>${esc(T().lobbyH)}</h1>
         <p>Scan the code, pick a name and ${esc(T().faceShort)}. Every phone is one player.</p>
-        <ul class="hanging">${ps.map(p => `<li>${ornament(pl(p.id))}<span>${esc(p.name)}</span></li>`).join("")}</ul>
+        <ul class="hanging${ps.length > 6 ? " many" : ""}">${ps.map(p => `<li>${ornament(pl(p.id))}<span>${esc(p.name)}</span></li>`).join("")}</ul>
         <p class="count">${ps.length ? T().count(ps.length) : "Nobody yet. Be the first!"}</p>
-        <div class="lobby-actions"><button class="btn red" data-k="playnow">▶ Play now</button><button class="btn" data-k="picker">Choose rounds</button><button class="btn" data-k="hostqr">Host controller</button></div>
+        <div class="lobby-actions"><button class="btn red" data-k="playnow">▶ Play now</button>${pro() ? `<button class="btn" data-k="picker">Choose rounds</button><button class="btn" data-k="hostqr">Host controller</button>` : `<button class="btn locked" data-k="hostqr">🔒 Host controller</button>`}</div>
         <div class="lobby-actions local-row">${localIds().length < LOCAL_MAX ? `<button class="btn" data-k="localjoin">🎮 ${localIds().length ? "Add a screen player" : "Play on this screen"}</button>` : ""}${localIds().length ? `<button class="btn" data-k="localdrop">− Remove one</button>` : ""}</div>
-        <div class="lobby-opts">${THEME_ORDER.length < 2 ? "" : `<span class="seg tvseg">${THEME_ORDER.map(k => `<button data-k="theme:${k}" class="${G.theme === k ? "on" : ""}">${THEMES[k].emoji} ${esc(THEMES[k].name)}${ED && ED.beta && THEMES[k].pack ? `<i class="pro-tag">PRO</i>` : ""}</button>`).join("")}</span>`}
+        <div class="lobby-opts">${THEME_ORDER.length < 2 ? "" : `<span class="seg tvseg">${THEME_ORDER.map(k => `<button data-k="theme:${k}" class="${G.theme === k ? "on" : ""}">${freeTheme(k) ? THEMES[k].emoji : "🔒"} ${esc(THEMES[k].name)}${ED && ED.beta && THEMES[k].pack ? `<i class="pro-tag">PRO</i>` : ""}</button>`).join("")}</span>`}
           <span class="seg tvseg"><button data-k="kid" class="${G.kid ? "on" : ""}">🧸 Kid mode ${G.kid ? "on" : "off"}</button></span></div>
-        ${ED && ED.beta ? `<p class="beta-note">🧪 Beta test: PRO is unlocked (host controller and all theme packs). It will be a one-time ${esc(ED.price || "")} later.</p>` : ""}
-        <p class="lobby-hint">${localIds().length ? localHelp() : pads ? "🎮 Controller ready: move with the D-pad, press A to choose." : "Play now runs a whole game by itself, no host needed. Or pick rounds yourself, or use the host phone."}</p>
+        ${ED && ED.beta ? `<p class="beta-note">${pro() ? "🧪 Beta: PRO is unlocked on this screen." : `Free version: 4-round games. Christmas is free through December 31. 🔒 PRO (one-time ${esc(ED.price || "")}, coming soon): host controller, your own rounds, full games and all theme packs.`}</p>` : ""}
+        ${!localIds().length && !pads && ED && ED.beta ? "" : `<p class="lobby-hint">${localIds().length ? localHelp() : pads ? "🎮 Controller ready: move with the D-pad, press A to choose." : "Play now runs a whole game by itself, no host needed. Or pick rounds yourself, or use the host phone."}</p>`}
       </div></section>`;
   }
   const localHelp = () => `🎮 Answer with A B X Y, one controller per player${pads ? "" : " (none plugged in yet)"}. Player 1 can also press 1–4 or click.`;
@@ -1050,7 +1063,7 @@
           ${status ? `<p class="waiting">${status}</p>` : ""}
           ${G.surprise && !G.hold ? `<p class="hint">Careful: a surprise round could sneak in at any time.</p>` : ""}</div></div>
       <div class="menu-right">${race(T().race, false)}
-        <div class="menu-actions">${q.length && !G.auto ? `<button class="btn red" data-k="next">Start it ▶</button>` : ""}<button class="btn" data-k="picker">Choose a round</button>${!q.length ? `<button class="btn red" data-k="playnow">▶ Play now</button>` : ""}<button class="btn gold" data-k="finale">🏆 Finale</button></div></div></section>`;
+        <div class="menu-actions">${q.length && !G.auto ? `<button class="btn red" data-k="next">Start it ▶</button>` : ""}${pro() ? `<button class="btn" data-k="picker">Choose a round</button>` : ""}${!q.length ? `<button class="btn red" data-k="playnow">▶ Play now</button>` : ""}<button class="btn gold" data-k="finale">🏆 Finale</button></div></div></section>`;
   }
   function vDrawPick() {
     const r = cur();
@@ -1213,7 +1226,7 @@
     if (showPicker) html += vPicker();
     if (G.phase === "alarm" && cur()) html += vAlarm();
     if (G.showScores) html += `<div class="modal"><div class="modal-card">${race(T().race, false)}</div></div>`;
-    if (notice) html += `<div class="pause-card doily notice"><b>Can’t start that yet</b><span>${esc(notice)}</span></div>`;
+    if (notice) html += `<div class="pause-card doily notice"><b>${notice.startsWith("🔒") ? "🔒 PRO feature" : "Can’t start that yet"}</b><span>${esc(notice.replace(/^🔒\s*/, ""))}</span></div>`;
     if (G.paused) html += `<div class="pause-card doily"><b>Paused</b><span>${esc(T().pause)}</span></div>`;
     if (showRestore) {
       const when = t => new Date(t).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
@@ -1273,9 +1286,9 @@
       <span><span class="dot${hostOn ? " on" : ""}"></span>${hostOn ? "Host phone connected" : "No host phone"}</span>
       ${G.kid ? "<span>🧸 Kid mode</span>" : ""}
       ${location.protocol === "file:" ? `<span class="warn">Opened from a file: phones can’t join until this is on the web</span>` : ""}
-      <span class="right"><span>${pads ? "🎮 A choose · B close · Start pause · View scores · Y rounds · LB/RB back/next" : "Space next · ← back · P pause · S scores · R rounds · A surprise"}</span>
-      <button data-k="picker">Rounds</button>
-      <button data-k="hostqr">Host QR</button><button data-k="mute">${SFX.muted ? "Sound off" : "Sound on"}</button>
+      <span class="right"><span>${pads ? "🎮 A choose · B close · Start pause · View scores · Y rounds · LB/RB back/next" : pro() ? "Space next · ← back · P pause · S scores · R rounds · A surprise" : "Space next · ← back · P pause · S scores"}</span>
+      ${pro() ? `<button data-k="picker">Rounds</button>
+      <button data-k="hostqr">Host QR</button>` : ""}<button data-k="mute">${SFX.muted ? "Sound off" : "Sound on"}</button>
       ${canBackup ? `<button data-k="restorelist">Restore</button>` : ""}<button data-k="reset">${resetArmed ? "Click again: new game" : "New game"}</button></span>`);
     markPad();
   }
@@ -1294,6 +1307,7 @@
 
   /* ---------- local controls ---------- */
   function act(k) {
+    if (!pro() && ["picker", "hostqr", "alarm"].includes(k)) { showPicker = false; showHostQr = false; return tell(PRO_MSG); }
     switch (k) {
       case "next": next(); break;
       case "prev": prev(); break;

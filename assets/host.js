@@ -99,6 +99,9 @@
   }
   function vMain() {
     applyTheme(H.theme, "Host");
+    if (H.pro === false) return `<div class="card"><h2>🔒 Host controller is part of PRO</h2>
+      <p>This big screen is running the free version. Press <b>▶ Play now</b> on the TV for a 4-round game. No host needed!</p>
+      <p class="small">PRO (one-time $4.99, coming soon) adds the host controller, picking your own rounds, full-length games and every theme pack.</p></div>`;
     const R = H.rounds, by = k => R.filter(x => x.kind === k), TH = themeOf(H.theme), party = by("draw").concat(by("gif"), by("fib"));
     const feats = by("feature").filter(x => !x.extra), extra = by("feature").filter(x => x.extra);
     const inQ = H.phase === "question";
