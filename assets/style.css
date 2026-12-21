@@ -870,36 +870,16 @@ body.theme-movies .code, body.theme-movies .join-tag .code { font-family: var(--
 .pause-card.notice { top: 32%; max-width: 62vw; gap: 1vh; }
 .pause-card.notice b { font-size: clamp(1.6rem, 3vw, 3.2rem); }
 
-/* ---------- Theme packs (beta.html): each borrows the Movie Night look and recolors it ---------- */
-body.pack-scifi {
-  --wall: #0b1233; --wall2: #060a1f; --cran: #e0245e; --cran2: #8c0f37; --pine: #5b21b6; --pine2: #3b1580;
-  --gold: #7dd3fc; --gold2: #2f7fc1; --mauve: #22d3ee;
+/* ---------- Theme packs: the Movie Time (VCR) look with their own accent color ---------- */
+body.pack-scifi  { --cran: #22c55e; --cran2: #15803d; --accent-glow: rgba(34, 197, 94, .22); }
+body.pack-heroes { --cran: #ef2b3a; --cran2: #9b111c; --accent-glow: rgba(239, 43, 58, .22); }
+body.pack-toons  { --cran: #2f8cff; --cran2: #1b5fc4; --accent-glow: rgba(47, 140, 255, .24); }
+body.pack-scifi, body.pack-heroes, body.pack-toons {
   background-image:
-    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, .9) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, .7) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 45% 85%, rgba(125, 211, 252, .8) 0 1.2px, transparent 2px),
-    radial-gradient(ellipse 70% 55% at 50% 30%, rgba(91, 33, 182, .35), transparent 70%),
-    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 10, .6));
-  background-size: 140px 140px, 220px 220px, 310px 310px, 100% 100%, 100% 100%;
-}
-body.pack-heroes {
-  --wall: #13235c; --wall2: #0b1640; --cran: #e11d2a; --cran2: #8f0d16; --pine: #1d4ed8; --pine2: #163a9e;
-  --gold: #facc15; --gold2: #c08a06; --mauve: #60a5fa;
-  background-image:
-    radial-gradient(ellipse 70% 55% at 50% 30%, rgba(250, 204, 21, .16), transparent 70%),
-    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(2, 6, 23, .55)),
-    radial-gradient(circle at 50% 50%, rgba(250, 204, 21, .14) 0 2.5px, transparent 3px);
-  background-size: 100% 100%, 100% 100%, 22px 22px;
-}
-body.pack-toons {
-  --wall: #2e1563; --wall2: #1e0c45; --cran: #f43f5e; --cran2: #9f1239; --pine: #059669; --pine2: #046c4e;
-  --gold: #fde047; --gold2: #e08a0b; --mauve: #f0abfc;
-  background-image:
-    radial-gradient(ellipse 70% 55% at 50% 30%, rgba(240, 171, 252, .18), transparent 70%),
-    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(10, 2, 25, .5)),
-    radial-gradient(circle at 25% 25%, rgba(253, 224, 71, .13) 0 6px, transparent 7px),
-    radial-gradient(circle at 75% 75%, rgba(240, 171, 252, .13) 0 6px, transparent 7px);
-  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 75% 60% at 50% 35%, var(--accent-glow), transparent 70%),
+    radial-gradient(ellipse 120% 95% at 50% 50%, transparent 55%, rgba(0, 0, 6, .7));
+  background-size: 100% 3px, 100% 100%, 100% 100%;
 }
 .pro-tag { display: inline-block; margin-left: .4em; padding: .05em .45em; border-radius: 6px; font-size: .7em; font-weight: 900;
   letter-spacing: .06em; vertical-align: middle; background: var(--gold); color: #1a1030; }
@@ -992,3 +972,35 @@ body.theme-movies .foot { background: linear-gradient(#1b1c22, #0e0f14); border-
 .pro-modal .pro-fine { opacity: .75; margin-top: .6em; }
 .about-card a:not(.btn), .pro-modal .pro-fine a { color: var(--cran2); font-weight: 800; }
 .phone-foot a { color: inherit; font-weight: 700; }
+
+/* ---------- Movie Time: sleeker cards, frames and buttons (Christmas keeps Grandma's living room) ---------- */
+body.theme-movies .doily, body.theme-movies .card { outline: none; border-radius: 16px; background: #f6f6f9; color: #16161d;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 14px 34px rgba(0, 0, 0, .5); }
+body.theme-movies .doily::after { display: none; }
+body.theme-movies .btn { border-radius: 12px; letter-spacing: .01em; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); }
+body.theme-movies .btn:active { box-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
+body.theme-movies .frame { transform: none; padding: 0; border-radius: 18px; background: #f6f6f9; box-shadow: 0 18px 44px rgba(0, 0, 0, .55); overflow: hidden; }
+body.theme-movies .frame .mat { border: 0; box-shadow: none; border-top: 8px solid var(--cran); background: #f6f6f9; color: #16161d; padding: 2vh 2vw 2.2vh; }
+body.theme-movies .frame .script { color: #16161d; font-size: clamp(1.4rem, 2.8vw, 3rem); letter-spacing: -.01em; }
+body.theme-movies .lobby-side h1, body.theme-movies .retro { text-shadow: 0 3px 0 rgba(0, 0, 0, .35); letter-spacing: -.01em; }
+body.theme-movies .card h2 { color: #16161d; }
+
+/* Kid mode: just a badge in the masthead */
+.kid-badge { align-self: center; padding: .25em .7em; border-radius: 999px; background: #ffd23f; color: #1a1030; font-weight: 900;
+  font-size: clamp(.7rem, 1vw, 1.1rem); white-space: nowrap; box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+
+/* How to play */
+.modal-card.how { width: min(92vw, 1200px); max-height: 90vh; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 1.2vh; text-align: left; }
+.modal-card.how h2 { text-align: center; }
+.how-tabs { display: flex; flex-wrap: wrap; gap: .6vw; justify-content: center; }
+.how-tabs .btn.on { background: var(--cran); color: #fff; }
+.how-body { overflow: auto; min-height: 0; padding-right: .5vw; }
+.how-body h3 { margin: .6em 0 .3em; font-family: var(--display); font-weight: 400; color: var(--cran); font-size: clamp(1rem, 1.5vw, 1.6rem); }
+.how-body p { margin: 0 0 .6em; font-size: clamp(.85rem, 1.1vw, 1.2rem); line-height: 1.4; }
+.how-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 2.5vw; }
+.how-pro { grid-column: 1 / -1; border-top: 2px solid rgba(0, 0, 0, .1); margin-top: .5em; }
+.how-about { font-weight: 700; }
+.how-rounds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: .5em 2vw; }
+.how-rounds li { display: grid; font-size: clamp(.8rem, 1vw, 1.1rem); line-height: 1.3; }
+.how-rounds li span { opacity: .75; }
+.modal-card.how > .btn { justify-self: center; }

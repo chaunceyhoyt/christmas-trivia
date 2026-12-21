@@ -50,7 +50,8 @@ window.emojiRain = (emoji, count) => {
    means adding one entry (plus its questions file and a few lines of CSS under body.theme-<id>). */
 window.THEMES = {
   movies: {
-    id: "movies", name: "Movie Time", brand: "Trivia", emoji: "📼",
+    id: "movies", name: "Movie Time", brand: "Trivia", emoji: "📼", doors: "Be Kind, Rewind",
+    about: "Every kind of movie: blockbusters, classics, famous quotes, franchises, scary movies and Oscar night.",
     avatars: ["🎬", "🍿", "🎥", "🎟️", "🦖", "👽", "🤖", "🦸", "🧙", "🧛", "🤠", "🏴‍☠️", "🦈", "🦁", "🐼", "🦍", "👻", "🚀", "🧜‍♀️", "🕷️", "🥷", "🧞", "🐉", "🦄"],
     defaultAv: "🍿", face: "Pick your movie star", faceShort: "a movie face",
     lobbyH: "Grab your popcorn, the show’s about to start!", count: n => `${n} in the audience`,
@@ -67,6 +68,7 @@ window.THEMES = {
   },
   xmas: {
     id: "xmas", name: "Christmas", brand: "Christmas Trivia", emoji: "🎄",
+    about: "Christmas movies old and new, holiday songs and traditions.",
     avatars: ["🎅", "🤶", "🧝", "🦌", "⛄", "🐧", "🎄", "🎁", "🍪", "🔔", "⭐", "🧸", "🐻‍❄️", "🦊", "🍭", "🧦", "🛷", "❄️", "🕯️", "🥧", "🐿️", "🦉", "🎺", "🍩"],
     defaultAv: "🎄", face: "Pick your Christmas face", faceShort: "a Christmas face",
     lobbyH: "Pull up a chair, the cocoa’s hot!", count: n => `${n} on the nice list`,
@@ -86,7 +88,8 @@ window.THEMES = {
    They only show up on pages that list them in THEME_ORDER (index.html, the paid edition). */
 Object.assign(window.THEMES, {
   scifi: {
-    id: "scifi", look: "movies", pack: true, name: "Sci-Fi", brand: "Sci-Fi Trivia", emoji: "🚀",
+    id: "scifi", look: "movies", pack: true, name: "Sci-Fi", brand: "Sci-Fi Trivia", emoji: "🚀", doors: "Be Kind, Rewind",
+    about: "Space operas, time travel, robots, aliens and the classics of science fiction.",
     avatars: ["🚀", "👽", "🤖", "🛸", "🪐", "🌌", "👾", "🧑‍🚀", "🛰️", "☄️", "🔭", "🦾", "🧬", "⚡", "🌠", "🌑", "🐙", "🦖", "🧪", "💫", "🕹️", "🔋", "🧠", "🌍"],
     defaultAv: "🚀", face: "Pick your space face", faceShort: "a space face",
     lobbyH: "Strap in, we’re cleared for launch!", count: n => `${n} aboard the ship`,
@@ -108,7 +111,8 @@ Object.assign(window.THEMES, {
       last: ["🛰️", "The Last Probe", "Dead last, but still sending signals."] }
   },
   heroes: {
-    id: "heroes", look: "movies", pack: true, name: "Superheroes", brand: "Superhero Trivia", emoji: "🦸",
+    id: "heroes", look: "movies", pack: true, name: "Superheroes", brand: "Superhero Trivia", emoji: "🦸", doors: "Be Kind, Rewind",
+    about: "Marvel, DC and every hero and villain in between.",
     avatars: ["🦸", "🦹", "🦸‍♀️", "🕷️", "🦇", "⚡", "🛡️", "🔨", "💪", "🐜", "🧲", "🔥", "❄️", "🌀", "🐾", "🧤", "👊", "💥", "🌩️", "🎯", "🏹", "🧙", "🐆", "🤖"],
     defaultAv: "🦸", face: "Pick your hero face", faceShort: "a hero face",
     lobbyH: "Suit up, the city needs you!", count: n => `${n} heroes assembled`,
@@ -130,7 +134,8 @@ Object.assign(window.THEMES, {
       last: ["🐢", "The Origin Story", "Dead last, but every hero starts somewhere."] }
   },
   toons: {
-    id: "toons", look: "movies", pack: true, name: "Animation", brand: "Cartoon Trivia", emoji: "🎨",
+    id: "toons", look: "movies", pack: true, name: "Animation", brand: "Cartoon Trivia", emoji: "🎨", doors: "Be Kind, Rewind",
+    about: "Disney, Pixar, DreamWorks, Saturday-morning cartoons and more.",
     avatars: ["🐭", "🦁", "🐠", "🤠", "🐼", "🧞", "🐉", "🧜‍♀️", "👸", "🦆", "🐰", "🐶", "🐱", "🐸", "🐻", "🧸", "🍄", "🐌", "🦖", "🐷", "🦊", "🐵", "⛄", "🤖"],
     defaultAv: "🐭", face: "Pick your cartoon face", faceShort: "a cartoon face",
     lobbyH: "Grab the cereal, Saturday-morning cartoons are on!", count: n => `${n} toons on set`,

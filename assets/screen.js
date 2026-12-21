@@ -985,8 +985,8 @@
     const r = cur(), inQ = r && QPHASES.includes(G.phase);
     const mid = r ? `<div class="mast-round"><span class="label">${r.kind === "alarm" ? "SURPRISE ROUND" : r.kind === "kid" ? "KID ROUND" : "NOW PLAYING"}</span><b>${esc(r.title)}</b>
         ${inQ ? `<span class="qn">Question ${G.qi + 1} of ${G.order.length}</span>${toughMeter(toughOf(r, qIndex()), r.mult)}` : ""}</div>`
-      : `<div class="mast-round"><span class="label">${G.kid ? "KID MODE" : T().name.toUpperCase()}</span><b>${G.phase === "lobby" ? "Doors open!" : G.phase === "finale" ? "The Grand Finale" : "Intermission"}</b></div>`;
-    return `${brandBox(T())}${mid}
+      : `<div class="mast-round"><span class="label">${esc(T().name.toUpperCase())}</span><b>${G.phase === "lobby" ? esc(T().doors || "Doors open!") : G.phase === "finale" ? "The Grand Finale" : "Intermission"}</b></div>`;
+    return `${brandBox(T())}${G.kid ? `<span class="kid-badge">🧸 Kids</span>` : ""}${mid}
       ${G.phase !== "lobby" ? `<div class="join-tag">${qr(joinUrl()) ? `<img src="${qr(joinUrl())}" alt="QR code to join">` : ""}<div class="lines"><span>JOIN AT</span><b>${esc(shortJoin())}</b><span>CODE</span><span class="code">${G.code}</span></div></div>` : ""}`;
   }
   function race(title, withDelta) {
@@ -1018,7 +1018,7 @@
      version, Upgrade to PRO. */
   function lobbyButtons() {
     return `<div class="lobby-actions"><button class="btn red" data-k="start">▶ Start game</button>${pro() ? `<button class="btn" data-k="hostqr">Host controller</button>` : `<button class="btn locked" data-k="hostqr">🔒 Host controller</button>`}${upsell() ? `<button class="btn gold" data-k="unlock">⭐ Upgrade to PRO</button>` : ""}</div>
-        <div class="lobby-actions local-row">${localIds().length < LOCAL_MAX ? `<button class="btn small-btn" data-k="localjoin">🎮 ${localIds().length ? "Add a screen player" : "No phones? Play on this screen"}</button>` : ""}${localIds().length ? `<button class="btn small-btn" data-k="localdrop">− Remove one</button>` : ""}</div>
+        <div class="lobby-actions local-row">${localIds().length < LOCAL_MAX ? `<button class="btn small-btn" data-k="localjoin">🎮 ${localIds().length ? "Add a screen player" : "No phones? Play on this screen"}</button>` : ""}${localIds().length ? `<button class="btn small-btn" data-k="localdrop">− Remove one</button>` : ""}<button class="btn small-btn" data-k="howto">❓ How to play</button></div>
         ${ED && ED.beta ? `<p class="beta-note">${pro() ? `⭐ PRO is unlocked on this TV. <button class="linkish" data-k="unlock">Manage</button>` : `Free version: up to 8 players, 4-round games. Christmas is free through December 31.`} <a class="linkish" href="about.html" target="_blank">About &amp; feedback</a></p>` : ""}
         ${localIds().length || pads ? `<p class="lobby-hint">${localIds().length ? localHelp() : "🎮 Controller ready: move with the D-pad, press A to choose."}</p>` : ""}`;
   }
@@ -1310,11 +1310,47 @@
         <div class="start-actions"><button class="btn red" data-k="go">▶ Let’s play ${esc(THEMES[G.theme].name)}${pro() ? "" : " (4 rounds)"}</button>${pro() ? `<button class="btn" data-k="pickrounds">Choose the rounds myself</button>` : ""}<button class="btn" data-k="closestart">Back</button></div>
       </div></div>`;
     }
+    if (showHow) html += howToPlay();
     if (showHostQr) html += `<div class="modal" data-k="closeqr"><div class="modal-card doily"><h2>Host controller</h2>
       <p>Scan this with <b>your</b> phone. Keep it away from the guests: it has the host PIN.</p>
       ${qr(hostUrl()) ? `<img src="${qr(hostUrl())}" alt="QR code for the host controller">` : ""}
       <p class="small">Game ${G.code} · PIN ${G.pin}</p><button class="btn" data-k="closeqr">Close</button></div></div>`;
     return html;
+  }
+  /* How to play: joining, controllers, running the game, free vs PRO, and every theme's rounds. */
+  function howToPlay() {
+    const paid = !!(ED && ED.beta), tabs = [["how", "❓ How to play"]].concat(THEME_ORDER.map(k => [k, THEMES[k].emoji + " " + THEMES[k].name]));
+    let body;
+    if (howTab === "how" || !THEMES[howTab]) body = `<div class="how-cols">
+      <section><h3>📱 Play with phones</h3>
+        <p>Scan the QR code on the TV, or go to <b>${esc(shortJoin())}</b> and type the code <b>${esc(G.code)}</b>. Pick a name and a face. Every phone is one player.</p>
+        <p>The question shows on the TV and the answers show on your phone. Tap one before the timer runs out.</p></section>
+      <section><h3>🎮 No phones? Use controllers</h3>
+        <p>Plug in or pair any controller (Xbox, PlayStation, Switch Pro…) and press <b>🎮 Play on this screen</b>. Up to ${LOCAL_MAX} players, one controller each.</p>
+        <p><b>A B X Y</b> answer A B C D. Player 1 can also press <b>1–4</b> or click. The D-pad moves around the TV’s buttons. Phones and controllers can play together; the drawing, GIF and fib games need phones.</p></section>
+      <section><h3>🏆 Scoring</h3>
+        <p>Easy 100, medium 200, hard 300. Answer fast for a speed bonus of up to double. Three right in a row starts a streak bonus, and one question per round is worth double.</p>
+        <p>Watch out for surprise rounds: some take points for wrong answers or steal from the leader.</p></section>
+      <section><h3>▶ Running the game</h3>
+        <p>Press <b>Start game</b>, pick your trivia and press <b>Let’s play</b>. The game runs itself on autopilot: questions, answers, scores, intermissions and the grand finale. No host needed.</p>
+        <p>On the keyboard: <b>Space</b> next, <b>←</b> back, <b>P</b> pause, <b>S</b> scores.</p>
+        <p><b>🧸 Kid mode</b> (on the Pick your trivia screen) switches to easier kid rounds with longer timers, and never takes points away.</p></section>
+      ${paid ? `<section class="how-pro"><h3>⭐ Free and PRO</h3>
+        <p><b>Free:</b> up to 8 players and a 4-round game picked for you, run start to finish on autopilot. Movie Time all year, Christmas through December 31.</p>
+        <p><b>PRO</b> (one-time ${esc(ED.price || "")}): build your own playlist of rounds, full-length games with surprise rounds, and the <b>host controller</b> on your phone to take over from the autopilot: pause, skip, choose what’s next and fix scores. Plus every theme pack and up to 50 players.</p>
+        ${pro() ? `<p class="small">⭐ PRO is unlocked on this TV.</p>` : `<button class="btn gold" data-k="unlock">⭐ Upgrade to PRO</button>`}</section>` : ""}</div>`;
+    else {
+      const t = THEMES[howTab], rs = R.filter(r => (r.theme || "xmas") === howTab && !r.extra);
+      const group = (title, f) => { const l = rs.filter(f); return l.length ? `<h3>${title}</h3><ul class="how-rounds">${l.map(r => `<li><b>${esc(r.title)}</b><span>${esc(r.sub || r.rule || r.tagline || "")}</span></li>`).join("")}</ul>` : ""; };
+      const locked = paid && !freeTheme(howTab);
+      body = `<p class="how-about">${esc(t.about || "")}${locked ? ` <span class="pro-tag">PRO</span>` : ""}</p>
+        ${rs.length ? group("Trivia rounds", r => r.kind === "feature" || r.kind === "media") + group("Party games (phones)", r => ["draw", "gif", "fib"].includes(r.kind))
+          + group("Surprise rounds" + (paid ? " (PRO, full-length games)" : ""), r => r.kind === "alarm") + group("Kid rounds 🧸", r => r.kind === "kid")
+          : `<p>${t.pack ? "This pack’s rounds load once PRO is unlocked on this TV." : "No rounds here yet."}</p>`}`;
+    }
+    return `<div class="modal" data-k="closehow"><div class="modal-card doily how" data-k="none"><h2>How to play</h2>
+      <div class="how-tabs">${tabs.map(([k, n]) => `<button class="btn small-btn${howTab === k ? " on" : ""}" data-k="howtab:${k}">${esc(n)}</button>`).join("")}</div>
+      <div class="how-body">${body}</div><button class="btn" data-k="closehow">Close</button></div></div>`;
   }
   function trayHtml() {
     if (G.phase === "fibwrite" || G.phase === "fibvote") {
@@ -1334,7 +1370,7 @@
     const ps = sorted().filter(p => p.id !== artistNow());
     return ps.map(p => `<span class="t-item${G.ans[p.id] ? " in" : ""}">${ornament(pl(p.id))}<span>${esc(p.name)}</span></span>`).join("");
   }
-  let showHostQr = false, showPicker = false, showRestore = false, showStart = false, resetArmed = false, resetT = 0, soundOn = false, pads = 0;
+  let showHostQr = false, showPicker = false, showRestore = false, showStart = false, showHow = false, howTab = "how", resetArmed = false, resetT = 0, soundOn = false, pads = 0;
   const last = {};
   function put(sel, html) { if (last[sel] === html) return false; last[sel] = html; $(sel).innerHTML = html; return true; }
   function renderTray() {
@@ -1398,12 +1434,14 @@
       case "go": showStart = false; playNow(); break;
       case "pickrounds": showStart = false; showPicker = true; break;
       case "closestart": showStart = false; break;
+      case "howto": showHow = true; howTab = "how"; showStart = false; showHostQr = false; break;
+      case "closehow": showHow = false; break;
       case "finale": showPicker = false; startFinale(); break;
       case "localjoin": addLocal(); break;
       case "localdrop": dropLocal(); break;
       case "kid": G.kid = !G.kid; G.queue = []; G.playNow = false; break;
       case "replay": replayMedia(); break;
-      case "close": if (showPicker || showHostQr || showRestore || showStart) { showPicker = false; showHostQr = false; showRestore = false; showStart = false; } else if (G.showScores) G.showScores = false; else return; break;
+      case "close": if (showPicker || showHostQr || showRestore || showStart || showHow) { showPicker = false; showHostQr = false; showRestore = false; showStart = false; showHow = false; } else if (G.showScores) G.showScores = false; else return; break;
       case "unlock": openUpgrade(); return;
       case "mute": SFX.setMuted(!SFX.muted); break;
       case "reset":
@@ -1413,6 +1451,7 @@
         if (k.startsWith("restore:")) { restoreSave(k.slice(8)); return; }
         if (k.startsWith("ans:")) { localAnswer(0, +k.slice(4)); return; }
         if (k.startsWith("theme:")) { setTheme(k.slice(6)); break; }
+        if (k.startsWith("howtab:")) { howTab = k.slice(7); render(); return; }
         if (k.startsWith("play:")) { showPicker = false; G.hold = false; pick(k.slice(5)); break; }
         return;
     }
