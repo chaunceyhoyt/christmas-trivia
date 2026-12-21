@@ -780,6 +780,8 @@ h1, h2 { text-wrap: balance; }
 @font-face { font-family: "DSEG14"; src: url("fonts/DSEG14Classic-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 body.theme-movies {
   --vcr: #ff5a1f; --lcd: "DSEG14", "Courier New", monospace;
+  --display: "Archivo Black", "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  --fancy: var(--display);
   --wall: #0d0f1c; --wall2: #080912;
   --cran: #ff4a1c; --cran2: #a82a0a; --pine: #2a6fd6; --pine2: #1b4a96;
   --gold: #ffb627; --gold2: #c27f0c; --mauve: #6fa8ff;
@@ -824,7 +826,8 @@ body.theme-movies .orn { height: var(--o); }
 body.theme-movies .orn .ball { border-style: solid; border-color: var(--gold); }
 body.theme-movies .doily { outline-style: solid; outline-width: 3px; outline-color: #2a2a30; }
 body.theme-movies .doily::after { border-color: rgba(255, 90, 31, .3); }
-body.theme-movies .code, body.theme-movies .join-tag .code { font-family: var(--lcd); color: var(--vcr); text-shadow: 0 0 8px rgba(255, 90, 31, .7); }
+/* Join codes stay in the plain font: some letters are hard to read in the digital one. */
+body.theme-movies .code, body.theme-movies .join-tag .code { font-family: var(--display); color: var(--vcr); }
 .menu-right { display: grid; align-content: start; gap: 2vh; min-height: 0; }
 
 /* Screen players: controller button hints on each answer, and the picked answer when one person plays on the TV. */
@@ -988,3 +991,4 @@ body.theme-movies .foot { background: linear-gradient(#1b1c22, #0e0f14); border-
 .about-card ul.fine { margin: 0 0 .9em; padding-left: 1.2em; display: grid; gap: .55em; }
 .pro-modal .pro-fine { opacity: .75; margin-top: .6em; }
 .about-card a:not(.btn), .pro-modal .pro-fine a { color: var(--cran2); font-weight: 800; }
+.phone-foot a { color: inherit; font-weight: 700; }
