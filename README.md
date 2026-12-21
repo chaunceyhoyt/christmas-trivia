@@ -49,7 +49,7 @@ Test it on the company computer a day before. It needs to reach `github.io`, `su
 
 ## The public site (paid edition) and theme packs
 
-The home page (`index.html`) is the TV lobby of the public, paid edition: **https://chaunceyhoyt.github.io/christmas-trivia/**
+The home page (`index.html`) is the TV lobby of the public, paid edition: **https://movietimetriviatime.com/** (the old github.io address forwards there)
 The old `beta.html` link forwards there. `screen.html` is the family home edition (everything unlocked, picture and video
 rounds from your own media) and `office.html` stays exactly as it was.
 
