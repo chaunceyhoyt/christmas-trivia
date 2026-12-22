@@ -409,11 +409,16 @@ h1, h2 { text-wrap: balance; }
 .phone { min-height: 100%; display: grid; grid-template-rows: auto 1fr auto; }
 .phone-head { display: flex; align-items: center; gap: 10px; transition: background-color .4s;
   padding: max(8px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); }
-.phone-head .brand { padding: .2em .55em .3em; border-radius: 9px; }
+.phone-head .brand { padding: .2em .55em .3em; border-radius: 9px; flex: none; }
+.phone-head .brand .n1, .phone-head .brand .n2 { white-space: nowrap; }
 .phone-head .brand .n1 { font-size: 1.35rem; margin-bottom: -.1em; }
 .phone-head .brand .n2 { font-size: .8rem; }
 .phone-head .me { margin-left: auto; display: flex; align-items: center; gap: 8px; text-align: right; font-weight: 800; font-size: .8rem; line-height: 1.2; text-shadow: 0 1px 0 rgba(0, 0, 0, .5); }
-.phone-head .me b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.1rem; }
+.phone-head .me { min-width: 0; }
+.phone-head .me > span { min-width: 0; }
+.phone-head .me b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 34vw; }
+@media (max-width: 370px) { .phone-head .brand { font-size: .74em; } .phone-head .me b { font-size: .95rem; max-width: 30vw; } .phone-head .me .orn { --o: 34px; } }
+.phone { overflow-x: clip; grid-template-columns: minmax(0, 1fr); }
 .phone-head .me .orn { order: 2; }
 .phone-head .lights { height: 16px; }
 .phone-main { padding: 18px max(14px, env(safe-area-inset-right, 0px)) 24px max(14px, env(safe-area-inset-left, 0px)); display: grid; align-content: start; gap: 18px; }
@@ -1034,3 +1039,25 @@ body.theme-movies .card h2 { color: #16161d; }
 .open-dots { display: flex; gap: .6vw; }
 .open-dots i { width: .8vw; height: .8vw; min-width: 9px; min-height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .3); }
 .open-dots i.on { background: var(--cran); }
+/* The gift-ribbon stripe on answer boxes is a Christmas touch only. */
+body.theme-movies .ch { background-image: none; }
+/* index.html opened on a phone: point people to the join page (the TV page still works below it). */
+.phone-note { display: none; }
+@media (max-width: 700px) and (pointer: coarse) {
+  .phone-note { display: block; position: relative; z-index: 5; margin: 10px; padding: 12px 14px; border-radius: 14px; background: #fff6e4; color: #3a1420;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .4); font-size: .95rem; line-height: 1.4; }
+  .phone-note p { margin: 0 0 10px; } .phone-note p:last-child { margin: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  .phone-note .btn { text-decoration: none; }
+  .foot .keys, .sound-banner { display: none !important; }
+}
+/* Movie looks: a clean countdown dial instead of a Christmas ornament, and an accent-colored timer bar instead of a candy cane. */
+body.theme-movies .clock { background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .08), transparent 60%), #14162b;
+  border: 6px solid var(--cran); box-shadow: 0 0 0 3px rgba(255, 255, 255, .12), 0 0 34px var(--accent-glow, rgba(255, 90, 31, .3)), 0 10px 24px rgba(0, 0, 0, .4); }
+body.theme-movies .clock .cap { display: none; }
+body.theme-movies .clock.done { background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .1), transparent 60%), #1d3a8a; border-color: #6fa8ff; }
+body.theme-movies .cane { border-color: rgba(255, 255, 255, .25); }
+body.theme-movies .cane i { background: linear-gradient(90deg, var(--cran2, #c2410c), var(--cran, #ff5a1f)); }
+.end-actions { grid-column: 1 / -1; display: flex; gap: 1.2vw; justify-content: center; flex-wrap: wrap; position: relative; z-index: 2; }
+.end-actions .btn { font-size: clamp(.9rem, 1.3vw, 1.4rem); }
+/* Short phones: keep the colors and the Done button on screen under the drawing pad. */
+.draw-slot .pad { max-width: min(460px, max(200px, calc(100svh - 330px))); margin-inline: auto; display: block; }

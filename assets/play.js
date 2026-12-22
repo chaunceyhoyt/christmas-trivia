@@ -109,9 +109,10 @@
   function vWait(title, text) { return `<div class="card"><h1>${esc(title)}</h1><p>${esc(text)}</p></div>`; }
   function scoreCard() {
     const r = myRow(); if (!r) return "";
-    return `<div class="card score-card">${myOrn("big")}<div><p class="label">YOUR SCORE</p><h1>${r.score.toLocaleString()}</h1><p class="small">Place ${rank()} of ${S.players.length}${r.streak >= 3 ? ` · ❄️ streak ×${r.streak}` : ""}</p></div></div>`;
+    return `<div class="card score-card">${myOrn("big")}<div><p class="label">YOUR SCORE</p><h1>${r.score.toLocaleString()}</h1><p class="small">Place ${rank()} of ${S.players.length}${r.streak >= 3 ? ` · ${TH().streakIcon || "🔥"} streak ×${r.streak}` : ""}</p></div></div>`;
   }
-  const waits = ["Topping off the eggnog.", "Untangling the lights.", "Rewinding the tape.", "Fighting over the last Turbo-Man.", "Checking it twice.", "Vacuuming up the tinsel.", "Hiding the fruitcake."];
+  const movieWaits = ["Rewinding the tape.", "Refilling the popcorn.", "Adjusting the tracking.", "Dimming the lights.", "Rolling the trailers.", "Finding the good seats.", "Silencing all cell phones."];
+  const xmasWaits = ["Topping off the eggnog.", "Untangling the lights.", "Rewinding the tape.", "Fighting over the last Turbo-Man.", "Checking it twice.", "Vacuuming up the tinsel.", "Hiding the fruitcake."];
   function mediaHint() {
     return { tune: "🎶 Listen to the music box on the TV!", audio: "📻 Listen to the TV!", img: "👀 Look at the picture on the TV!", video: "📺 Watch the TV!" }[S.media] || "";
   }
@@ -130,7 +131,7 @@
     const res = rev && S.reveal && S.reveal.res ? S.reveal.res[me.pid] : null;
     let status = "";
     if (S.phase === "question") status = S.paused ? "Paused" : picked == null ? "Tap your answer!" : (S.answered.includes(me.pid) ? "Locked in ✓ Tap another to change it" : "Sending…");
-    else if (S.phase === "locked") status = picked == null ? "Time’s up! You didn’t answer." : "Time’s up! Watch your ornament land on the TV.";
+    else if (S.phase === "locked") status = picked == null ? "Time’s up! You didn’t answer." : "Time’s up! Watch the TV for the answer.";
     let result = "";
     if (rev) {
       const right = S.choices[S.reveal.correct];
@@ -146,7 +147,7 @@
         if (res.everyone) lines.push(`Snow day bonus <b>+${res.everyone}</b>`);
         if (res.first) lines.push(`Turbo bonus <b>+${res.first}</b>`);
         if (res.stole) lines.push(`Stole from the leader <b>+${res.stole}</b>`);
-        if (res.robbed) lines.push(`The Grinch took <b>${res.robbed}</b> from you`);
+        if (res.robbed) lines.push(`${S.theme === "xmas" ? "The Grinch" : "🦹 The thief"} took <b>${res.robbed}</b> from you`);
         result = `<div class="card result ${res.ok ? "ok" : "bad"}"><div class="mark">${res.ok ? "✓" : "✗"}</div>
           <div class="delta">${res.d > 0 ? "+" : ""}${res.d}</div><ul class="breakdown">${lines.map(l => `<li>${l}</li>`).join("")}</ul></div>
           ${!res.ok && r.squirrel ? `<div class="squirrel">YELL “SQUIRREL!”</div>` : ""}`;
@@ -213,7 +214,7 @@
     else {
       switch (S.phase) {
         case "lobby": html = `<div class="card welcome">${myOrn("huge")}<h1>You’re in, ${esc(me.name)}!</h1><p>Look for your face on the big screen. The game starts soon.</p></div><p class="p-status">${esc(TH().count(S.players.length))}</p>`; break;
-        case "menu": html = scoreCard() + vWait(S.hold ? "Intermission ☕" : S.next && S.next[0] ? "Up next: " + S.next[0] : "Between rounds", waits[Math.floor(gotAt / 30000) % waits.length]); break;
+        case "menu": html = scoreCard() + vWait(S.hold ? "Intermission ☕" : S.next && S.next[0] ? "Up next: " + S.next[0] : "Between rounds", (w => w[Math.floor(gotAt / 30000) % w.length])(TH().id === "xmas" ? xmasWaits : movieWaits)); break;
         case "drawpick": html = vDrawPick(); break;
         case "finale": html = vFinale(); break;
         case "opening": html = `<div class="card welcome">${myOrn("huge")}<h1>Here we go, ${esc(me.name)}!</h1><p>The show is starting. Eyes on the big screen!</p></div>`; break;
@@ -237,7 +238,7 @@
     }
     put("#view", html);
     put("#overlay", over);
-    put("#foot", `<span>${online ? "● Online" : "○ Connecting"}</span>${code ? `<span>Game ${esc(code)}</span>` : ""}
+    put("#foot", `${code ? `<span>${online ? "● Online" : "○ Connecting"}</span>` : ""}${code ? `<span>Game ${esc(code)}</span>` : ""}
       ${me.name && !editing ? `<button data-act="rename">Change name or face</button>` : ""}${code ? `<button data-act="code">Different game</button>` : ""}${brandName() !== "Rewind" ? `<a href="about.html" target="_blank">About</a>` : ""}`);
     timers(); attachPad(); attachGif(); fibStatus();
     const f = $("#nameIn") || $("#codeIn");
@@ -270,6 +271,8 @@
     if (S && S.phase === "alarm" && Date.now() - alarmSeenAt < 2600 && Date.now() - alarmSeenAt > 2200) render();
   }, 250);
 
+  /* The current round's name (each theme names these rounds differently). */
+  const rt = d => (S && S.round && S.round.title) || d;
   /* ---------- GIF Wrapped ---------- */
   const GIFKEY = (window.TRIVIA_CONFIG && TRIVIA_CONFIG.giphyKey) || "";
   let gif = { key: "", results: [], sel: null, sent: false, q: "" }, gifT = 0, gifReq = 0;
@@ -343,7 +346,7 @@
   }
   function vGifVote() {
     const g = S.gif, mine = g.voted.includes(me.pid) ? myVote : null;
-    return `<div class="card"><p class="p-item"><span>GIF Wrapped · vote!</span><span>${g.pi + 1} of ${g.n}</span></p><p class="p-q">${esc(g.prompt)}</p></div>
+    return `<div class="card"><p class="p-item"><span>${esc(rt("GIF Wrapped"))} · vote!</span><span>${g.pi + 1} of ${g.n}</span></p><p class="p-q">${esc(g.prompt)}</p></div>
       <div class="p-clock"><b id="pTimer"></b><div class="cane"><i id="pCane"></i></div></div>
       <p class="p-status">Tap the funniest one. You can’t vote for your own!</p>
       <div class="gif-vote">${(g.cards || []).map((c, i) => `<button class="gif-vc${mine === c.pid ? " on" : ""}" data-gv="${esc(c.pid)}"${c.pid === me.pid ? " disabled" : ""}>
@@ -361,7 +364,7 @@
   const blank = q => esc(q).replace("____", "<u>______</u>");
   function vFibWrite() {
     const f = S.fib;
-    return `<div class="card"><p class="p-item"><span>Fa-La-La Lies</span><span>${f.pi + 1} of ${f.n}</span></p><p class="p-q">${blank(f.q)}</p></div>
+    return `<div class="card"><p class="p-item"><span>${esc(rt("Fa-La-La Lies"))}</span><span>${f.pi + 1} of ${f.n}</span></p><p class="p-q">${blank(f.q)}</p></div>
       <div class="p-clock"><b id="pTimer"></b><div class="cane"><i id="pCane"></i></div></div>
       <form class="card" id="fibForm"><div class="field"><label for="fibIn">Your fake answer</label><input id="fibIn" maxlength="40" autocomplete="off" autocorrect="off" placeholder="Make it believable…" required></div>
         <p></p><button class="btn red big-btn" type="submit">Send my fib 🤫</button><p class="p-status" id="fibStatus"></p></form>`;
@@ -375,7 +378,7 @@
   let fibPick = {};
   function vFibVote() {
     const f = S.fib, mine = fibPick[f.seq + ":" + f.pi];
-    return `<div class="card"><p class="p-item"><span>Fa-La-La Lies · find the truth</span><span>${f.pi + 1} of ${f.n}</span></p><p class="p-q">${blank(f.q)}</p></div>
+    return `<div class="card"><p class="p-item"><span>${esc(rt("Fa-La-La Lies"))} · find the truth</span><span>${f.pi + 1} of ${f.n}</span></p><p class="p-q">${blank(f.q)}</p></div>
       <div class="p-clock"><b id="pTimer"></b><div class="cane"><i id="pCane"></i></div></div>
       <div class="p-choices">${(f.opts || []).map((o, i) => {
         const own = o.authors.includes(me.pid);
@@ -404,7 +407,7 @@
     const medal = ["", "🥇", "🥈", "🥉"][place] || TH().medal;
     const revealed = { p3: 3, p2: 2, p1: 1, end: 1 }[k];
     if (revealed && place && place >= revealed && place <= 3) return `<div class="card welcome award-card"><div class="trophy">${medal}</div><p class="label">YOU FINISHED</p><h1>${place === 1 ? "First place! 👑" : place === 2 ? "Second place!" : "Third place!"}</h1>${myOrn("huge")}</div>`;
-    if (k === "end") return `<div class="card welcome">${myOrn("big")}<p class="label">FINAL STANDINGS</p><h1>You finished #${place} of ${S.players.length}</h1>${mine ? `<p>${mine.e} You won <b>${esc(mine.title)}</b>!</p>` : ""}<p>Merry Christmas!</p></div>` + vScores();
+    if (k === "end") return `<div class="card welcome">${myOrn("big")}<p class="label">FINAL STANDINGS</p><h1>You finished #${place} of ${S.players.length}</h1>${mine ? `<p>${mine.e} You won <b>${esc(mine.title)}</b>!</p>` : ""}<p>${esc(TH().wrap)}</p></div>` + vScores();
     return `<div class="card welcome"><div class="trophy">🥁</div><h1>The grand finale!</h1><p>Watch the TV. You might be getting an award…</p></div>`;
   }
 
@@ -412,8 +415,8 @@
   const myOpts = () => (S.draw && S.draw.opts && S.draw.opts[me.pid]) || null;
   function vDrawPick() {
     const o = myOpts(), mine = S.draw.picks[me.pid];
-    if (!o) return vWait("Draw the Halls", "You joined after the crayons came out. You’ll get to guess everyone’s drawings!");
-    return `<div class="card"><p class="label">DRAW THE HALLS</p><h1>Pick one to draw</h1><p>Keep it secret! Everyone else will try to guess it.</p></div>
+    if (!o) return vWait(rt("Draw the Halls"), "You joined after the crayons came out. You’ll get to guess everyone’s drawings!");
+    return `<div class="card"><p class="label">${esc(rt("Draw the Halls").toUpperCase())}</p><h1>Pick one to draw</h1><p>Keep it secret! Everyone else will try to guess it.</p></div>
       <div class="p-choices">${o.map((t, i) => `<button class="p-ch c${i}${mine === i ? " picked" : ""}" data-dpick="${i}"><span class="letter">${"ABC"[i]}</span><span>${esc(t)}</span></button>`).join("")}</div>
       ${mine >= 0 ? `<p class="p-status">Got it! Get your crayons ready…</p>` : ""}`;
   }

@@ -25,7 +25,8 @@ window.SFX = (() => {
     try { c.decodeAudioData(b, buf => { buffers[name] = buf; }, () => {}); } catch (e) {}
   }
   function load() {
-    if (location.protocol === "file:") return;
+    /* The public site has no sound files (it plays the built-in synth sounds), so it skips looking for them. */
+    if (location.protocol === "file:" || window.SFX_SYNTH_ONLY) return;
     SLOTS.forEach(n => fetch(base + n + ".mp3").then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { if (b && b.byteLength > 500) { raw[n] = b; decode(n); } }).catch(() => {}));
     MUSIC.forEach(n => fetch(base + n + ".mp3", { method: "HEAD" }).then(r => { if (r.ok) urls[n] = base + n + ".mp3"; }).catch(() => {}));
   }

@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /screen.html
+Disallow: /office.html
+Disallow: /host.html
+Disallow: /unlocked.html
+Disallow: /assets/media/
+Disallow: /party/
+Disallow: /tools/

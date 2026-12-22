@@ -75,9 +75,9 @@
         <ul class="h-choices">${(sec.choices || []).map((c, i) => `<li class="${i === sec.correct ? "right" : ""}"><b>${LETTERS[i]}</b><span>${esc(c)}${i === sec.correct ? " ✓" : ""}</span><span class="n">${counts[i]}</span></li>`).join("")}</ul>
         ${sec.note ? `<p class="small">${esc(sec.note)}</p>` : ""}`;
     } else if (r && H.fib && H.phase.startsWith("fib")) {
-      body = `<p class="p-item"><span>Fa-La-La Lies · ${H.fib.pi + 1}/${H.fib.n}</span><span>${phaseName(H.phase)}</span></p><h2>${esc(H.fib.q)}</h2>`;
+      body = `<p class="p-item"><span>${esc(r.title)} · ${H.fib.pi + 1}/${H.fib.n}</span><span>${phaseName(H.phase)}</span></p><h2>${esc(H.fib.q)}</h2>`;
     } else if (r && H.gif && H.phase.startsWith("gif")) {
-      body = `<p class="p-item"><span>GIF Wrapped · prompt ${H.gif.pi + 1}/${H.gif.n}</span><span>${phaseName(H.phase)}</span></p><h2>${esc(H.gif.prompt)}</h2>`;
+      body = `<p class="p-item"><span>${esc(r.title)} · prompt ${H.gif.pi + 1}/${H.gif.n}</span><span>${phaseName(H.phase)}</span></p><h2>${esc(H.gif.prompt)}</h2>`;
     } else if (r) {
       body = `<p class="p-item"><span>${phaseName(H.phase)}</span><span>${r.n} questions · ${r.timer}s each</span></p><h2>${esc(r.title)}</h2>${r.rule ? `<p>${esc(r.rule)}</p>` : ""}${H.silly ? `<p><b>Silly break:</b> ${esc(H.silly)}</p>` : ""}`;
     } else {

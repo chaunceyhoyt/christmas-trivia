@@ -38,14 +38,17 @@
     if (j.pro) { loadPacks(j.packs); ED.pro = true; changed(fresh); }
     else if (j.pro === false) { del(TK); ED.pro = false; changed(); }
   }
-  function unlockedWith(token) { set(TK, token); stopPoll(); close(); check(true); }
+  function unlockedWith(token) { set(TK, token); del(CK); checkout = null; stopPoll(); close(); check(true); }
 
   /* ---------- polling a checkout until it's paid ---------- */
+  /* The open checkout is kept in storage too, so a TV page that reloads while someone pays still unlocks by itself. */
+  const CK = "rewind-pro-checkout";
   let checkout = null, pollT = 0, pollUntil = 0, pollN = 0;
+  try { const c = JSON.parse(get(CK) || "null"); if (c && c.id && Date.now() - c.at < 30 * 60000) checkout = c; else del(CK); } catch (e) { del(CK); }
   function stopPoll() { clearTimeout(pollT); pollT = 0; }
   function poll() {
     stopPoll();
-    if (!checkout || Date.now() > pollUntil) return;
+    if (!checkout || Date.now() > pollUntil) { if (checkout && Date.now() - checkout.at > 30 * 60000) del(CK); return; }
     pollT = setTimeout(async () => {
       /* n: every few checks the server also asks Stripe directly, in case its payment notice is late. */
       try { const j = await call({ action: "poll", checkout: checkout.id, n: pollN++ }); if (j.token) return unlockedWith(j.token); } catch (e) {}
@@ -125,6 +128,7 @@
       let j; try { j = await call({ action: "checkout" }); } catch (e) { j = {}; }
       if (!j.url) { if (box === here) qrBox.innerHTML = `<p class="small">${esc(errText(j.error))}</p>`; return; }
       checkout = { id: j.id, url: j.url, at: Date.now() };
+      set(CK, JSON.stringify(checkout));
     }
     pollUntil = Date.now() + 30 * 60000; poll();
     if (box !== here) return;
@@ -135,4 +139,6 @@
 
   window.RewindPro = { open, close, isOpen, check };
   check();
+  /* Picked up a checkout from before a reload: keep watching it until it's paid or 30 minutes have passed. */
+  if (checkout && !ED.pro) { pollUntil = checkout.at + 30 * 60000; poll(); }
 })();

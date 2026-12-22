@@ -4,10 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Movie Time PRO</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="robots" content="noindex">
 <style>
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #2a0d16; color: #3a1420;
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif; padding: 20px; box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; }
   .card { background: #fff6e4; border-radius: 18px; padding: 28px 24px; max-width: 440px; width: 100%; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
   h1 { color: #b8203a; font-size: 1.7rem; margin: 0 0 10px; }
   p { line-height: 1.45; margin: 10px 0; }
@@ -15,6 +19,8 @@
     border-radius: 12px; padding: 12px; margin: 14px 0; user-select: all; }
   .small { font-size: .9rem; color: #7b5560; }
   .big { font-size: 3rem; margin: 0; }
+  .copy { font: 700 1rem system-ui, sans-serif; padding: 10px 18px; border-radius: 10px; border: 0; background: #b8203a; color: #fff; cursor: pointer; }
+  a { color: #b8203a; }
 </style>
 </head>
 <body>
@@ -27,6 +33,10 @@
   const show = html => { card.innerHTML = html; };
   if (q.get("cancel")) return show(`<p class="big">👋</p><h1>No charge</h1><p>You didn’t buy anything. Press ⭐ Upgrade to PRO on the TV any time to try again.</p>`);
   if (!/^[0-9a-f-]{36}$/i.test(id)) return show(`<h1>Link not recognised</h1><p>Press ⭐ Upgrade to PRO on the TV and scan the code again.</p>`);
+  function copyBtn() {
+    const b = document.getElementById("copy"); if (!b) return;
+    b.onclick = async () => { try { await navigator.clipboard.writeText(document.getElementById("code").textContent); b.textContent = "Copied ✓"; } catch (e) { b.textContent = "Press and hold the code to copy it"; } };
+  }
   let tries = 0;
   async function check() {
     let j = {};
@@ -38,9 +48,11 @@
     } catch (e) {}
     if (j.paid) return show(`<p class="big">🎉</p><h1>Thanks! PRO is yours.</h1>
       <p>Your TV unlocks by itself in a few seconds.</p>
-      <p>Your restore code:</p><div class="code">${j.code}</div>
+      <p>Your restore code:</p><div class="code" id="code">${j.code}</div>
+      <p><button class="copy" id="copy" type="button">Copy code</button></p>
       <p class="small">It’s on your emailed receipt too. To unlock another TV, press ⭐ Upgrade to PRO there, choose “Already bought it?” and enter
-        the email you paid with and this code. One purchase works on up to 5 TVs.</p>`);
+        the email you paid with and this code. One purchase works on up to 5 TVs.</p>
+      <p class="small">Questions or problems? <a href="about.html#contact">Send a message</a>.</p>`) || copyBtn();
     if (++tries < 40) return setTimeout(check, 3000);
     show(`<h1>Still waiting on the payment</h1><p>If you were charged, your TV will unlock shortly and your receipt has your restore code.
       Refresh this page to check again.</p>`);

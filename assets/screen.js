@@ -120,7 +120,7 @@
   /* Run from this computer (Start party.bat), the party server sends the list of every media file in one go,
      instead of the big screen checking each possible name. Elsewhere (like GitHub Pages) it checks one by one. */
   let mediaList = null;
-  const loadMediaList = () => fetch("party-media.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null)
+  const loadMediaList = () => window.NO_MEDIA ? Promise.resolve(null) : fetch("party-media.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null)
     .then(j => { if (j && Array.isArray(j.files)) mediaList = new Set(j.files); }).catch(() => {});
   function probeMedia() {
     R.forEach(r => r.qs.forEach((q, i) => {
@@ -843,6 +843,11 @@
   function setTheme(id) {
     if (!THEMES[id] || !THEME_ORDER.includes(id) || id === G.theme) return;
     if (!freeTheme(id)) return upsell() ? openUpgrade() : tell(`🔒 ${THEMES[id].name} is a PRO theme pack.`);
+    /* A PRO pack comes from the server: if it hasn't arrived (slow or no internet), say so and ask again. */
+    if (!R.some(r => (r.theme || "xmas") === id)) {
+      if (window.RewindPro) RewindPro.check();
+      return tell(`⏳ The ${THEMES[id].name} pack is still loading. Check the internet connection, then try again in a few seconds.`);
+    }
     G.theme = id; G.queue = G.queue.filter(x => byId[x] && inTheme(byId[x])); G.playNow = false;
     if (G.rid && !inTheme(cur())) toMenu();
   }
@@ -1127,14 +1132,15 @@
         <div class="block ${cls}">${place}</div></div>`;
     };
     return `<section class="podium-wrap${k === "end" ? " end" : ""}">${k === "p1" || k === "end" ? `<div class="rain">${emojiRain(T().winRain, 34)}</div>` : ""}
-      <h1>${k === "end" ? esc(T().finaleEnd) : k === "p1" ? "Our trivia champion!" : "The winners’ mantel"}</h1>
+      <h1>${k === "end" ? esc(T().finaleEnd) : k === "p1" ? "Our trivia champion!" : T().id === "xmas" ? "The winners’ mantel" : "The winners’ circle"}</h1>
       <div class="podium">${spot(2, "silver")}${spot(1, "gold")}${spot(3, "bronze")}</div>
-      ${k === "end" ? race("Final standings", false) : ""}</section>`;
+      ${k === "end" ? race("Final standings", false) : ""}
+      ${k === "end" ? `<div class="end-actions"><button class="btn red" data-k="rematch">▶ Play again</button>${upsell() ? `<button class="btn gold" data-k="unlock">⭐ Liked it? PRO has full-length games and every pack</button>` : ""}</div>` : ""}</section>`;
   }
   const giphyTag = `<span class="giphy-tag">Powered by GIPHY</span>`;
   function vGifPick() {
     const g = G.gif, now = G.paused ? G.pausedAt : Date.now();
-    return `<section class="gif-pick"><p class="label">GIF WRAPPED · PROMPT ${g.pi + 1} OF ${g.prompts.length}</p>
+    return `<section class="gif-pick"><p class="label">${esc(((cur() || {}).title || "GIF Wrapped").toUpperCase())} · PROMPT ${g.pi + 1} OF ${g.prompts.length}</p>
       <div class="prompt doily">${esc(g.prompts[g.pi])}</div>
       <div class="gif-row"><div class="clock"><span class="cap"></span><b id="timer">${Math.max(0, Math.ceil((G.tEnd - now) / 1000))}</b><small>seconds</small></div>
         <p class="script sub">Find the perfect ${esc(T().gifWord)} GIF on your phone.<br>Add a caption if you’re feeling funny.</p></div>${giphyTag}</section>`;
@@ -1153,12 +1159,12 @@
     }).join("");
     return `<section class="gif-board"><div class="gif-top"><p class="prompt-small">${esc(g.prompts[g.pi])}</p>
         ${G.phase === "gifvote" ? `<div class="clock mini"><b id="timer">${Math.max(0, Math.ceil((G.tEnd - now) / 1000))}</b></div><p class="label">VOTE ON YOUR PHONE FOR THE FUNNIEST</p>` : `<p class="label">THE VOTES ARE IN!</p>`}</div>
-      ${n ? `<div class="gif-grid${res ? " res" : ""}" style="--cols:${cols};--rows:${Math.ceil(n / cols)}">${cards}</div>` : `<p class="waiting">Nobody picked a GIF! Bah, humbug.</p>`}${giphyTag}</section>`;
+      ${n ? `<div class="gif-grid${res ? " res" : ""}" style="--cols:${cols};--rows:${Math.ceil(n / cols)}">${cards}</div>` : `<p class="waiting">Nobody picked a GIF! ${T().id === "xmas" ? "Bah, humbug." : "Tough crowd."}</p>`}${giphyTag}</section>`;
   }
   const blankify = q => esc(q).replace("____", `<span class="blank">______</span>`);
   function vFibWrite() {
     const f = G.fib, now = G.paused ? G.pausedAt : Date.now();
-    return `<section class="gif-pick fib"><p class="label">FA-LA-LA LIES · ${f.pi + 1} OF ${f.prompts.length}</p>
+    return `<section class="gif-pick fib"><p class="label">${esc(((cur() || {}).title || "Fa-La-La Lies").toUpperCase())} · ${f.pi + 1} OF ${f.prompts.length}</p>
       <div class="prompt doily">${blankify(f.prompts[f.pi].q)}</div>
       <div class="gif-row"><div class="clock"><span class="cap"></span><b id="timer">${Math.max(0, Math.ceil((G.tEnd - now) / 1000))}</b><small>seconds</small></div>
         <p class="script sub">Type a FAKE answer on your phone.<br>Make it believable enough to fool everyone!</p></div></section>`;
@@ -1193,13 +1199,13 @@
   }
   function vDrawPick() {
     const r = cur();
-    return `<section class="intro draw"><div class="rain">${emojiRain(r.emoji, 16)}</div><p class="label">DRAW THE HALLS</p><h1>Check your phone!</h1>
+    return `<section class="intro draw"><div class="rain">${emojiRain(r.emoji, 16)}</div><p class="label">${esc(r.title.toUpperCase())}</p><h1>Check your phone!</h1>
       <p class="script sub">Pick one of your three movies. Keep it secret!</p><p class="rule doily">${esc(r.rule)}</p>
       <div class="chips"><span>🖍️ ${drawSecs(r)} seconds to draw</span><span>🚫 No letters or numbers</span><span>🎨 Then everyone guesses</span></div></section>`;
   }
   function vDrawing() {
     const now = G.paused ? G.pausedAt : Date.now();
-    return `<section class="intro draw drawing"><p class="label">DRAW THE HALLS</p><h1>Everybody’s drawing…</h1>
+    return `<section class="intro draw drawing"><p class="label">${esc(((cur() || {}).title || "Draw the Halls").toUpperCase())}</p><h1>Everybody’s drawing…</h1>
       <div class="crayons"><span>🖍️</span><span>✏️</span><span>🎨</span><span>🖌️</span></div>
       <div class="clock"><span class="cap"></span><b id="timer">${Math.max(0, Math.ceil((G.tEnd - now) / 1000))}</b><small>seconds</small></div>
       <p class="script sub">No peeking at your neighbor’s phone!</p></section>`;
@@ -1308,7 +1314,7 @@
     const first = Object.keys(res).find(id => res[id].first);
     if (first) out += `<p class="who">Turbo bonus: <b>${names([first])}</b> +${res[first].first}</p>`;
     const robbed = Object.keys(res).find(id => res[id].robbed);
-    if (robbed) out += `<p class="who miss">The Grinch stole <b>${res[robbed].robbed}</b> from <b>${names([robbed])}</b></p>`;
+    if (robbed) out += `<p class="who miss">${T().id === "xmas" ? "The Grinch stole" : "🦹 The thief took"} <b>${res[robbed].robbed}</b> from <b>${names([robbed])}</b></p>`;
     const hot = ok.filter(id => res[id].streak >= 3);
     if (hot.length) out += `<p class="who">${T().streakIcon} ${esc(T().streak)}: <b>${hot.map(id => `${esc(G.players[id].name)} ×${res[id].streak}`).join(", ")}</b></p>`;
     if (r.squirrel && bad.length) out += `<p class="who miss">Yell SQUIRREL: <b>${names(bad)}</b></p>`;
@@ -1465,7 +1471,7 @@
       <span><span class="dot${hostOn ? " on" : ""}"></span>${hostOn ? "Host phone connected" : "No host phone"}</span>
       ${G.kid ? "<span>🧸 Kid mode</span>" : ""}
       ${location.protocol === "file:" ? `<span class="warn">Opened from a file: phones can’t join until this is on the web</span>` : ""}
-      <span class="right"><span>${pads ? "🎮 A choose · B close · Start pause · View scores · Y rounds · LB/RB back/next" : pro() ? "Space next · ← back · P pause · S scores · R rounds · A surprise" : "Space next · ← back · P pause · S scores"}</span>
+      <span class="right"><span class="keys">${pads ? "🎮 A choose · B close · Start pause · View scores · Y rounds · LB/RB back/next" : pro() ? "Space next · ← back · P pause · S scores · R rounds · A surprise" : "Space next · ← back · P pause · S scores"}</span>
       ${pro() ? `<button data-k="picker">Rounds</button>
       <button data-k="hostqr">Host QR</button>` : ""}<button data-k="mute">${SFX.muted ? "Sound off" : "Sound on"}</button>
       ${canBackup ? `<button data-k="restorelist">Restore</button>` : ""}<button data-k="reset">${resetArmed ? "Click again: new game" : "New game"}</button></span>`);
@@ -1516,6 +1522,15 @@
       case "close": if (showPicker || showHostQr || showRestore || showStart || showHow) { showPicker = false; showHostQr = false; showRestore = false; showStart = false; showHow = false; } else if (G.showScores) G.showScores = false; else return; break;
       case "unlock": openUpgrade(); return;
       case "mute": SFX.setMuted(!SFX.muted); break;
+      /* Same players, same code, scores back to zero: straight back to the lobby for another game. */
+      case "rematch":
+        stopMedia(); backupNow();
+        Object.values(G.players).forEach(p => { p.score = 0; p.streak = 0; });
+        /* Keep the rounds already played out of the next game, unless that would leave too few to choose from. */
+        if (TR().filter(r => r.kind === "feature" && !r.extra && !G.played.includes(r.id)).length < 4) G.played = [];
+        Object.assign(G, { phase: "lobby", rid: null, queue: [], playNow: false, stats: {}, finale: null, scored: {}, roundStart: {},
+          gif: null, fib: null, drawings: {}, res: null, ans: {}, stepAt: 0, tEnd: 0, showScores: false, hold: false, paused: false });
+        break;
       case "reset":
         if (!resetArmed) { resetArmed = true; clearTimeout(resetT); resetT = setTimeout(() => { resetArmed = false; renderFoot(); }, 4000); renderFoot(); return; }
         resetArmed = false; backupNow(); stopMedia(); G = fresh(); photos = {}; savePhotos(); save(); connect(); break;
@@ -1650,6 +1665,6 @@
   connect(); loadSaves(); setInterval(loadSaves, 60000);
   loadMediaList().then(probeMedia);
   let fireOk = false;
-  { const v = document.createElement("video"); v.preload = "metadata"; v.onloadedmetadata = () => { fireOk = true; render(); }; v.src = "assets/media/fireplace.mp4"; }
+  if (!window.NO_MEDIA) { const v = document.createElement("video"); v.preload = "metadata"; v.onloadedmetadata = () => { fireOk = true; render(); }; v.src = "assets/media/fireplace.mp4"; }
   render();
 })();
