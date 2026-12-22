@@ -180,7 +180,7 @@
   }
   function vIntro() {
     const r = S.round;
-    return `<div class="card intro-card"><p class="label">${r.kind === "kid" ? "KID ROUND" : "UP NEXT"}</p><h1>${esc(r.title)}</h1><p>${esc(r.sub)}</p>${r.rule ? `<p class="rule">${esc(r.rule)}</p>` : ""}
+    return `<div class="card intro-card"><p class="label">${r.kind === "kid" ? "KID ROUND" : "UP NEXT"}</p><h1>${esc(r.title)}${betaTag(r)}</h1><p>${esc(r.sub)}</p>${r.rule ? `<p class="rule">${esc(r.rule)}</p>` : ""}
       <p class="small">⏱ ${r.timer} seconds a question · ⚡ faster answers score more</p></div>`;
   }
 

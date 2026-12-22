@@ -79,7 +79,7 @@
     } else if (r && H.gif && H.phase.startsWith("gif")) {
       body = `<p class="p-item"><span>${esc(r.title)} · prompt ${H.gif.pi + 1}/${H.gif.n}</span><span>${phaseName(H.phase)}</span></p><h2>${esc(H.gif.prompt)}</h2>`;
     } else if (r) {
-      body = `<p class="p-item"><span>${phaseName(H.phase)}</span><span>${r.n} questions · ${r.timer}s each</span></p><h2>${esc(r.title)}</h2>${r.rule ? `<p>${esc(r.rule)}</p>` : ""}${H.silly ? `<p><b>Silly break:</b> ${esc(H.silly)}</p>` : ""}`;
+      body = `<p class="p-item"><span>${phaseName(H.phase)}</span><span>${r.n} questions · ${r.timer}s each</span></p><h2>${esc(r.title)}${betaTag(r)}</h2>${r.rule ? `<p>${esc(r.rule)}</p>` : ""}${H.silly ? `<p><b>Silly break:</b> ${esc(H.silly)}</p>` : ""}`;
     } else {
       body = `<p class="p-item"><span>${phaseName(H.phase)}</span><span>${H.players.length} player${H.players.length === 1 ? "" : "s"}</span></p><h2>${H.phase === "lobby" ? "Waiting for guests to join" : H.queue.length ? "Next: " + esc(roundTitle(H.queue[0])) : "Pick rounds for the playlist"}</h2>`;
     }
@@ -91,7 +91,7 @@
     const queued = H.queue.indexOf(x.id), none = !x.n;
     const tag = x.kind === "fib" ? (x.played ? "played · fake-out" : queued >= 0 ? `#${queued + 1} in playlist` : "fake-out") : x.kind === "gif" ? (!x.n ? "needs GIPHY key" : x.played ? "played · GIFs" : queued >= 0 ? `#${queued + 1} in playlist` : "pick a GIF & vote") : x.kind === "draw" ? (x.played ? "played · draw & guess" : queued >= 0 ? `#${queued + 1} in playlist` : "draw & guess") : none ? "needs files" : x.played ? "played" : queued >= 0 ? `#${queued + 1} in playlist` : `${x.n} Q · ${x.timer}s`;
     return `<div class="h-round${x.played ? " played" : ""}${queued >= 0 ? " queued" : ""}${none ? " none" : ""}" style="--c:${x.c1 ? esc(x.c1) : "var(--pine)"}">
-      <button class="h-add" data-q="${esc(x.id)}"${none ? " disabled" : ""}><b>${esc(x.title)}</b><span>${noPhones ? "needs players on phones" : tag}</span></button>
+      <button class="h-add" data-q="${esc(x.id)}"${none ? " disabled" : ""}><b>${esc(x.title)}${betaTag(x)}</b><span>${noPhones ? "needs players on phones" : tag}</span></button>
       <button class="h-now-btn" data-now="${esc(x.id)}" data-kind="${x.kind}"${none || noPhones ? " disabled" : ""} aria-label="Play ${esc(x.title)} now">▶</button></div>`;
   }
   function section(title, list, note) {

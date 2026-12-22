@@ -1,6 +1,7 @@
 /* Big screen: the game's source of truth. It keeps players, answers and scores, runs the autopilot,
    broadcasts state to phones, and takes commands from the host controller over a PIN-named channel. */
 (() => {
+  if (!(window.EDITION && window.EDITION.id === "office")) trimRounds(window.ROUNDS);
   const R = window.ROUNDS, byId = Object.fromEntries(R.map(r => [r.id, r]));
   const $ = s => document.querySelector(s);
   /* The office edition (office.html) keeps its own game, apart from the home one, in the same browser. */
@@ -395,7 +396,7 @@
       phase: G.phase, code: G.code, epoch: G.epoch, brand: brandName(), showScores: G.showScores, paused: G.paused, kid: G.kid, auto: G.auto, theme: G.theme, playNow: G.playNow,
       round: r ? { id: r.id, title: r.title, sub: r.sub || "", kind: r.kind, rule: r.rule || "", lead: r.lead || "", big: !!r.big,
         dark: !!r.dark, squirrel: !!r.squirrel, c1: r.c1 || "", c2: r.c2 || "", ink: r.ink || "", fx: r.fx || "", alarm: r.alarm || "",
-        tagline: r.tagline || "", emoji: r.emoji || "", n: G.order.length, timer: timerFor(r), mult: r.mult || 1 } : null,
+        tagline: r.tagline || "", emoji: r.emoji || "", beta: !!r.beta, n: G.order.length, timer: timerFor(r), mult: r.mult || 1 } : null,
       qi: G.qi, q: inQ ? q[0] : null, choices: inQ && G.phase !== "ready" ? G.choices : null,
       media: inQ ? (m.tune ? "tune" : m.audio ? "audio" : m.img ? "img" : m.video ? "video" : "") : "",
       tough: inQ ? toughOf(r, qIndex()) : 0, golden: inQ && G.qi === G.golden,
@@ -425,7 +426,7 @@
     main.send("state", s);
     host.send("hoststate", Object.assign({}, s, {
       secret: q ? { answer: G.correct >= 0 ? G.choices[G.correct] : q[1], correct: G.correct, note: q[3] || "", q: q[0], choices: G.choices, ans: G.ans } : null,
-      rounds: TR().map(x => ({ id: x.id, title: x.title, kind: x.kind, n: x.kind === "draw" || x.kind === "fib" ? 1 : x.kind === "gif" ? (GIFKEY ? 1 : 0) : howMany(x) ? Math.min(howMany(x), playable(x).length) : playable(x).length, total: x.qs.length, played: G.played.includes(x.id),
+      rounds: TR().map(x => ({ id: x.id, title: x.title, beta: !!x.beta, kind: x.kind, n: x.kind === "draw" || x.kind === "fib" ? 1 : x.kind === "gif" ? (GIFKEY ? 1 : 0) : howMany(x) ? Math.min(howMany(x), playable(x).length) : playable(x).length, total: x.qs.length, played: G.played.includes(x.id),
         c1: x.c1 || "", timer: timerFor(x), extra: !!x.extra })),
       queue: G.queue.slice(), surprise: G.surprise, phones: phoneIds().length, lastLabel: G.lastKey && G.scored[G.lastKey] ? G.lastLabel : "",
       pro: pro(), saves: saves.filter(x => x.id !== G.code), backups: canBackup, themes: THEME_ORDER.map(k => ({ id: k, name: THEMES[k].name, emoji: THEMES[k].emoji })), muted: SFX.muted, music: SFX.musicOn,
@@ -1191,7 +1192,7 @@
     return `<section class="menu">
       <div class="cozy">${fireplace()}
         <div class="marquee doily"><p class="label">${G.hold ? "INTERMISSION" : "COMING UP NEXT"}</p>
-          ${q.length ? `<ol class="upnext">${q.slice(0, 3).map((r, i) => `<li${i === 0 ? ' class="first"' : ""}><b>${esc(r.title)}</b><span>${esc(r.sub || "")}</span></li>`).join("")}</ol>` : ""}
+          ${q.length ? `<ol class="upnext">${q.slice(0, 3).map((r, i) => `<li${i === 0 ? ' class="first"' : ""}><b>${esc(r.title)}${betaTag(r)}</b><span>${esc(r.sub || "")}</span></li>`).join("")}</ol>` : ""}
           ${status ? `<p class="waiting">${status}</p>` : ""}
           ${G.surprise && !G.hold ? `<p class="hint">Careful: a surprise round could sneak in at any time.</p>` : ""}</div></div>
       <div class="menu-right">${race(T().race, false)}
@@ -1230,7 +1231,7 @@
     const r = cur();
     return `<section class="intro${r.kind === "kid" ? " kid" : ""}">${r.kind === "kid" ? `<div class="rain">${emojiRain(r.emoji, 18)}</div>` : ""}
       <p class="label">${r.kind === "kid" ? "KID ROUND" : r.kind === "media" ? "SPECIAL FEATURE" : "NEXT ROUND"}</p>
-      <h1>${esc(r.title)}</h1><p class="script sub">${esc(r.sub || "")}</p>
+      <h1>${esc(r.title)}${betaTag(r)}</h1><p class="script sub">${esc(r.sub || "")}</p>
       ${r.rule ? `<p class="rule doily">${esc(r.rule)}</p>` : ""}${chips(r)}</section>`;
   }
   function vSilly() {
@@ -1341,13 +1342,13 @@
   /* The round picker: lets the TV (with a controller, mouse or keyboard) pick rounds without the host phone. */
   function vPicker() {
     const groups = G.kid ? [["Kid rounds 🧸", r => r.kind === "kid"], ["Party games", r => ["draw", "gif", "fib"].includes(r.kind)]]
-      : [["Rounds", r => r.kind === "feature" && !r.extra], ["Pictures, sounds & video", r => r.kind === "media"], ["Party games", r => ["draw", "gif", "fib"].includes(r.kind)], ["Surprise rounds 🚨", r => r.kind === "alarm"]];
+      : [["Rounds", r => r.kind === "feature" && !r.extra], ["Pictures & sounds", r => r.kind === "media"], ["Party games", r => ["draw", "gif", "fib"].includes(r.kind)], ["Surprise rounds 🚨", r => r.kind === "alarm"]];
     const count = r => needsPhones(r) && !phoneIds().length ? "Needs phone players" : ["draw", "fib"].includes(r.kind) ? "Party" : r.kind === "gif" ? (GIFKEY ? "Party" : "Needs GIPHY key") : `${howMany(r) ? Math.min(howMany(r), playable(r).length) : playable(r).length} Q`;
     const can = r => needsPhones(r) ? phoneIds().length > 0 && (r.kind !== "gif" || !!GIFKEY) : (r.kind === "gif" ? !!GIFKEY : playable(r).length > 0);
     const body = groups.map(([label, f]) => {
       const rs = TR().filter(f); if (!rs.length) return "";
       return `<p class="label">${esc(label)}</p><div class="pick-grid">${rs.map(r => `<button class="pick-card${G.played.includes(r.id) ? " played" : ""}${G.queue.includes(r.id) ? " queued" : ""}" data-k="${can(r) ? "play:" + r.id : "none"}"${can(r) ? "" : " disabled"}>
-        <b>${esc(r.title)}</b><span>${esc(count(r))}${G.played.includes(r.id) ? " · played" : ""}${G.queue.includes(r.id) ? " · in playlist" : ""}</span></button>`).join("")}</div>`;
+        <b>${esc(r.title)}${betaTag(r)}</b><span>${esc(count(r))}${G.played.includes(r.id) ? " · played" : ""}${G.queue.includes(r.id) ? " · in playlist" : ""}</span></button>`).join("")}</div>`;
     }).join("");
     return `<div class="modal picker"><div class="modal-card doily"><div class="pick-head"><h2>Choose a round</h2><button class="btn" data-k="closepicker">Close</button></div>
       <p class="small">${pads ? "D-pad to move, A to play it now, B to close." : "Click a round to play it now."} ${esc(T().emoji)} ${esc(T().name)}${G.kid ? " · Kid mode" : ""}</p>${body}
@@ -1546,6 +1547,7 @@
   }
   /* PRO was just unlocked or locked (assets/pro.js): pick up the theme packs it loaded and redraw. */
   window.addEventListener("rewind-pro", e => {
+    if (!(ED && ED.id === "office")) trimRounds(R);
     R.forEach(r => { byId[r.id] = r; });
     G.full = [];
     if (!freeTheme(G.theme)) { G.theme = "movies"; G.queue = []; G.playNow = false; }
