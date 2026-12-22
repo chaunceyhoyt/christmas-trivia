@@ -36,16 +36,16 @@ window.Net = (() => {
   return { open, post };
 })();
 
-/* For now: GIF rounds and video-clip questions are switched off, and the drawing and Frame Game rounds are marked beta.
-   Runs on the round list in place (the office edition skips it and stays as it was). */
+/* For now: GIF rounds and video-clip questions are switched off, and the drawing, picture and sound rounds are marked beta.
+   Runs on the round list in place, in every edition. */
 window.trimRounds = list => {
   for (let i = list.length - 1; i >= 0; i--) {
     const r = list[i], qs = r.qs || [];
     if (r.kind === "gif") { list.splice(i, 1); continue; }
     qs.forEach(q => { if (Array.isArray(q) && q[4] && q[4].video) q.skip = true; });
     if (qs.length && qs.every(q => q.skip) && (r.kind === "media" || r.kind === "kid")) { list.splice(i, 1); continue; }
-    const pics = qs.filter(q => Array.isArray(q) && q[4] && q[4].img).length;
-    if (r.kind === "draw" || (qs.length && pics >= qs.length / 2)) r.beta = true;
+    const files = qs.filter(q => Array.isArray(q) && q[4] && (q[4].img || q[4].audio)).length;
+    if (r.kind === "draw" || (qs.length && files >= qs.length / 2)) r.beta = true;
   }
 };
 window.betaTag = r => (r && r.beta ? ` <span class="beta-tag">BETA</span>` : "");

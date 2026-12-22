@@ -150,3 +150,12 @@ Upload them to `assets/media` on GitHub. Don't upload the `candidates` folder.
 ## Finding the time of a famous line
 
 Play the movie in VLC or any player, pause right before the line, and note the time shown. Start a second early: the clip fades in over the first fraction of a second.
+
+## Putting the Frame Game pictures on the website
+
+The public website (movietimetriviatime.com) can't reach your media folder, so it has its own copy of just the
+pictures: small JPGs in `assets/frames`, no sounds or videos. To update them after adding movies, double-click
+**`Publish pictures to the website.bat`** (or run `python publish_pictures.py`). It shrinks every Frame Game and Kid
+Frame Game picture in your media folder to 1280 pixels wide, writes the list the website reads, and uploads them
+with git. Pictures it already made are skipped. A picture round shows up on the website once it has at least
+5 movies with pictures.

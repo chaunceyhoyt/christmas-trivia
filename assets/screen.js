@@ -1,7 +1,7 @@
 /* Big screen: the game's source of truth. It keeps players, answers and scores, runs the autopilot,
    broadcasts state to phones, and takes commands from the host controller over a PIN-named channel. */
 (() => {
-  if (!(window.EDITION && window.EDITION.id === "office")) trimRounds(window.ROUNDS);
+  trimRounds(window.ROUNDS);
   const R = window.ROUNDS, byId = Object.fromEntries(R.map(r => [r.id, r]));
   const $ = s => document.querySelector(s);
   /* The office edition (office.html) keeps its own game, apart from the home one, in the same browser. */
@@ -121,13 +121,18 @@
   /* Run from this computer (Start party.bat), the party server sends the list of every media file in one go,
      instead of the big screen checking each possible name. Elsewhere (like GitHub Pages) it checks one by one. */
   let mediaList = null;
-  const loadMediaList = () => window.NO_MEDIA ? Promise.resolve(null) : fetch("party-media.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null)
+  /* The public site lists its pictures in assets/frames/index.json; if that's missing, it has none (no guessing). */
+  const loadMediaList = () => window.MEDIA_LIST_URL ? fetch(window.MEDIA_LIST_URL, { cache: "no-cache" }).then(r => r.ok ? r.json() : null)
+      .then(j => { mediaList = new Set(j && Array.isArray(j.files) ? j.files.map(f => f.toLowerCase()) : []); }).catch(() => { mediaList = new Set(); })
+    : window.NO_MEDIA ? Promise.resolve(null) : fetch("party-media.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null)
     .then(j => { if (j && Array.isArray(j.files)) mediaList = new Set(j.files); }).catch(() => {});
   function probeMedia() {
     R.forEach(r => r.qs.forEach((q, i) => {
       const src = mediaSrc(q); if (!src) return;
       const kind = q[4].img ? "img" : q[4].video ? "video" : "audio", k = r.id + ":" + i;
-      const dot = src.lastIndexOf("."), stem = src.slice(0, dot), ext = src.slice(dot);
+      if (q.skip) return;
+      const path = window.MEDIA_BASE ? src.replace(/^assets\/media\//, window.MEDIA_BASE) : src;
+      const dot = path.lastIndexOf("."), stem = path.slice(0, dot), ext = path.slice(dot);
       /* Files can carry the movie's year (aladdin-1992_1.png), so remakes stay apart. Try the year of the version
          this question is about first, then the plain name, then the only year on hand if there's just one. */
       const slash = stem.lastIndexOf("/") + 1, dir = stem.slice(0, slash), base = stem.slice(slash).toLowerCase();
@@ -166,6 +171,8 @@
   try { asked = JSON.parse(localStorage.getItem("xmas-asked-v1") || "{}") || {}; } catch (e) {}
   const saveAsked = () => { try { localStorage.setItem("xmas-asked-v1", JSON.stringify(asked)); } catch (e) {} };
   const playable = r => r.qs.map((q, i) => i).filter(i => !r.qs[i].skip && (!mediaSrc(r.qs[i]) || mediaOk[r.id + ":" + i]));
+  /* Picture and sound rounds only show up once they have at least 5 questions with files. */
+  const enough = r => playable(r).length >= (r.qs.some(q => Array.isArray(q) && mediaSrc(q)) ? 5 : 1);
 
   /* ---------- links + QR ---------- */
   let base = location.href.replace(/[#?].*$/, "").replace(/[^/]*$/, "");
@@ -426,7 +433,7 @@
     main.send("state", s);
     host.send("hoststate", Object.assign({}, s, {
       secret: q ? { answer: G.correct >= 0 ? G.choices[G.correct] : q[1], correct: G.correct, note: q[3] || "", q: q[0], choices: G.choices, ans: G.ans } : null,
-      rounds: TR().map(x => ({ id: x.id, title: x.title, beta: !!x.beta, kind: x.kind, n: x.kind === "draw" || x.kind === "fib" ? 1 : x.kind === "gif" ? (GIFKEY ? 1 : 0) : howMany(x) ? Math.min(howMany(x), playable(x).length) : playable(x).length, total: x.qs.length, played: G.played.includes(x.id),
+      rounds: TR().filter(x => needsPhones(x) || enough(x)).map(x => ({ id: x.id, title: x.title, beta: !!x.beta, kind: x.kind, n: x.kind === "draw" || x.kind === "fib" ? 1 : x.kind === "gif" ? (GIFKEY ? 1 : 0) : howMany(x) ? Math.min(howMany(x), playable(x).length) : playable(x).length, total: x.qs.length, played: G.played.includes(x.id),
         c1: x.c1 || "", timer: timerFor(x), extra: !!x.extra })),
       queue: G.queue.slice(), surprise: G.surprise, phones: phoneIds().length, lastLabel: G.lastKey && G.scored[G.lastKey] ? G.lastLabel : "",
       pro: pro(), saves: saves.filter(x => x.id !== G.code), backups: canBackup, themes: THEME_ORDER.map(k => ({ id: k, name: THEMES[k].name, emoji: THEMES[k].emoji })), muted: SFX.muted, music: SFX.musicOn,
@@ -854,7 +861,7 @@
   }
   /* Play Now: no host needed. Builds a playlist for the theme, turns on the autopilot, and ends with the finale. */
   function buildPlaylist() {
-    const ok = r => !G.played.includes(r.id) && playable(r).length;
+    const ok = r => !G.played.includes(r.id) && enough(r);
     const n = phoneIds().length; // party games need phones
     if (!pro()) { /* free version: 4 random rounds, the last one the double-points finale */
       if (G.kid) return shuffle(TR().filter(r => r.kind === "kid" && ok(r))).slice(0, 4).map(r => r.id);
@@ -1346,7 +1353,7 @@
     const count = r => needsPhones(r) && !phoneIds().length ? "Needs phone players" : ["draw", "fib"].includes(r.kind) ? "Party" : r.kind === "gif" ? (GIFKEY ? "Party" : "Needs GIPHY key") : `${howMany(r) ? Math.min(howMany(r), playable(r).length) : playable(r).length} Q`;
     const can = r => needsPhones(r) ? phoneIds().length > 0 && (r.kind !== "gif" || !!GIFKEY) : (r.kind === "gif" ? !!GIFKEY : playable(r).length > 0);
     const body = groups.map(([label, f]) => {
-      const rs = TR().filter(f); if (!rs.length) return "";
+      const rs = TR().filter(r => f(r) && (needsPhones(r) || enough(r))); if (!rs.length) return "";
       return `<p class="label">${esc(label)}</p><div class="pick-grid">${rs.map(r => `<button class="pick-card${G.played.includes(r.id) ? " played" : ""}${G.queue.includes(r.id) ? " queued" : ""}" data-k="${can(r) ? "play:" + r.id : "none"}"${can(r) ? "" : " disabled"}>
         <b>${esc(r.title)}${betaTag(r)}</b><span>${esc(count(r))}${G.played.includes(r.id) ? " · played" : ""}${G.queue.includes(r.id) ? " · in playlist" : ""}</span></button>`).join("")}</div>`;
     }).join("");
@@ -1547,7 +1554,7 @@
   }
   /* PRO was just unlocked or locked (assets/pro.js): pick up the theme packs it loaded and redraw. */
   window.addEventListener("rewind-pro", e => {
-    if (!(ED && ED.id === "office")) trimRounds(R);
+    trimRounds(R);
     R.forEach(r => { byId[r.id] = r; });
     G.full = [];
     if (!freeTheme(G.theme)) { G.theme = "movies"; G.queue = []; G.playNow = false; }
