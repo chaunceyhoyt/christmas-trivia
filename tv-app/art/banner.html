@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+/* The TV launcher banner (320 x 180), drawn with the website's VCR logo. tools: see ../README.md */
+@font-face { font-family: "DSEG14"; src: url("../../assets/fonts/DSEG14Classic-Bold.woff2") format("woff2"); font-weight: 700; }
+html, body { margin: 0; width: 320px; height: 180px; overflow: hidden; }
+body { background: linear-gradient(rgba(12,12,16,.55), rgba(4,4,8,.85)), repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 2px, transparent 2px 6px), #3a0f1c;
+  display: flex; align-items: center; justify-content: center; gap: 12px; font-family: system-ui, sans-serif; }
+.stripe { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, #e0263f 0 20%, #f97316 20% 40%, #facc15 40% 60%, #22c55e 60% 80%, #3b82f6 80%); }
+img { width: 56px; height: 56px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
+.logo { background: linear-gradient(#140805, #050203); border: 3px solid #2a2a30; border-radius: 8px; padding: 10px 12px 9px; text-align: center;
+  box-shadow: 0 0 0 2px #000, inset 0 0 18px rgba(255,90,31,.18), 0 4px 0 rgba(0,0,0,.4); }
+.n1 { font: 700 20px "DSEG14", monospace; letter-spacing: .06em; color: #ff5a1f; text-shadow: 0 0 6px rgba(255,90,31,.9), 0 0 16px rgba(255,90,31,.55); white-space: nowrap; }
+.n2 { font-weight: 800; font-size: 12px; letter-spacing: .45em; color: #c9ccd6; margin-top: 6px; padding-left: .45em; }
+</style></head><body><img src="../../assets/icon.svg" alt=""><div class="logo"><div class="n1">MOVIE TIME</div><div class="n2">TRIVIA</div></div><div class="stripe"></div></body></html>

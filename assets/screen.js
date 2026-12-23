@@ -13,7 +13,10 @@
   /* Players per game: free 8, PRO 50. The home and office editions keep their old limit. */
   const maxPlayers = () => !ED || !ED.beta ? 60 : pro() ? 50 : 8;
   const fullMsg = () => pro() || !ED || !ED.beta ? `🙅 The game is full (${maxPlayers()} players).` : `🔒 The free version is for up to 8 players. PRO plays up to 50.`;
-  const PRO_MSG = "🔒 That’s part of PRO: the host controller, picking your own rounds, full-length games, every theme pack and up to 50 players. One-time $3.99: press ⭐ Upgrade to PRO in the lobby.";
+  /* In the Fire TV and Google TV apps (ED.app) PRO can't be bought, only unlocked with a code bought elsewhere: no price, no "Upgrade". */
+  const UPGRADE = ED && ED.app ? "Unlock PRO" : "Upgrade to PRO";
+  const PRO_MSG = ED && ED.app ? "🔒 That’s part of PRO: the host controller, picking your own rounds, full-length games, every theme pack and up to 50 players. Have PRO? Press ⭐ Unlock PRO in the lobby."
+    : "🔒 That’s part of PRO: the host controller, picking your own rounds, full-length games, every theme pack and up to 50 players. One-time $3.99: press ⭐ Upgrade to PRO in the lobby.";
   /* Show the Upgrade to PRO buttons (beta only, until this TV has PRO). */
   const upsell = () => !!(ED && ED.beta && !pro());
   const openUpgrade = () => { if (window.RewindPro) { RewindPro.open(); if (padShow) proMove(0, 0); } else tell(PRO_MSG); };
@@ -1074,7 +1077,7 @@
   /* Lobby buttons kept to a minimum: Start game (then "Pick your trivia"), the host controller and, on the free
      version, Upgrade to PRO. */
   function lobbyButtons() {
-    return `<div class="lobby-actions"><button class="btn red" data-k="start">▶ Start game</button>${pro() ? `<button class="btn" data-k="hostqr">Host controller</button>` : `<button class="btn locked" data-k="hostqr">🔒 Host controller</button>`}${upsell() ? `<button class="btn gold" data-k="unlock">⭐ Upgrade to PRO</button>` : ""}</div>
+    return `<div class="lobby-actions"><button class="btn red" data-k="start">▶ Start game</button>${pro() ? `<button class="btn" data-k="hostqr">Host controller</button>` : `<button class="btn locked" data-k="hostqr">🔒 Host controller</button>`}${upsell() ? `<button class="btn gold" data-k="unlock">⭐ ${UPGRADE}</button>` : ""}</div>
         <div class="lobby-actions local-row">${localIds().length < LOCAL_MAX ? `<button class="btn small-btn" data-k="localjoin">🎮 ${localIds().length ? "Add a screen player" : "No phones? Play on this screen"}</button>` : ""}${localIds().length ? `<button class="btn small-btn" data-k="localdrop">− Remove one</button>` : ""}<button class="btn small-btn" data-k="howto">❓ How to play</button></div>
         ${ED && ED.beta ? `<p class="beta-note">${pro() ? `⭐ PRO is unlocked on this TV${ED.proUntil ? ` until ${esc(new Date(ED.proUntil).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))} (travel pass)` : ""}. <button class="linkish" data-k="unlock">Manage</button>` : `Free version: up to 8 players, 4-round games. Christmas is free through December 31.`} <a class="linkish" href="about.html" target="_blank">About &amp; feedback</a></p>` : ""}
         ${localIds().length || pads ? `<p class="lobby-hint">${localIds().length ? localHelp() : "🎮 Controller ready: move with the D-pad, press A to choose."}</p>` : ""}`;
@@ -1394,7 +1397,7 @@
         <div class="theme-tiles${THEME_ORDER.length > 12 ? " c7" : THEME_ORDER.length > 5 ? " c4" : ""}">${THEME_ORDER.map(k => `<button class="tile${G.theme === k ? " on" : ""}${freeTheme(k) ? "" : " locked"}" data-k="theme:${k}">
           <span class="te">${THEMES[k].emoji}</span><b>${esc(THEMES[k].name)}</b>${tag(k) ? `<i>${esc(tag(k))}</i>` : ""}</button>`).join("")}</div>
         ${kidOk() ? `<div class="start-opts"><span class="seg tvseg"><button data-k="kid" class="${G.kid ? "on" : ""}">🧸 Kid mode ${G.kid ? "on" : "off"}</button></span></div>` : ""}
-        ${upsell() ? `<div class="upsell"><span>⭐ <b>PRO</b> unlocks every pack, the host controller, full-length games and up to 50 players. One-time ${esc(ED.price || "")}.</span><button class="btn gold" data-k="unlock">Upgrade to PRO</button></div>` : ""}
+        ${upsell() ? `<div class="upsell"><span>⭐ <b>PRO</b> unlocks every pack, the host controller, full-length games and up to 50 players.${ED.price ? ` One-time ${esc(ED.price)}.` : ""}</span><button class="btn gold" data-k="unlock">${UPGRADE}</button></div>` : ""}
         <div class="start-actions"><button class="btn red" data-k="go">▶ Let’s play ${esc(THEMES[G.theme].name)}${pro() ? "" : " (4 rounds)"}</button>${pro() ? `<button class="btn" data-k="pickrounds">Choose the rounds myself</button>` : ""}<button class="btn" data-k="closestart">Back</button></div>
       </div></div>`;
     }
@@ -1425,8 +1428,8 @@
         <p><b>🧸 Kid mode</b> (on the Pick your trivia screen) switches to easier kid rounds with longer timers, and never takes points away.</p></section>
       ${paid ? `<section class="how-pro"><h3>⭐ Free and PRO</h3>
         <p><b>Free:</b> up to 8 players and a 4-round game picked for you, run start to finish on autopilot. Movie Time all year, Christmas through December 31.</p>
-        <p><b>PRO</b> (one-time ${esc(ED.price || "")}): build your own playlist of rounds, full-length games with surprise rounds, and the <b>host controller</b> on your phone to take over from the autopilot: pause, skip, choose what’s next and fix scores. Plus every theme pack and up to 50 players.</p>
-        ${pro() ? `<p class="small">⭐ PRO is unlocked on this TV.</p>` : `<button class="btn gold" data-k="unlock">⭐ Upgrade to PRO</button>`}</section>` : ""}</div>`;
+        <p><b>PRO</b>${ED.price ? ` (one-time ${esc(ED.price)})` : ""}: build your own playlist of rounds, full-length games with surprise rounds, and the <b>host controller</b> on your phone to take over from the autopilot: pause, skip, choose what’s next and fix scores. Plus every theme pack and up to 50 players.</p>
+        ${pro() ? `<p class="small">⭐ PRO is unlocked on this TV.</p>` : `<button class="btn gold" data-k="unlock">⭐ ${UPGRADE}</button>`}</section>` : ""}</div>`;
     else {
       const t = THEMES[howTab], rs = R.filter(r => (r.theme || "xmas") === howTab && !r.extra);
       const group = (title, f) => { const l = rs.filter(f); return l.length ? `<h3>${title}</h3><ul class="how-rounds">${l.map(r => `<li><b>${esc(r.title)}</b><span>${esc(r.sub || r.rule || r.tagline || "")}</span></li>`).join("")}</ul>` : ""; };
@@ -1569,6 +1572,8 @@
     save(); render(); publish();
   });
   function unlockSound() { if (!soundOn) { soundOn = SFX.unlock(); $("#soundBanner").hidden = true; } }
+  /* The TV apps allow sound without a key press first. */
+  if (/MovieTimeApp\//.test(navigator.userAgent)) unlockSound();
   document.addEventListener("click", e => {
     unlockSound(); padShow = false; document.querySelectorAll(".pro-modal .pad-focus").forEach(el => el.classList.remove("pad-focus"));
     const b = e.target.closest("[data-k]");
@@ -1617,13 +1622,20 @@
      it takes a second Back within 3 seconds to leave. */
   let guarded = false, backKeyAt = 0, leaveAt = 0;
   function guardBack() { if (!guarded && history.pushState) { guarded = true; history.pushState({ mt: 1 }, ""); } }
+  /* Back with nothing open: leave straight away with no players, else only on a second Back within 3 seconds. */
+  function mayLeave() {
+    if (!Object.keys(G.players).length || Date.now() - leaveAt < 3000) return true;
+    leaveAt = Date.now(); tell("Press Back again to leave the game."); return false;
+  }
   window.addEventListener("popstate", () => {
     if (!guarded) return;
     if (Date.now() - backKeyAt < 600) return history.pushState({ mt: 1 }, ""); /* the Back key already did its job */
     if (goBack()) return history.pushState({ mt: 1 }, "");
-    if (!Object.keys(G.players).length || Date.now() - leaveAt < 3000) { guarded = false; return history.back(); }
-    leaveAt = Date.now(); history.pushState({ mt: 1 }, ""); tell("Press Back again to leave the game.");
+    if (mayLeave()) { guarded = false; return history.back(); }
+    history.pushState({ mt: 1 }, "");
   });
+  /* The Fire TV and Google TV apps send the remote's Back here: "stay" if the page used it, "exit" to close the app. */
+  window.mtAppBack = () => { unlockSound(); return goBack() ? "stay" : mayLeave() ? "exit" : "stay"; };
   /* Arrow-key and controller movement inside the Unlock PRO window, which has ordinary fields and buttons. */
   function proMove(dx, dy) {
     const box = document.querySelector(".pro-modal"); if (!box) return;

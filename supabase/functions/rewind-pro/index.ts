@@ -1,5 +1,5 @@
 // Movie Time Trivia PRO: start a Stripe checkout from the TV, unlock the TV once paid, restore on another TV,
-// and hand the paid theme packs to unlocked TVs. All requests are POST JSON { action, ... }.
+// unlock a TV from a phone (link, linkrestore, linkpoll), and hand the paid theme packs to unlocked TVs. All requests are POST JSON { action, ... }.
 import { db, fulfill, randomCode, registerDevice, stripeSession } from "../_shared/rewind.ts";
 
 const SITE = Deno.env.get("REWIND_SITE") || "https://movietimetriviatime.com";
@@ -36,6 +36,23 @@ async function stripeCheckout(checkoutId: string, code: string): Promise<{ id: s
   if (!r.ok) { console.error("stripe", j); throw new Error("stripe_error"); }
   return { id: j.id, url: j.url };
 }
+
+/* A purchase by email and restore code. Too many wrong tries for an email in an hour blocks it for a while. */
+async function findPurchase(rawEmail: unknown, rawCode: unknown): Promise<{ p?: { id: string; travel_hours: number | null; max_devices: number | null }; error?: string; status?: number }> {
+  const email = String(rawEmail || "").trim().toLowerCase().slice(0, 200);
+  const code = String(rawCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!email.includes("@") || code.length !== 8) return { error: "bad_request", status: 400 };
+  const since = new Date(Date.now() - 3600_000).toISOString();
+  const { count } = await db.from("rewind_restore_fails").select("id", { count: "exact", head: true }).eq("email", email).gte("at", since);
+  if ((count || 0) >= 8) return { error: "too_many", status: 429 };
+  const { data: p } = await db.from("rewind_purchases").select("id, email, travel_hours, max_devices").eq("restore_code", code.slice(0, 4) + "-" + code.slice(4)).maybeSingle();
+  if (!p || p.email.trim().toLowerCase() !== email) {
+    await db.from("rewind_restore_fails").insert({ email });
+    return { error: "no_match", status: 404 };
+  }
+  return { p };
+}
+const LINK_MS = 20 * 60000; /* how long a TV's "unlock with your phone" code works */
 
 /* A checkout still shows as unpaid: if Stripe says it's paid, record it now instead of waiting for the webhook. */
 async function settle(c: { id: string; status: string; stripe_session: string | null; created_at: string }) {
@@ -108,18 +125,43 @@ Deno.serve(async req => {
       }
       /* Unlock another TV with the purchase email and restore code. */
       case "restore": {
-        const email = String(b.email || "").trim().toLowerCase().slice(0, 200);
-        const code = String(b.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-        if (!email.includes("@") || code.length !== 8 || !isDevice(b.device)) return json({ error: "bad_request" }, 400);
-        const since = new Date(Date.now() - 3600_000).toISOString();
-        const { count } = await db.from("rewind_restore_fails").select("id", { count: "exact", head: true }).eq("email", email).gte("at", since);
-        if ((count || 0) >= 8) return json({ error: "too_many" }, 429);
-        const { data: p } = await db.from("rewind_purchases").select("id, email, travel_hours, max_devices").eq("restore_code", code.slice(0, 4) + "-" + code.slice(4)).maybeSingle();
-        if (!p || p.email.trim().toLowerCase() !== email) {
-          await db.from("rewind_restore_fails").insert({ email });
-          return json({ error: "no_match" }, 404);
-        }
+        if (!isDevice(b.device)) return json({ error: "bad_request" }, 400);
+        const { p, error, status } = await findPurchase(b.email, b.code);
+        if (!p) return json({ error }, status);
         return json({ token: await registerDevice(p.id, b.device as string, p.travel_hours, p.max_devices) });
+      }
+      /* Unlock with your phone, 1 of 3: the TV asks for a link to show as a QR code (link.html?l=id). */
+      case "link": {
+        if (!isDevice(b.device)) return json({ error: "bad_device" }, 400);
+        const hour = new Date(Date.now() - 3600_000).toISOString();
+        const { count } = await db.from("rewind_links").select("id", { count: "exact", head: true }).eq("device_id", b.device).gte("created_at", hour);
+        if ((count || 0) >= 15) return json({ error: "too_many" }, 429);
+        await db.from("rewind_links").delete().lt("created_at", new Date(Date.now() - 86400_000).toISOString());
+        const { data, error } = await db.from("rewind_links").insert({ device_id: b.device }).select("id").single();
+        if (error) throw error;
+        return json({ id: data.id, ms: LINK_MS });
+      }
+      /* 2 of 3: the phone sends the email and restore code for that link. */
+      case "linkrestore": {
+        if (!isId(b.link)) return json({ error: "bad_request" }, 400);
+        const { data: l } = await db.from("rewind_links").select("id, purchase_id, created_at").eq("id", b.link).maybeSingle();
+        if (!l || Date.now() - Date.parse(l.created_at) > LINK_MS) return json({ error: "expired" }, 410);
+        if (l.purchase_id) return json({ ok: true });
+        const { p, error, status } = await findPurchase(b.email, b.code);
+        if (!p) return json({ error }, status);
+        await db.from("rewind_links").update({ purchase_id: p.id }).eq("id", l.id);
+        return json({ ok: true });
+      }
+      /* 3 of 3: the TV checks its link; once the phone has unlocked it, the TV gets its token. */
+      case "linkpoll": {
+        if (!isId(b.link) || !isDevice(b.device)) return json({ error: "bad_request" }, 400);
+        const { data: l } = await db.from("rewind_links").select("id, device_id, purchase_id, created_at").eq("id", b.link).maybeSingle();
+        if (!l || l.device_id !== b.device) return json({ error: "not_found" }, 404);
+        if (!l.purchase_id) return json(Date.now() - Date.parse(l.created_at) > LINK_MS ? { error: "expired" } : { linked: false });
+        const { data: p } = await db.from("rewind_purchases").select("id, travel_hours, max_devices").eq("id", l.purchase_id).maybeSingle();
+        if (!p) return json({ error: "not_found" }, 404);
+        await db.from("rewind_links").delete().eq("id", l.id);
+        return json({ linked: true, token: await registerDevice(p.id, l.device_id, p.travel_hours, p.max_devices) });
       }
       /* Lock this TV again (frees one of the purchase's TV slots). */
       case "forget": {

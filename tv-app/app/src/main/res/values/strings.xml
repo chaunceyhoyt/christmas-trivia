@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_title">Can’t reach the game</string>
+    <string name="offline_text">Check the TV’s Wi-Fi or internet connection, then try again.</string>
+    <string name="offline_retry">Try again</string>
+</resources>

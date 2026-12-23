@@ -1,0 +1,61 @@
+# Builds the Fire TV and Google TV app (tv-app/) whenever it changes.
+# - Test builds (anyone can install them on their own TV) go to the "tv-app-test" pre-release on GitHub.
+# - Store builds are made only when the upload key is set up as repository secrets (see tv-app/README.md);
+#   they're kept as a private download on the workflow run, not published.
+name: Build TV app
+on:
+  push:
+    branches: [main]
+    paths: ["tv-app/**", ".github/workflows/tv-app.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Upload key (only if set up)
+        env:
+          KEYSTORE_B64: ${{ secrets.TV_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "MT_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          fi
+      - name: Build
+        working-directory: tv-app
+        env:
+          MT_KEYSTORE_PASSWORD: ${{ secrets.TV_KEYSTORE_PASSWORD }}
+          MT_KEY_ALIAS: ${{ secrets.TV_KEY_ALIAS }}
+          MT_KEY_PASSWORD: ${{ secrets.TV_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleAmazonDebug assembleGoogleDebug
+          mkdir -p ../out/test ../out/store
+          cp app/build/outputs/apk/amazon/debug/app-amazon-debug.apk ../out/test/movie-time-firetv-test.apk
+          cp app/build/outputs/apk/google/debug/app-google-debug.apk ../out/test/movie-time-googletv-test.apk
+          if [ -n "$MT_KEYSTORE" ]; then
+            ./gradlew --no-daemon assembleAmazonRelease bundleGoogleRelease
+            cp app/build/outputs/apk/amazon/release/app-amazon-release.apk ../out/store/movie-time-firetv.apk
+            cp app/build/outputs/bundle/googleRelease/app-google-release.aab ../out/store/movie-time-googletv.aab
+          fi
+      - name: Store builds (private, on this run)
+        if: env.MT_KEYSTORE != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-builds
+          path: out/store/
+      - name: Publish test builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete tv-app-test --yes --cleanup-tag || true
+          gh release create tv-app-test out/test/*.apk --prerelease --target "$GITHUB_SHA" \
+            --title "TV app test build" \
+            --notes "Test builds of Movie Time for Fire TV and Google TV, made from ${GITHUB_SHA::7}. They install next to the store app as \"Movie Time (test)\". How to install: tv-app/README.md."

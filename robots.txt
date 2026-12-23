@@ -6,3 +6,4 @@ Disallow: /party/
 Disallow: /tools/
 
 Sitemap: https://movietimetriviatime.com/sitemap.xml
+Disallow: /link.html
