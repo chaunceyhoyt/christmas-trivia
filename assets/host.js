@@ -103,7 +103,7 @@
     if (H.pro === false) return `<div class="card"><h2>🔒 Host controller is part of PRO</h2>
       <p>This big screen is running the free version. Press <b>▶ Start game</b> on the TV for a 4-round game. No host needed!</p>
       <p class="small">PRO (one-time $3.99: press ⭐ Upgrade to PRO on the TV) adds the host controller, picking your own rounds, full-length games, every theme pack and up to 50 players.</p></div>`;
-    const R = H.rounds, by = k => R.filter(x => x.kind === k), TH = themeOf(H.theme), party = by("draw").concat(by("gif"), by("fib"));
+    const R = H.rounds, by = k => R.filter(x => x.kind === k && !x.set), TH = themeOf(H.theme), party = by("draw").concat(by("gif"), by("fib"));
     const feats = by("feature").filter(x => !x.extra), extra = by("feature").filter(x => x.extra);
     const inQ = H.phase === "question";
     return `${vNow()}
@@ -136,6 +136,8 @@
       ${H.kid ? section("KID ROUNDS 🧸", by("kid")) : ""}
       ${section("PARTY GAMES 🖍️", party, party.map(x => x.title).join(", ") + ": draw a movie for everyone to guess, answer a prompt with the funniest " + TH.gifWord + " GIF, or write fake answers and hunt for the real one." + (R.some(x => x.kind === "gif" && !x.n) ? " The GIF game needs a GIPHY key in assets/config.js (see the README)." : ""))}
       ${section("ROUNDS", feats)}
+      ${(H.sets || []).map(p => { const l = R.filter(x => x.set === p.id && (H.kid ? x.kind === "kid" : x.kind !== "kid"));
+        return l.length ? `${section(esc(p.emoji + " " + p.name.toUpperCase() + " PACK"), l)}<button class="btn big-btn" data-pack="${esc(p.id)}">▶ Play the whole ${esc(p.name)} pack</button>` : ""; }).join("")}
       ${section("PICTURES, SOUNDS &amp; VIDEO", by("media"), "These use files you add to assets/media. Rounds without files are greyed out.")}
       ${section("SURPRISE ROUNDS 🚨", by("alarm"))}
       <button class="btn red big-btn" data-c="surprise">Sound a random surprise round now</button>
@@ -188,7 +190,7 @@
     if (b) { cmd("breakSec", { s: +b.dataset.brk }); return; }
     const th = e.target.closest("[data-theme]");
     if (th) { cmd("theme", { id: th.dataset.theme }); return; }
-    const t = e.target.closest("[data-c],[data-q],[data-now],[data-adj],[data-kick],[data-unq],[data-up],[data-set],[data-arm]");
+    const t = e.target.closest("[data-c],[data-q],[data-now],[data-adj],[data-kick],[data-unq],[data-up],[data-set],[data-arm],[data-pack]");
     if (!t || t.disabled) return;
     if (t.dataset.c) {
       const c = t.dataset.c;
@@ -196,7 +198,8 @@
       if (c === "mute") cmd("mute", { on: !H.muted });
       else if (c === "music") cmd("music", { on: !H.music });
       else cmd(c);
-    } else if (t.dataset.q) { const i = H.queue.indexOf(t.dataset.q); if (i >= 0) cmd("unqueue", { i }); else cmd("queue", { id: t.dataset.q }); }
+    } else if (t.dataset.pack) cmd("playSet", { set: t.dataset.pack });
+    else if (t.dataset.q) { const i = H.queue.indexOf(t.dataset.q); if (i >= 0) cmd("unqueue", { i }); else cmd("queue", { id: t.dataset.q }); }
     else if (t.dataset.now) cmd(t.dataset.kind === "alarm" ? "surprise" : "pick", { id: t.dataset.now });
     else if (t.dataset.unq) cmd("unqueue", { i: +t.dataset.unq });
     else if (t.dataset.up) cmd("qup", { i: +t.dataset.up });
