@@ -334,6 +334,19 @@ Object.assign(window.THEMES, {
     quickest: "Fastest kid in town", nobody: "Nobody got this one! Oh my God, they killed it!",
     finaleRain: "✨🏆❄️⭐", winRain: "🎉✨❄️🏔️⭐🏆", finaleSub: "You know, I learned something today…",
     gold: "Gold star", goldIcon: "⭐", finaleEnd: "I learned something today.", wrap: "That’s a wrap! Screw you guys, I’m going home.", medal: "⭐"
+  }),
+  gilmore: Object.assign({}, window.THEMES.movies, {
+    id: "gilmore", look: "movies", pack: true, name: "Gilmore Girls", brand: "Gilmore Girls Trivia", emoji: "📚",
+    about: "All seven seasons of Gilmore Girls, plus A Year in the Life. Fast talkers and superfans only.",
+    avatars: ["📚", "☕", "🍂", "⭐", "🐕", "🥁", "🍩", "🥧", "🍕", "🍿", "❄️", "⛄", "🏡", "🎓", "☂️", "🛥️", "🌼", "🧁", "🎸", "📰", "🦃", "🍔", "🐱", "🌙"],
+    defaultAv: "📚", face: "Pick your Stars Hollow face", faceShort: "a Stars Hollow face",
+    lobbyH: "Grab a booth at Luke’s, the town meeting is about to start!", count: n => `${n} at Luke’s`,
+    race: "The Dance Marathon", racer: "💃", finish: "🏁 THE GAZEBO",
+    pause: "Coffee break. Back in a moment.", phonePause: "The host hit pause. Oy with the poodles already!",
+    breakLine: "Stretch your legs, Taylor called a town meeting!", silly: "OY WITH THE POODLES ALREADY!", sillyEmoji: "🐩☕🤪",
+    quickest: "Fastest talker in Stars Hollow", nobody: "Nobody got this one! I smell snow… and defeat.",
+    finaleRain: "✨🏆☕⭐", winRain: "🎉✨☕📚⭐🏆", finaleSub: "Friday night dinner is served.",
+    gold: "Valedictorian", goldIcon: "🎓", finaleEnd: "And the valedictorian is…", wrap: "That’s a wrap! Where you lead, I will follow.", medal: "☕"
   })
 });
 window.THEME_ORDER = ["movies", "xmas"];
