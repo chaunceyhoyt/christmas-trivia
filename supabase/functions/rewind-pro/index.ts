@@ -93,12 +93,18 @@ Deno.serve(async req => {
       /* On every start the TV checks its token, and gets the theme packs if asked. */
       case "status": {
         if (typeof b.token !== "string" || !isDevice(b.device)) return json({ pro: false });
-        const { data: d } = await db.from("rewind_devices").select("token, device_id").eq("token", b.token).maybeSingle();
+        const { data: d } = await db.from("rewind_devices").select("token, device_id, expires_at").eq("token", b.token).maybeSingle();
         if (!d || d.device_id !== b.device) return json({ pro: false });
+        /* A travel pass that has run out: lock this TV again. */
+        if (d.expires_at && Date.parse(d.expires_at) <= Date.now()) {
+          await db.from("rewind_devices").delete().eq("token", d.token);
+          return json({ pro: false, expired: true });
+        }
         await db.from("rewind_devices").update({ last_seen: new Date().toISOString() }).eq("token", d.token);
-        if (!b.packs) return json({ pro: true });
+        const until = d.expires_at || undefined;
+        if (!b.packs) return json({ pro: true, until });
         const { data: packs } = await db.from("rewind_packs").select("theme, source").order("theme");
-        return json({ pro: true, packs: packs || [] });
+        return json({ pro: true, until, packs: packs || [] });
       }
       /* Unlock another TV with the purchase email and restore code. */
       case "restore": {
@@ -108,12 +114,12 @@ Deno.serve(async req => {
         const since = new Date(Date.now() - 3600_000).toISOString();
         const { count } = await db.from("rewind_restore_fails").select("id", { count: "exact", head: true }).eq("email", email).gte("at", since);
         if ((count || 0) >= 8) return json({ error: "too_many" }, 429);
-        const { data: p } = await db.from("rewind_purchases").select("id, email").eq("restore_code", code.slice(0, 4) + "-" + code.slice(4)).maybeSingle();
+        const { data: p } = await db.from("rewind_purchases").select("id, email, travel_hours").eq("restore_code", code.slice(0, 4) + "-" + code.slice(4)).maybeSingle();
         if (!p || p.email.trim().toLowerCase() !== email) {
           await db.from("rewind_restore_fails").insert({ email });
           return json({ error: "no_match" }, 404);
         }
-        return json({ token: await registerDevice(p.id, b.device as string) });
+        return json({ token: await registerDevice(p.id, b.device as string, p.travel_hours) });
       }
       /* Lock this TV again (frees one of the purchase's TV slots). */
       case "forget": {

@@ -1,11 +1,13 @@
 /* Rewind Trivia PRO (index.html): buying, unlocking and restoring PRO on this TV, and loading the paid theme packs.
    The packs aren't in this repo: the server sends them only to unlocked TVs.
    - Buy: the TV shows a Stripe checkout QR code. Once the phone pays, this TV unlocks by itself.
-   - Restore: email + restore code (on the Stripe receipt) unlocks another TV. One purchase covers up to 5 TVs. */
+   - Restore: email + restore code (on the Stripe receipt) unlocks another TV. One purchase covers up to 5 TVs.
+   - Travel pass: a login whose TVs stay PRO for a few hours, then lock again by themselves (a game that's
+     already running finishes first). */
 (() => {
   const C = window.TRIVIA_CONFIG || {}, ED = window.EDITION || {};
   const API = (C.supabaseUrl || "") + "/functions/v1/rewind-pro";
-  const TK = "rewind-pro-token", DK = "rewind-device";
+  const TK = "rewind-pro-token", DK = "rewind-device", UK = "rewind-pro-until";
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const del = k => { try { localStorage.removeItem(k); } catch (e) {} };
@@ -21,10 +23,25 @@
     body: JSON.stringify(Object.assign({ device }, body)),
   }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok && !j.error) j.error = "http" + r.status; return j; });
 
-  /* A TV that was unlocked before starts as PRO straight away (so it works offline too); the server check follows. */
+  /* A TV that was unlocked before starts as PRO straight away (so it works offline too); the server check follows.
+     A travel pass that ran out while the page was closed locks straight away, online or not. */
+  const untilMs = () => Date.parse(get(UK) || "") || 0;
+  if (untilMs() && untilMs() <= Date.now()) { del(TK); del(UK); }
   ED.pro = !!get(TK);
+  ED.proUntil = ED.pro ? untilMs() : 0;
+  let expT = 0;
+  /* At the end of a travel pass: wait for a game in progress to finish (screen.js says when it's busy), then lock. */
+  function armExpiry() {
+    clearTimeout(expT);
+    const ms = ED.pro && untilMs();
+    if (!ms) return;
+    expT = setTimeout(function lockIfIdle() {
+      if (window.RewindBusy && window.RewindBusy()) { expT = setTimeout(lockIfIdle, 60000); return; }
+      del(TK); del(UK); ED.pro = false; ED.proUntil = 0; changed(false, true);
+    }, Math.max(1000, Math.min(ms - Date.now(), 2147483000)));
+  }
   const loaded = new Set();
-  const changed = fresh => window.dispatchEvent(new CustomEvent("rewind-pro", { detail: { fresh: !!fresh } }));
+  const changed = (fresh, expired) => window.dispatchEvent(new CustomEvent("rewind-pro", { detail: { fresh: !!fresh, expired: !!expired } }));
   function loadPacks(packs) {
     (packs || []).forEach(p => {
       if (loaded.has(p.theme)) return;
@@ -35,10 +52,10 @@
     const token = get(TK);
     if (!token) return;
     let j; try { j = await call({ action: "status", token, packs: 1 }); } catch (e) { return; } /* offline: keep what we had */
-    if (j.pro) { loadPacks(j.packs); ED.pro = true; changed(fresh); }
-    else if (j.pro === false) { del(TK); ED.pro = false; changed(); }
+    if (j.pro) { if (j.until) set(UK, j.until); else del(UK); ED.proUntil = untilMs(); loadPacks(j.packs); ED.pro = true; armExpiry(); changed(fresh); }
+    else if (j.pro === false) { del(TK); del(UK); ED.pro = false; ED.proUntil = 0; changed(false, !!j.expired); }
   }
-  function unlockedWith(token) { set(TK, token); del(CK); checkout = null; stopPoll(); close(); check(true); }
+  function unlockedWith(token) { set(TK, token); del(UK); del(CK); checkout = null; stopPoll(); close(); check(true); }
 
   /* ---------- polling a checkout until it's paid ---------- */
   /* The open checkout is kept in storage too, so a TV page that reloads while someone pays still unlocks by itself. */
@@ -76,7 +93,8 @@
     if (ED.pro) {
       box.innerHTML = `<div class="modal-card doily"><h2>PRO is unlocked</h2>
         <p>This TV has PRO: up to 50 players, the host controller, your own rounds, full-length games and every theme pack.</p>
-        <p class="small">One purchase works on up to 5 TVs. Locking this one frees its spot.</p>
+        ${ED.proUntil ? `<p><b>Travel pass:</b> this TV stays PRO until ${esc(new Date(ED.proUntil).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}, then locks again by itself. Leaving early? Lock it now.</p>`
+          : `<p class="small">One purchase works on up to 5 TVs. Locking this one frees its spot.</p>`}
         <div class="pro-actions"><button class="btn" data-pro="close">Close</button><button class="btn" data-pro="forget">Lock this TV</button></div></div>`;
     } else {
       box.innerHTML = `<div class="modal-card doily"><h2>Unlock PRO · ${esc(ED.price || "$3.99")}</h2>
@@ -114,7 +132,7 @@
       const k = e.target.closest("[data-pro]");
       if (e.target === box || (k && k.dataset.pro === "close")) return close();
       if (k && k.dataset.pro === "forget") {
-        const token = get(TK); del(TK); ED.pro = false; close(); changed();
+        const token = get(TK); del(TK); del(UK); ED.pro = false; ED.proUntil = 0; clearTimeout(expT); close(); changed();
         try { await call({ action: "forget", token }); } catch (err) {}
       }
     });
@@ -138,6 +156,7 @@
   }
 
   window.RewindPro = { open, close, isOpen, check };
+  armExpiry();
   check();
   /* Picked up a checkout from before a reload: keep watching it until it's paid or 30 minutes have passed. */
   if (checkout && !ED.pro) { pollUntil = checkout.at + 30 * 60000; poll(); }

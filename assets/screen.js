@@ -1073,7 +1073,7 @@
   function lobbyButtons() {
     return `<div class="lobby-actions"><button class="btn red" data-k="start">▶ Start game</button>${pro() ? `<button class="btn" data-k="hostqr">Host controller</button>` : `<button class="btn locked" data-k="hostqr">🔒 Host controller</button>`}${upsell() ? `<button class="btn gold" data-k="unlock">⭐ Upgrade to PRO</button>` : ""}</div>
         <div class="lobby-actions local-row">${localIds().length < LOCAL_MAX ? `<button class="btn small-btn" data-k="localjoin">🎮 ${localIds().length ? "Add a screen player" : "No phones? Play on this screen"}</button>` : ""}${localIds().length ? `<button class="btn small-btn" data-k="localdrop">− Remove one</button>` : ""}<button class="btn small-btn" data-k="howto">❓ How to play</button></div>
-        ${ED && ED.beta ? `<p class="beta-note">${pro() ? `⭐ PRO is unlocked on this TV. <button class="linkish" data-k="unlock">Manage</button>` : `Free version: up to 8 players, 4-round games. Christmas is free through December 31.`} <a class="linkish" href="about.html" target="_blank">About &amp; feedback</a></p>` : ""}
+        ${ED && ED.beta ? `<p class="beta-note">${pro() ? `⭐ PRO is unlocked on this TV${ED.proUntil ? ` until ${esc(new Date(ED.proUntil).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))} (travel pass)` : ""}. <button class="linkish" data-k="unlock">Manage</button>` : `Free version: up to 8 players, 4-round games. Christmas is free through December 31.`} <a class="linkish" href="about.html" target="_blank">About &amp; feedback</a></p>` : ""}
         ${localIds().length || pads ? `<p class="lobby-hint">${localIds().length ? localHelp() : "🎮 Controller ready: move with the D-pad, press A to choose."}</p>` : ""}`;
   }
   /* Single-theme editions (the office party) keep the lobby they had: everything on one screen. */
@@ -1366,7 +1366,7 @@
     if (showPicker) html += vPicker();
     if (G.phase === "alarm" && cur()) html += vAlarm();
     if (G.showScores) html += `<div class="modal"><div class="modal-card">${race(T().race, false)}</div></div>`;
-    if (notice) html += `<div class="pause-card doily notice"><b>${notice.startsWith("🔒") ? "🔒 PRO feature" : notice.startsWith("🎉") ? "🎉 Welcome to PRO" : "Can’t start that yet"}</b><span>${esc(notice.replace(/^(🔒|🎉)\s*/u, ""))}</span></div>`;
+    if (notice) html += `<div class="pause-card doily notice"><b>${notice.startsWith("🔒") ? "🔒 PRO feature" : notice.startsWith("🎉") ? "🎉 Welcome to PRO" : notice.startsWith("⏳") ? "⏳ Travel pass ended" : "Can’t start that yet"}</b><span>${esc(notice.replace(/^(🔒|🎉|⏳)\s*/u, ""))}</span></div>`;
     if (G.paused) html += `<div class="pause-card doily"><b>Paused</b><span>${esc(T().pause)}</span></div>`;
     if (showRestore) {
       const when = t => new Date(t).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
@@ -1553,12 +1553,15 @@
     arm(); save(); render(); publish();
   }
   /* PRO was just unlocked or locked (assets/pro.js): pick up the theme packs it loaded and redraw. */
+  /* A travel pass that runs out mid-game waits until the game is over (pro.js asks). */
+  window.RewindBusy = () => G.phase !== "lobby" && !(G.phase === "finale" && G.finale && G.finale.k === "end");
   window.addEventListener("rewind-pro", e => {
     trimRounds(R);
     R.forEach(r => { byId[r.id] = r; });
     G.full = [];
     if (!freeTheme(G.theme)) { G.theme = "movies"; G.queue = []; G.playNow = false; }
     if (e.detail && e.detail.fresh) tell("🎉 Unlocked! The host controller, your own rounds, full games and every theme pack are ready.");
+    if (e.detail && e.detail.expired) tell("⏳ This TV is back to the free version. Enter the travel pass again for another 8 hours.");
     save(); render(); publish();
   });
   function unlockSound() { if (!soundOn) { soundOn = SFX.unlock(); $("#soundBanner").hidden = true; } }

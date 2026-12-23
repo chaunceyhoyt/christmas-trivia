@@ -18,16 +18,21 @@ export function randomToken(): string {
   return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-/* Unlock a TV for a purchase and return its token (the same token if that TV was already unlocked). */
-export async function registerDevice(purchaseId: string, deviceId: string): Promise<string> {
-  const { data: have } = await db.from("rewind_devices").select("token").eq("purchase_id", purchaseId).eq("device_id", deviceId).maybeSingle();
+/* Unlock a TV for a purchase and return its token (the same token if that TV was already unlocked).
+   hours: a travel pass, so the TV locks again that many hours after it was unlocked (a lapsed TV starts a new pass). */
+export async function registerDevice(purchaseId: string, deviceId: string, hours?: number | null): Promise<string> {
+  const now = Date.now(), until = hours ? new Date(now + hours * 3600_000).toISOString() : null;
+  const { data: have } = await db.from("rewind_devices").select("token, expires_at").eq("purchase_id", purchaseId).eq("device_id", deviceId).maybeSingle();
   let token = have?.token;
-  if (token) await db.from("rewind_devices").update({ last_seen: new Date().toISOString() }).eq("token", token);
+  const lapsed = have?.expires_at && Date.parse(have.expires_at) <= now;
+  if (token && !lapsed) await db.from("rewind_devices").update({ last_seen: new Date().toISOString() }).eq("token", token);
   else {
+    if (token) await db.from("rewind_devices").delete().eq("token", token);
     token = randomToken();
-    const { error } = await db.from("rewind_devices").insert({ token, purchase_id: purchaseId, device_id: deviceId });
+    const { error } = await db.from("rewind_devices").insert({ token, purchase_id: purchaseId, device_id: deviceId, expires_at: until });
     if (error) throw error;
   }
+  await db.from("rewind_devices").delete().eq("purchase_id", purchaseId).lte("expires_at", new Date(now).toISOString());
   const { data: all } = await db.from("rewind_devices").select("token").eq("purchase_id", purchaseId).order("last_seen", { ascending: false });
   const extra = (all || []).slice(MAX_DEVICES).map(r => r.token);
   if (extra.length) await db.from("rewind_devices").delete().in("token", extra);
