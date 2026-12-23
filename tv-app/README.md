@@ -3,6 +3,8 @@
 A small Android TV app that opens the live game (movietimetriviatime.com) full screen. The game is the website,
 so website updates reach the app without a new release. The app only adds what a TV browser can't do:
 
+- the Studio IV opening on launch (`app/src/main/assets/intro.html`, about 4.5 seconds; any button skips it; open it
+  in a browser to preview)
 - a tile on the TV's home screen (`app/src/main/res/drawable-*/banner.png`, drawn from `art/banner.html`)
 - sound without pressing a button first, and no screensaver during a game
 - the remote's Back button (the page closes what's open; a game with players asks before leaving)

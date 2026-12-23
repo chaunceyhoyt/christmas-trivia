@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio IV</title>
+<!-- The app's opening (about 4.5 seconds): a Studio IV tape rewinds, stops, plays, and the camera pushes into
+     the logo. Bundled in the app so it plays at once while the game loads behind it. At the end it goes to
+     "intro:done", which the app catches. Open this file in a browser to preview it (click for sound). -->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+  #stage { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #noise { position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; mix-blend-mode: screen; pointer-events: none; }
+  .scan { position: fixed; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 2px, transparent 2px 4px); }
+  .vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.75) 100%); }
+  #bar { position: fixed; left: 0; right: 0; height: 7vh; top: -10vh; pointer-events: none;
+    background: linear-gradient(transparent, rgba(255,255,255,.10) 35%, rgba(255,255,255,.16) 50%, rgba(255,255,255,.10) 65%, transparent); }
+  .osd { position: fixed; top: 7vh; font: 700 4.2vh/1 "Courier New", ui-monospace, monospace; color: #eef3ff; letter-spacing: .12em;
+    text-shadow: 0 0 2px #000, 2px 2px 0 #000, -1px -1px 0 #000, 0 0 10px rgba(160,200,255,.5); }
+  #mode { left: 7vw; } #count { right: 7vw; }
+  #fade { position: fixed; inset: 0; background: #000; pointer-events: none; }
+</style>
+</head>
+<body>
+<svg id="stage" viewBox="-100 -44 600 337.5" preserveAspectRatio="xMidYMid meet" aria-label="Studio IV">
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a41"/><stop offset=".45" stop-color="#232328"/><stop offset="1" stop-color="#141417"/></linearGradient>
+    <linearGradient id="label" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7efdc"/><stop offset="1" stop-color="#e9dfc6"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="glint" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="win"><rect x="112" y="128" width="176" height="62" rx="6"/></clipPath>
+    <clipPath id="disc"><circle cx="200" cy="78" r="26"/></clipPath>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <g id="hub">
+      <circle r="10.5" fill="#ece7dc"/><circle r="4.2" fill="#1a1a1e"/>
+      <g fill="#1a1a1e"><rect x="-1.3" y="-10" width="2.6" height="4.4"/><rect x="-1.3" y="-10" width="2.6" height="4.4" transform="rotate(60)"/><rect x="-1.3" y="-10" width="2.6" height="4.4" transform="rotate(120)"/>
+        <rect x="-1.3" y="-10" width="2.6" height="4.4" transform="rotate(180)"/><rect x="-1.3" y="-10" width="2.6" height="4.4" transform="rotate(240)"/><rect x="-1.3" y="-10" width="2.6" height="4.4" transform="rotate(300)"/></g>
+    </g>
+  </defs>
+  <g id="tape">
+    <!-- shell -->
+    <rect x="20" y="26" width="360" height="198" rx="10" fill="url(#shell)" stroke="#5a5a63" stroke-width="1.6"/>
+    <rect x="28" y="30" width="344" height="4" rx="2" fill="#2e2e34"/>
+    <g fill="#2b2b31" stroke="#3a3a41" stroke-width=".6"><circle cx="34" cy="40" r="3.4"/><circle cx="366" cy="40" r="3.4"/><circle cx="34" cy="210" r="3.4"/><circle cx="366" cy="210" r="3.4"/></g>
+    <!-- label -->
+    <rect x="48" y="40" width="304" height="76" rx="4" fill="url(#label)"/>
+    <g><rect x="48" y="40" width="61" height="6" fill="#e0263f"/><rect x="109" y="40" width="61" height="6" fill="#f97316"/><rect x="170" y="40" width="60" height="6" fill="#facc15"/><rect x="230" y="40" width="61" height="6" fill="#22c55e"/><rect x="291" y="40" width="61" height="6" fill="#3b82f6"/></g>
+    <g font-family="Helvetica Neue, Roboto, Arial, sans-serif" fill="#2a2420">
+      <text x="62" y="70" font-size="9" font-weight="700" letter-spacing="2.4">STUDIO IV</text>
+      <text x="62" y="84" font-size="6.2" letter-spacing="1.2" fill="#7a6a5c">PRESENTS</text>
+      <text x="338" y="70" font-size="7" font-weight="700" letter-spacing="1.4" text-anchor="end">VHS</text>
+      <text x="338" y="84" font-size="6.2" letter-spacing="1.2" text-anchor="end" fill="#7a6a5c">SP · T-120</text>
+      <line x1="62" y1="100" x2="160" y2="100" stroke="#cbbfa5" stroke-width=".8"/><line x1="240" y1="100" x2="338" y2="100" stroke="#cbbfa5" stroke-width=".8"/>
+    </g>
+    <!-- the Studio IV logo: a white sans-serif IV in a black circle -->
+    <g id="logo">
+      <circle cx="200" cy="78" r="26" fill="#0a0a0a"/>
+      <text id="iv" x="200" y="78.5" text-anchor="middle" dominant-baseline="central" font-family="Helvetica Neue, Roboto, Arial, sans-serif"
+        font-size="29" font-weight="700" letter-spacing="1" fill="#fff">IV</text>
+      <g clip-path="url(#disc)"><rect id="sweep" x="150" y="40" width="22" height="80" fill="url(#glint)" transform="skewX(-18)" opacity="0"/></g>
+    </g>
+    <!-- window with the reels -->
+    <rect x="112" y="128" width="176" height="62" rx="6" fill="#0d0d11" stroke="#2c2c33" stroke-width="1.2"/>
+    <g clip-path="url(#win)">
+      <circle id="spoolL" cx="152" cy="159" r="16" fill="#4a3127" stroke="#6b4a3a" stroke-width=".8"/><circle id="spoolR" cx="248" cy="159" r="28" fill="#4a3127" stroke="#6b4a3a" stroke-width=".8"/>
+      <use id="hubL" href="#hub" x="152" y="159"/><use id="hubR" href="#hub" x="248" y="159"/>
+      <rect x="112" y="128" width="176" height="62" fill="url(#glass)"/>
+    </g>
+    <!-- tape path along the bottom -->
+    <path d="M44 224 L64 204 H336 L356 224 Z" fill="#0f0f12" stroke="#2a2a30" stroke-width="1"/>
+    <rect x="70" y="212" width="260" height="2.2" fill="#3a2820"/>
+    <g fill="#55555c"><rect x="64" y="208" width="7" height="10" rx="1.5"/><rect x="329" y="208" width="7" height="10" rx="1.5"/></g>
+  </g>
+</svg>
+<canvas id="noise" width="160" height="90"></canvas>
+<div id="bar"></div>
+<div class="scan"></div>
+<div class="vignette"></div>
+<div class="osd" id="mode">◀◀ REW</div>
+<div class="osd" id="count">0:01:47</div>
+<div id="fade"></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const svg = $("stage"), tape = $("tape"), hubL = $("hubL"), hubR = $("hubR"), spoolL = $("spoolL"), spoolR = $("spoolR");
+  const mode = $("mode"), count = $("count"), bar = $("bar"), fade = $("fade"), sweep = $("sweep"), iv = $("iv");
+  const noise = $("noise"), nx = noise.getContext("2d"), img = nx.createImageData(160, 90);
+
+  /* Timeline (ms) */
+  const T = { rewEnd: 2050, play: 2350, frameEnd: 3050, rushStart: 3450, end: 4250, done: 4450 };
+  const lerp = (a, b, t) => a + (b - a) * t, clamp = t => Math.max(0, Math.min(1, t));
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, easeIn = t => t * t * t;
+  /* Camera: [centre x, centre y, width] of the view; height follows 16:9. Width moves in log space for an even zoom. */
+  const CAM0 = [200, 125, 600], CAM1 = [200, 125, 540], LOGO = [200, 78, 150], INTO = [200, 61, 0.6];
+  function cam(c) { const w = c[2], h = w * 9 / 16; svg.setAttribute("viewBox", `${c[0] - w / 2} ${c[1] - h / 2} ${w} ${h}`); }
+  const mix = (a, b, t, tc = t) => [lerp(a[0], b[0], tc), lerp(a[1], b[1], tc), Math.exp(lerp(Math.log(a[2]), Math.log(b[2]), t))];
+
+  /* ---------- sound (quiet; skipped if the TV won't play it yet) ---------- */
+  let ac = null;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  function out(g) { const n = ac.createGain(); n.gain.value = g; n.connect(ac.destination); return n; }
+  function noiseSrc(sec) {
+    const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(); s.buffer = b; return s;
+  }
+  function score(t0) {
+    if (!ac || ac.state !== "running") return;
+    const at = s => t0 + s;
+    /* rewind: a rising motor whine and tape hiss */
+    const w = ac.createOscillator(), wf = ac.createBiquadFilter(), wg = out(0); w.type = "sawtooth"; wf.type = "lowpass"; wf.frequency.value = 1600;
+    w.frequency.setValueAtTime(180, at(.2)); w.frequency.exponentialRampToValueAtTime(760, at(2.0));
+    const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 11; lg.gain.value = 9; lfo.connect(lg); lg.connect(w.frequency);
+    w.connect(wf); wf.connect(wg); wg.gain.setValueAtTime(0, at(.2)); wg.gain.linearRampToValueAtTime(.035, at(.6)); wg.gain.setValueAtTime(.035, at(1.95)); wg.gain.linearRampToValueAtTime(0, at(2.06));
+    w.start(at(.2)); w.stop(at(2.1)); lfo.start(at(.2)); lfo.stop(at(2.1));
+    const h = noiseSrc(2.2), hf = ac.createBiquadFilter(), hg = out(0); hf.type = "bandpass"; hf.frequency.value = 3200; hf.Q.value = .7;
+    h.connect(hf); hf.connect(hg); hg.gain.setValueAtTime(0, at(0)); hg.gain.linearRampToValueAtTime(.05, at(.5)); hg.gain.setValueAtTime(.05, at(1.95)); hg.gain.linearRampToValueAtTime(0, at(2.06)); h.start(at(0));
+    /* the stop: a mechanical clunk */
+    const c = noiseSrc(.12), cf = ac.createBiquadFilter(), cg = out(0); cf.type = "lowpass"; cf.frequency.value = 900; c.connect(cf); cf.connect(cg);
+    cg.gain.setValueAtTime(.45, at(2.05)); cg.gain.exponentialRampToValueAtTime(.001, at(2.16)); c.start(at(2.05));
+    const k = ac.createOscillator(), kg = out(0); k.frequency.setValueAtTime(95, at(2.05)); k.frequency.exponentialRampToValueAtTime(45, at(2.2));
+    k.connect(kg); kg.gain.setValueAtTime(.5, at(2.05)); kg.gain.exponentialRampToValueAtTime(.001, at(2.25)); k.start(at(2.05)); k.stop(at(2.3));
+    /* play: a soft click, then the logo's warm swell */
+    const p = noiseSrc(.05), pg = out(0); p.connect(pg); pg.gain.setValueAtTime(.12, at(2.35)); pg.gain.exponentialRampToValueAtTime(.001, at(2.39)); p.start(at(2.35));
+    [[55, "sine", .2], [82.5, "sine", .12], [110, "triangle", .08], [165, "sine", .05], [330, "sine", .018]].forEach(([f, type, g]) => {
+      const o = ac.createOscillator(), og = out(0); o.type = type; o.frequency.value = f; o.detune.value = (Math.random() - .5) * 8; o.connect(og);
+      og.gain.setValueAtTime(0, at(2.45)); og.gain.linearRampToValueAtTime(g, at(2.8)); og.gain.setValueAtTime(g, at(3.5)); og.gain.exponentialRampToValueAtTime(.001, at(5.2));
+      o.start(at(2.45)); o.stop(at(5.3));
+    });
+    /* the push in: a rising whoosh */
+    const r = noiseSrc(1), rf = ac.createBiquadFilter(), rg = out(0); rf.type = "bandpass"; rf.Q.value = 1.2;
+    rf.frequency.setValueAtTime(250, at(3.45)); rf.frequency.exponentialRampToValueAtTime(5000, at(4.25)); r.connect(rf); rf.connect(rg);
+    rg.gain.setValueAtTime(0, at(3.45)); rg.gain.linearRampToValueAtTime(.14, at(4.05)); rg.gain.linearRampToValueAtTime(0, at(4.3)); r.start(at(3.45));
+  }
+
+  /* ---------- picture ---------- */
+  function drawNoise(amount) {
+    noise.style.opacity = amount;
+    if (amount < .01) return;
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255 | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+    nx.putImageData(img, 0, 0);
+  }
+  const fmt = s => `0:${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  let start = 0, angle = 0, last = 0, finished = false;
+  function frame(now) {
+    if (finished) return;
+    if (!start) { start = now; last = now; if (ac) { ac.resume().catch(() => {}); score(ac.currentTime + .02); } }
+    const t = now - start, dt = Math.min(50, now - last); last = now;
+
+    /* fade in from black, fade out to black at the very end */
+    fade.style.opacity = t < 450 ? 1 - t / 450 : 0;
+
+    if (t < T.rewEnd) {
+      /* rewinding: reels spin backwards ever faster, tape winds onto the left reel, the picture wobbles */
+      const p = t / T.rewEnd, speed = lerp(.15, 1.6, ease(clamp(p * 1.4))) * (p > .9 ? lerp(1, .35, (p - .9) / .1) : 1);
+      angle -= speed * dt;
+      spoolL.setAttribute("r", lerp(16, 27, p)); spoolR.setAttribute("r", lerp(28, 17, p));
+      const jx = (Math.random() - .5) * 2.2, jy = (Math.random() - .5) * .8;
+      tape.setAttribute("transform", `translate(${jx} ${jy})`);
+      cam(mix(CAM0, CAM1, ease(p)));
+      drawNoise(lerp(.16, .06, p) + (Math.random() < .06 ? .08 : 0));
+      bar.style.top = `${((t / 7) % 130) - 15}vh`;
+      mode.textContent = "◀◀ REW"; mode.style.visibility = Math.floor(t / 400) % 2 ? "visible" : "visible";
+      count.textContent = fmt(lerp(107, 0, ease(p)));
+    } else if (t < T.play) {
+      /* stop: a small jolt */
+      const p = (t - T.rewEnd) / (T.play - T.rewEnd);
+      tape.setAttribute("transform", `translate(0 ${Math.sin(p * Math.PI * 3) * (1 - p) * 2.5})`);
+      spoolL.setAttribute("r", 27); spoolR.setAttribute("r", 17);
+      cam(CAM1); drawNoise(.05); bar.style.top = "-20vh";
+      mode.textContent = "■ STOP"; count.textContent = "0:00:00";
+    } else {
+      /* play: frame the logo, a glint crosses it, then rush into the black of the circle */
+      angle += .12 * dt;
+      tape.removeAttribute("transform");
+      mode.textContent = "▶ PLAY";
+      const osd = clamp(1 - (t - T.frameEnd) / 300); mode.style.opacity = count.style.opacity = osd;
+      drawNoise(lerp(.04, 0, clamp((t - T.play) / 600)));
+      if (t < T.frameEnd) cam(mix(CAM1, LOGO, ease((t - T.play) / (T.frameEnd - T.play))));
+      else if (t < T.rushStart) cam(mix(LOGO, [200, 77, 132], (t - T.frameEnd) / (T.rushStart - T.frameEnd)));
+      else { /* aim above the letters first, then push straight in, so the screen ends in the circle's black */
+        const r = clamp((t - T.rushStart) / (T.end - T.rushStart));
+        cam(mix([200, 77, 132], INTO, easeIn(r), 1 - Math.pow(1 - clamp(r * 2.2), 2)));
+      }
+      const g = clamp((t - T.frameEnd + 200) / 700);
+      sweep.setAttribute("opacity", g > 0 && g < 1 ? 1 : 0); sweep.setAttribute("x", lerp(150, 262, g));
+      if (t > T.play + 150) iv.setAttribute("filter", "url(#glow)");
+      if (t > T.end) fade.style.opacity = clamp((t - T.end) / 150);
+    }
+    hubL.setAttribute("transform", `rotate(${angle} 152 159)`); hubR.setAttribute("transform", `rotate(${angle} 248 159)`);
+    if (t >= T.done) return done();
+    requestAnimationFrame(frame);
+  }
+  function done() {
+    if (finished) return; finished = true; fade.style.opacity = 1;
+    try { location.href = "intro:done"; } catch (e) {}
+  }
+  /* The app calls this when the viewer presses a button to skip. */
+  window.skipIntro = () => { if (ac) ac.close().catch(() => {}); done(); };
+  /* In a browser preview, a click starts the sound (browsers block it until then). */
+  document.addEventListener("click", () => { if (ac && ac.state !== "running") { start = 0; ac.resume(); } });
+  cam(CAM0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
