@@ -99,7 +99,7 @@
     } else {
       box.innerHTML = `<div class="modal-card doily"><h2>Unlock PRO · ${esc(ED.price || "$3.99")}</h2>
         <p>One-time purchase. Up to 50 players, the host controller, picking your own rounds, full-length games,
-          the Sci-Fi, Superheroes, Animation, Anime, Horror, Rom-Com, Lord of the Rings and Harry Potter packs, and Christmas all year.</p>
+          every theme pack (Sci-Fi, Superheroes, Animation, Anime, Horror, Rom-Com, Lord of the Rings, Harry Potter, Star Wars, The Office, Friends and South Park), and Christmas all year.</p>
         <div class="pro-cols">
           <div class="pro-buy"><h3>Buy on your phone</h3><div class="pro-qr"><p class="small">Loading…</p></div>
             <p class="small">Scan, then pay with Apple Pay, Google Pay or a card.<br>This TV unlocks by itself.</p>

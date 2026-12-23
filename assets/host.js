@@ -127,7 +127,7 @@
         <label class="toggle"><input type="checkbox" data-t="surpriseOn"${H.surprise ? " checked" : ""}><span><b>Surprise rounds</b><small>Now and then, a ${H.kid ? "kid" : "surprise"} round sneaks in between playlist rounds</small></span></label>
         <div class="toggle"><span><b>Break between rounds</b><small>How long the intermission shows before the next playlist round</small>
           <span class="seg">${[[10, "10s"], [20, "20s"], [60, "1 min"], [120, "2 min"], [300, "5 min"]].map(([v, l]) => `<button data-brk="${v}" class="${H.breakSec === v ? "on" : ""}">${l}</button>`).join("")}</span></span></div>
-        <label class="toggle"><input type="checkbox" data-t="kid"${H.kid ? " checked" : ""}><span><b>Kid mode 🧸</b><small>At least 30 seconds a question, kid rounds, silly breaks</small></span></label>
+        ${by("kid").length ? `<label class="toggle"><input type="checkbox" data-t="kid"${H.kid ? " checked" : ""}><span><b>Kid mode 🧸</b><small>At least 30 seconds a question, kid rounds, silly breaks</small></span></label>` : ""}
       </div>
       <p class="h-sec">PLAYLIST (${H.queue.length})</p>
       ${H.queue.length ? `<ol class="playlist">${H.queue.map((id, i) => `<li><span class="nm">${i + 1}. ${esc(roundTitle(id))}</span>${i ? `<button data-up="${i}" aria-label="Move up">↑</button>` : ""}<button class="x" data-unq="${i}" aria-label="Remove">✕</button></li>`).join("")}</ol>`

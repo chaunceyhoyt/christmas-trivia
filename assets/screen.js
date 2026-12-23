@@ -85,6 +85,8 @@
   const T = () => themeOf(G.theme);
   const inTheme = x => (x.theme || "xmas") === G.theme;
   const TR = () => R.filter(inTheme);
+  /* Kid mode needs kid rounds: grown-up packs (the TV shows) have none, so the switch is hidden there. */
+  const kidOk = () => TR().some(r => r.kind === "kid");
   const promptsFor = list => list.filter(x => inTheme(x) && (!G.kid || x.kid));
   const qIndex = () => G.order[G.qi];
   const curQ = () => {
@@ -359,7 +361,7 @@
       case "addTime": if (G.phase === "question" && G.tEnd) { G.tEnd += 10000; G.stepAt = G.tEnd; G.tLimit += 10; } break;
       case "auto": G.auto = !!m.on; if (G.auto && G.stepAt && G.stepAt < Date.now() + 2500) G.stepAt = Date.now() + 3000; break;
       case "surpriseOn": G.surprise = !!m.on; break;
-      case "kid": G.kid = !!m.on; break;
+      case "kid": G.kid = !!m.on && kidOk(); break;
       case "theme": setTheme(m.id); break;
       case "playNow": playNow(); break;
       case "scores": G.showScores = !G.showScores; break;
@@ -857,6 +859,7 @@
       return tell(`⏳ The ${THEMES[id].name} pack is still loading. Check the internet connection, then try again in a few seconds.`);
     }
     G.theme = id; G.queue = G.queue.filter(x => byId[x] && inTheme(byId[x])); G.playNow = false;
+    if (!kidOk()) G.kid = false;
     if (G.rid && !inTheme(cur())) toMenu();
   }
   /* Play Now: no host needed. Builds a playlist for the theme, turns on the autopilot, and ends with the finale. */
@@ -1080,7 +1083,7 @@
   function oneThemeLobby() {
     return `<div class="lobby-actions"><button class="btn red" data-k="playnow">▶ Play now</button><button class="btn" data-k="picker">Choose rounds</button><button class="btn" data-k="hostqr">Host controller</button></div>
         <div class="lobby-actions local-row">${localIds().length < LOCAL_MAX ? `<button class="btn" data-k="localjoin">🎮 ${localIds().length ? "Add a screen player" : "Play on this screen"}</button>` : ""}${localIds().length ? `<button class="btn" data-k="localdrop">− Remove one</button>` : ""}</div>
-        <div class="lobby-opts"><span class="seg tvseg"><button data-k="kid" class="${G.kid ? "on" : ""}">🧸 Kid mode ${G.kid ? "on" : "off"}</button></span></div>
+        ${kidOk() ? `<div class="lobby-opts"><span class="seg tvseg"><button data-k="kid" class="${G.kid ? "on" : ""}">🧸 Kid mode ${G.kid ? "on" : "off"}</button></span></div>` : ""}
         <p class="lobby-hint">${localIds().length ? localHelp() : pads ? "🎮 Controller ready: move with the D-pad, press A to choose." : "Play now runs a whole game by itself, no host needed. Or pick rounds yourself, or use the host phone."}</p>`;
   }
   const localHelp = () => `🎮 Answer with A B X Y, one controller per player${pads ? "" : " (none plugged in yet)"}. Player 1 can also press 1–4 or click.`;
@@ -1388,9 +1391,9 @@
         return "Free";
       };
       html += `<div class="modal" data-k="closestart"><div class="modal-card doily start-pick" data-k="none"><h2>Pick your trivia</h2>
-        <div class="theme-tiles${THEME_ORDER.length > 5 ? " c4" : ""}">${THEME_ORDER.map(k => `<button class="tile${G.theme === k ? " on" : ""}${freeTheme(k) ? "" : " locked"}" data-k="theme:${k}">
+        <div class="theme-tiles${THEME_ORDER.length > 12 ? " c7" : THEME_ORDER.length > 5 ? " c4" : ""}">${THEME_ORDER.map(k => `<button class="tile${G.theme === k ? " on" : ""}${freeTheme(k) ? "" : " locked"}" data-k="theme:${k}">
           <span class="te">${THEMES[k].emoji}</span><b>${esc(THEMES[k].name)}</b>${tag(k) ? `<i>${esc(tag(k))}</i>` : ""}</button>`).join("")}</div>
-        <div class="start-opts"><span class="seg tvseg"><button data-k="kid" class="${G.kid ? "on" : ""}">🧸 Kid mode ${G.kid ? "on" : "off"}</button></span></div>
+        ${kidOk() ? `<div class="start-opts"><span class="seg tvseg"><button data-k="kid" class="${G.kid ? "on" : ""}">🧸 Kid mode ${G.kid ? "on" : "off"}</button></span></div>` : ""}
         ${upsell() ? `<div class="upsell"><span>⭐ <b>PRO</b> unlocks every pack, the host controller, full-length games and up to 50 players. One-time ${esc(ED.price || "")}.</span><button class="btn gold" data-k="unlock">Upgrade to PRO</button></div>` : ""}
         <div class="start-actions"><button class="btn red" data-k="go">▶ Let’s play ${esc(THEMES[G.theme].name)}${pro() ? "" : " (4 rounds)"}</button>${pro() ? `<button class="btn" data-k="pickrounds">Choose the rounds myself</button>` : ""}<button class="btn" data-k="closestart">Back</button></div>
       </div></div>`;
@@ -1525,7 +1528,7 @@
       case "finale": showPicker = false; startFinale(); break;
       case "localjoin": addLocal(); break;
       case "localdrop": dropLocal(); break;
-      case "kid": G.kid = !G.kid; G.queue = []; G.playNow = false; break;
+      case "kid": G.kid = !G.kid && kidOk(); G.queue = []; G.playNow = false; break;
       case "replay": replayMedia(); break;
       case "close": if (showPicker || showHostQr || showRestore || showStart || showHow) { showPicker = false; showHostQr = false; showRestore = false; showStart = false; showHow = false; } else if (G.showScores) G.showScores = false; else return; break;
       case "unlock": openUpgrade(); return;
@@ -1560,6 +1563,7 @@
     R.forEach(r => { byId[r.id] = r; });
     G.full = [];
     if (!freeTheme(G.theme)) { G.theme = "movies"; G.queue = []; G.playNow = false; }
+    if (G.kid && !kidOk()) G.kid = false;
     if (e.detail && e.detail.fresh) tell("🎉 Unlocked! The host controller, your own rounds, full games and every theme pack are ready.");
     if (e.detail && e.detail.expired) tell("⏳ This TV is back to the free version. Enter the travel pass again for another 8 hours.");
     save(); render(); publish();

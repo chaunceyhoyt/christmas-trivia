@@ -282,6 +282,58 @@ Object.assign(window.THEMES, {
     quickest: "Fastest Seeker", nobody: "Nobody got this one! Ten points from everyone.",
     finaleRain: "✨🏆⚡⭐", winRain: "🎉✨⚡🪄⭐🏆", finaleSub: "The House Cup is about to be awarded.",
     gold: "Golden Snitch", goldIcon: "🟡", finaleEnd: "Mischief managed.", wrap: "That’s a wrap! Mischief managed.", medal: "⚡"
+  }),
+  starwars: Object.assign({}, window.THEMES.movies, {
+    id: "starwars", look: "movies", pack: true, name: "Star Wars", brand: "Star Wars Trivia", emoji: "🌌",
+    about: "The Skywalker saga, the spin-offs and the shows. Deep cuts for real fans.",
+    avatars: ["🌌", "⭐", "🪐", "🚀", "🛸", "🤖", "👽", "🐸", "🐻", "🦍", "👸", "🧔", "⚔️", "🌑", "🌅", "🏜️", "❄️", "🌲", "🦎", "🐉", "🪖", "👑", "🔥", "🥛"],
+    defaultAv: "🌌", face: "Pick your galaxy face", faceShort: "a galaxy face",
+    lobbyH: "Pull up a stool, the cantina band is playing!", count: n => `${n} in the Rebellion`,
+    race: "The Kessel Run", racer: "🚀", finish: "🏁 UNDER 12 PARSECS",
+    pause: "Dropping out of hyperspace. Back in a moment.", phonePause: "The host hit pause. The hyperdrive is out again!",
+    breakLine: "Stretch your legs, the Death Star can wait!", silly: "IT’S A TRAP!", sillyEmoji: "🐟🚨🤪",
+    quickest: "Faster than the Falcon", nobody: "Nobody got this one! I have a bad feeling about this.",
+    finaleRain: "✨🏆⭐🌌", winRain: "🎉✨⭐🚀🌌🏆", finaleSub: "The final battle for the galaxy.",
+    gold: "Medal of Yavin", goldIcon: "🏅", finaleEnd: "May the Force be with you.", wrap: "That’s a wrap! The Force is strong with this one.", medal: "⭐"
+  }),
+  theoffice: Object.assign({}, window.THEMES.movies, {
+    id: "theoffice", look: "movies", pack: true, name: "The Office", brand: "The Office Trivia", emoji: "📎",
+    about: "All nine seasons of the American Office. Grown-ups only, superfans only.",
+    avatars: ["📎", "🗂️", "🖨️", "☕", "🍩", "🥨", "🐻", "🌱", "🏆", "🎤", "📞", "💼", "👔", "🍔", "🐈", "🕶️", "🦉", "🌽", "🎂", "🍪", "🔥", "📺", "🏢", "🥘"],
+    defaultAv: "📎", face: "Pick your desk face", faceShort: "a desk face",
+    lobbyH: "Grab a seat, the meeting is about to start!", count: n => `${n} in the conference room`,
+    race: "The Rabies Fun Run", racer: "🏃", finish: "🏁 RACE FOR THE CURE",
+    pause: "Coffee break. Back in a moment.", phonePause: "The host hit pause. Somebody refill the coffee!",
+    breakLine: "Stretch your legs, it’s Pretzel Day!", silly: "THAT’S WHAT SHE SAID!", sillyEmoji: "😏📎🤪",
+    quickest: "World’s Best Boss", nobody: "Nobody got this one! No, God, please, no!",
+    finaleRain: "✨🏆📎⭐", winRain: "🎉✨📎🏆☕⭐", finaleSub: "Welcome to the Dundies!",
+    gold: "Dundie", goldIcon: "🏆", finaleEnd: "And the Dundie goes to…", wrap: "That’s a wrap! See you at next year’s Dundies.", medal: "🏆"
+  }),
+  friends: Object.assign({}, window.THEMES.movies, {
+    id: "friends", look: "movies", pack: true, name: "Friends", brand: "Friends Trivia", emoji: "☕",
+    about: "All ten seasons of Friends. Could these questions BE any harder?",
+    avatars: ["☕", "🛋️", "🦃", "🐵", "🦆", "🐣", "🎸", "🦖", "🍕", "🍝", "🥪", "🧁", "🗽", "🍰", "🎄", "🦞", "🤵", "👰", "🍷", "💃", "🎹", "🐱", "📺", "🐧"],
+    defaultAv: "☕", face: "Pick your couch face", faceShort: "a couch face",
+    lobbyH: "Grab a spot on the big orange couch!", count: n => `${n} on the couch`,
+    race: "PIVOT! PIVOT!", racer: "🛋️", finish: "🏁 APARTMENT 20",
+    pause: "Coffee break. Back in a moment.", phonePause: "The host hit pause. We were on a break!",
+    breakLine: "Stretch your legs, the coffee’s on!", silly: "PIVOT!", sillyEmoji: "🛋️😱🤪",
+    quickest: "Unagi: total awareness", nobody: "Nobody got this one! Oh. My. God.",
+    finaleRain: "✨🏆☕⭐", winRain: "🎉✨☕🛋️⭐🏆", finaleSub: "The one with the big finale.",
+    gold: "Geller Cup", goldIcon: "🏆", finaleEnd: "The one where somebody wins.", wrap: "That’s a wrap! Could this BE any more fun?", medal: "☕"
+  }),
+  southpark: Object.assign({}, window.THEMES.movies, {
+    id: "southpark", look: "movies", pack: true, name: "South Park", brand: "South Park Trivia", emoji: "🏔️",
+    about: "Twenty-plus seasons of South Park. Grown-ups only, and only the real fans.",
+    avatars: ["🏔️", "❄️", "⛄", "🚌", "🧢", "🍗", "🐔", "👽", "🛸", "🐷", "🦃", "🎸", "🧀", "🌭", "🍟", "🐻", "🐮", "🎃", "🎄", "🌲", "☕", "🦝", "🤖", "🐹"],
+    defaultAv: "🏔️", face: "Pick your mountain-town face", faceShort: "a mountain-town face",
+    lobbyH: "Everybody to the bus stop!", count: n => `${n} at the bus stop`,
+    race: "The Bus Stop Dash", racer: "🚌", finish: "🏁 SOUTH PARK ELEMENTARY",
+    pause: "Recess. Back in a moment.", phonePause: "The host hit pause. Go grab some Cheesy Poofs!",
+    breakLine: "Stretch your legs, it’s recess!", silly: "RESPECT MY AUTHORITAH!", sillyEmoji: "👮🤪🍗",
+    quickest: "Fastest kid in town", nobody: "Nobody got this one! Oh my God, they killed it!",
+    finaleRain: "✨🏆❄️⭐", winRain: "🎉✨❄️🏔️⭐🏆", finaleSub: "You know, I learned something today…",
+    gold: "Gold star", goldIcon: "⭐", finaleEnd: "I learned something today.", wrap: "That’s a wrap! Screw you guys, I’m going home.", medal: "⭐"
   })
 });
 window.THEME_ORDER = ["movies", "xmas"];
