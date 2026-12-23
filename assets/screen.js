@@ -16,7 +16,7 @@
   const PRO_MSG = "🔒 That’s part of PRO: the host controller, picking your own rounds, full-length games, every theme pack and up to 50 players. One-time $3.99: press ⭐ Upgrade to PRO in the lobby.";
   /* Show the Upgrade to PRO buttons (beta only, until this TV has PRO). */
   const upsell = () => !!(ED && ED.beta && !pro());
-  const openUpgrade = () => { if (window.RewindPro) RewindPro.open(); else tell(PRO_MSG); };
+  const openUpgrade = () => { if (window.RewindPro) { RewindPro.open(); if (padShow) proMove(0, 0); } else tell(PRO_MSG); };
   const KEY = ED ? ED.id + "-screen-v1" : "xmas-screen-v2", PKEY = ED ? ED.id + "-photos-v1" : "xmas-photos-v2", LETTERS = "ABCD";
   /* How long the autopilot holds each screen (ms). */
   const HOLD = { intro: 8000, alarm: 11000, land: 3200, reveal: 8000, note: 2500, roundend: 14000, silly: 16000, drawpick: 25000 };
@@ -1570,19 +1570,27 @@
   });
   function unlockSound() { if (!soundOn) { soundOn = SFX.unlock(); $("#soundBanner").hidden = true; } }
   document.addEventListener("click", e => {
-    unlockSound(); padShow = false;
+    unlockSound(); padShow = false; document.querySelectorAll(".pro-modal .pad-focus").forEach(el => el.classList.remove("pad-focus"));
     const b = e.target.closest("[data-k]");
     if (b) act(b.dataset.k);
   });
   document.addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    /* Typing in the Unlock PRO window isn't a game shortcut. Escape closes it. */
-    if (window.RewindPro && RewindPro.isOpen()) { if (e.key === "Escape") RewindPro.close(); return; }
-    if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "")) return;
-    unlockSound();
-    const map = { " ": "next", Enter: "next", ArrowRight: "next", PageDown: "next", ArrowLeft: "prev", PageUp: "prev", a: "alarm", A: "alarm", s: "scores", S: "scores", p: "pause", P: "pause", h: "hostqr", H: "hostqr", m: "mute", M: "mute", r: "picker", R: "picker", Escape: "close" };
-    const navNow = showPicker || showHostQr || showStart || ["lobby", "menu"].includes(G.phase);
     const arrows = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+    unlockSound(); guardBack();
+    if (isBack(e)) { e.preventDefault(); backKeyAt = Date.now(); goBack(); return; }
+    /* The Unlock PRO window: arrows move between its fields and buttons, OK presses or types, Back closes it. */
+    if (window.RewindPro && RewindPro.isOpen()) {
+      if (e.key === "Escape") return RewindPro.close();
+      const typing = document.activeElement && document.activeElement.matches(".pro-modal input");
+      if (arrows[e.key] && !(typing && arrows[e.key][0])) { e.preventDefault(); proMove(...arrows[e.key]); }
+      return;
+    }
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "")) return;
+    const color = REMOTE_COLOR[e.key] ?? REMOTE_COLOR[e.keyCode];
+    if (color !== undefined && answering()) { e.preventDefault(); localAnswer(0, color); return; }
+    const map = { " ": "next", Enter: "next", ArrowRight: "next", PageDown: "next", ArrowLeft: "prev", PageUp: "prev", a: "alarm", A: "alarm", s: "scores", S: "scores", p: "pause", P: "pause", h: "hostqr", H: "hostqr", m: "mute", M: "mute", r: "picker", R: "picker", Escape: "close" };
+    const navNow = showPicker || showHostQr || showStart || showHow || showRestore || ["lobby", "menu"].includes(G.phase);
     if (answering() && /^[1-4]$/.test(e.key)) { e.preventDefault(); localAnswer(0, +e.key - 1); return; }
     if (navNow && arrows[e.key]) { e.preventDefault(); padMove(...arrows[e.key]); return; }
     if (navNow && e.key === "Enter" && padShow) { e.preventDefault(); padPress(); return; }
@@ -1592,6 +1600,53 @@
     e.preventDefault(); act(k);
   });
 
+
+  /* ---------- TV remotes ----------
+     Smart TV browsers send the remote's arrows and OK as arrow keys and Enter. Back is its own key (Samsung 10009,
+     LG 461) or turns into "go back a page", which would end the game. The coloured buttons answer for screen player 1
+     where the TV's browser passes them on (red A, blue B, green C, yellow D, like the answer buttons). */
+  const REMOTE_COLOR = { 403: 0, 406: 1, 404: 2, 405: 3, ColorF0Red: 0, ColorF3Blue: 1, ColorF1Green: 2, ColorF2Yellow: 3 };
+  const isBack = e => e.key === "GoBack" || e.key === "BrowserBack" || e.keyCode === 10009 || e.keyCode === 461;
+  const somethingOpen = () => showPicker || showHostQr || showRestore || showStart || showHow || G.showScores;
+  function goBack() {
+    if (window.RewindPro && RewindPro.isOpen()) { RewindPro.close(); return true; }
+    if (somethingOpen()) { act("close"); return true; }
+    return false;
+  }
+  /* One extra page in the history, added on the first key or click: Back closes what's open, and in a game with players
+     it takes a second Back within 3 seconds to leave. */
+  let guarded = false, backKeyAt = 0, leaveAt = 0;
+  function guardBack() { if (!guarded && history.pushState) { guarded = true; history.pushState({ mt: 1 }, ""); } }
+  window.addEventListener("popstate", () => {
+    if (!guarded) return;
+    if (Date.now() - backKeyAt < 600) return history.pushState({ mt: 1 }, ""); /* the Back key already did its job */
+    if (goBack()) return history.pushState({ mt: 1 }, "");
+    if (!Object.keys(G.players).length || Date.now() - leaveAt < 3000) { guarded = false; return history.back(); }
+    leaveAt = Date.now(); history.pushState({ mt: 1 }, ""); tell("Press Back again to leave the game.");
+  });
+  /* Arrow-key and controller movement inside the Unlock PRO window, which has ordinary fields and buttons. */
+  function proMove(dx, dy) {
+    const box = document.querySelector(".pro-modal"); if (!box) return;
+    const els = [...box.querySelectorAll("input, button")].filter(el => !el.disabled && el.getClientRects().length);
+    if (!els.length) return;
+    const at = els.includes(document.activeElement) ? document.activeElement : null;
+    const next = !at || (!dx && !dy) ? (box.querySelector("input") || els[0]) : nearest(els, at, dx, dy) || at;
+    box.querySelectorAll(".pad-focus").forEach(el => el.classList.remove("pad-focus"));
+    next.focus({ preventScroll: false }); next.classList.add("pad-focus"); padShow = true;
+  }
+  /* The closest element in a direction: far along it, not far off to the side. */
+  function nearest(els, at, dx, dy) {
+    const a = at.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    let best = null, bestScore = Infinity;
+    for (const el of els) {
+      if (el === at) continue;
+      const b = el.getBoundingClientRect(), ddx = b.left + b.width / 2 - ax, ddy = b.top + b.height / 2 - ay;
+      const along = dx ? ddx * dx : ddy * dy; if (along <= 4) continue;
+      const score = along + (dx ? Math.abs(ddy) : Math.abs(ddx)) * 2.5;
+      if (score < bestScore) { bestScore = score; best = el; }
+    }
+    return best;
+  }
 
   /* ---------- Game controller and arrow-key navigation ----------
      Works with any standard gamepad the browser sees (Xbox, PlayStation, Switch Pro, 8BitDo…).
@@ -1615,22 +1670,21 @@
     const was = padShow; padShow = true;
     const at = padEl();
     if (!at || !was) { setPad(at || els.find(e => e.matches(".pick-card:not(.played)")) || els.find(e => e.matches(".btn.red")) || els[0]); return markPad(); }
-    const a = at.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
-    let best = null, bestScore = Infinity;
-    for (const el of els) {
-      if (el === at) continue;
-      const b = el.getBoundingClientRect(), ddx = b.left + b.width / 2 - ax, ddy = b.top + b.height / 2 - ay;
-      const along = dx ? ddx * dx : ddy * dy; if (along <= 4) continue;
-      const score = along + (dx ? Math.abs(ddy) : Math.abs(ddx)) * 2.5;
-      if (score < bestScore) { bestScore = score; best = el; }
-    }
+    const best = nearest(els, at, dx, dy);
     if (best) setPad(best);
     markPad();
   }
   function padPress() { const el = padShow && padEl(); if (el) act(el.dataset.k); else act("next"); }
   const PADS = { 0: "a", 1: "b", 2: "x", 3: "y", 4: "lb", 5: "rb", 8: "view", 9: "start", 12: "up", 13: "down", 14: "left", 15: "right" };
   function padFire(k) {
-    unlockSound();
+    unlockSound(); guardBack();
+    if (window.RewindPro && RewindPro.isOpen()) {
+      const dirs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+      if (dirs[k]) return proMove(...dirs[k]);
+      if (k === "a") { const el = document.activeElement; if (el && el.matches(".pro-modal button")) el.click(); else proMove(0, 0); return; }
+      if (k === "b") return RewindPro.close();
+      return;
+    }
     switch (k) {
       case "up": return padMove(0, -1);
       case "down": return padMove(0, 1);
