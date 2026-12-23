@@ -114,12 +114,12 @@ Deno.serve(async req => {
         const since = new Date(Date.now() - 3600_000).toISOString();
         const { count } = await db.from("rewind_restore_fails").select("id", { count: "exact", head: true }).eq("email", email).gte("at", since);
         if ((count || 0) >= 8) return json({ error: "too_many" }, 429);
-        const { data: p } = await db.from("rewind_purchases").select("id, email, travel_hours").eq("restore_code", code.slice(0, 4) + "-" + code.slice(4)).maybeSingle();
+        const { data: p } = await db.from("rewind_purchases").select("id, email, travel_hours, max_devices").eq("restore_code", code.slice(0, 4) + "-" + code.slice(4)).maybeSingle();
         if (!p || p.email.trim().toLowerCase() !== email) {
           await db.from("rewind_restore_fails").insert({ email });
           return json({ error: "no_match" }, 404);
         }
-        return json({ token: await registerDevice(p.id, b.device as string, p.travel_hours) });
+        return json({ token: await registerDevice(p.id, b.device as string, p.travel_hours, p.max_devices) });
       }
       /* Lock this TV again (frees one of the purchase's TV slots). */
       case "forget": {

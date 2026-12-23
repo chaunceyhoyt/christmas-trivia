@@ -1,4 +1,4 @@
-// Owner-only tools for Movie Time Trivia PRO: upload a theme pack, or give someone a free (comp) purchase.
+// Owner-only tools for Movie Time Trivia PRO: upload a theme pack, or give someone a free (comp) purchase or screener pass.
 // Send header x-admin-key; its SHA-256 must be in the rewind_admin_keys table.
 import { db, randomCode } from "../_shared/rewind.ts";
 
@@ -20,8 +20,11 @@ Deno.serve(async req => {
     return error ? json({ error: error.message }, 500) : json({ ok: true, bytes: b.source.length });
   }
   if (b.action === "comp" && typeof b.email === "string" && b.email.includes("@")) {
+    /* Optional limits: travel_hours (each TV stays unlocked that long, 1-72) and max_devices (TVs at once, 1-5). */
+    const num = (v: unknown, lo: number, hi: number) => Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi ? v as number : null;
     const code = randomCode();
-    const { error } = await db.from("rewind_purchases").insert({ email: b.email.trim().toLowerCase(), restore_code: code, note: String(b.note || "comp") });
+    const { error } = await db.from("rewind_purchases").insert({ email: b.email.trim().toLowerCase(), restore_code: code, note: String(b.note || "comp").slice(0, 200),
+      travel_hours: num(b.travel_hours, 1, 72), max_devices: num(b.max_devices, 1, 5) });
     return error ? json({ error: error.message }, 500) : json({ ok: true, code });
   }
   return json({ error: "bad_request" }, 400);

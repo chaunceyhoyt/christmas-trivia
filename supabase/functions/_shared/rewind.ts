@@ -19,8 +19,9 @@ export function randomToken(): string {
 }
 
 /* Unlock a TV for a purchase and return its token (the same token if that TV was already unlocked).
-   hours: a travel pass, so the TV locks again that many hours after it was unlocked (a lapsed TV starts a new pass). */
-export async function registerDevice(purchaseId: string, deviceId: string, hours?: number | null): Promise<string> {
+   hours: a travel pass, so the TV locks again that many hours after it was unlocked (a lapsed TV starts a new pass).
+   maxDevices: how many TVs at once (screener passes use 1); a new TV past it pushes out the one used longest ago. */
+export async function registerDevice(purchaseId: string, deviceId: string, hours?: number | null, maxDevices?: number | null): Promise<string> {
   const now = Date.now(), until = hours ? new Date(now + hours * 3600_000).toISOString() : null;
   const { data: have } = await db.from("rewind_devices").select("token, expires_at").eq("purchase_id", purchaseId).eq("device_id", deviceId).maybeSingle();
   let token = have?.token;
@@ -34,7 +35,7 @@ export async function registerDevice(purchaseId: string, deviceId: string, hours
   }
   await db.from("rewind_devices").delete().eq("purchase_id", purchaseId).lte("expires_at", new Date(now).toISOString());
   const { data: all } = await db.from("rewind_devices").select("token").eq("purchase_id", purchaseId).order("last_seen", { ascending: false });
-  const extra = (all || []).slice(MAX_DEVICES).map(r => r.token);
+  const extra = (all || []).slice(maxDevices || MAX_DEVICES).map(r => r.token);
   if (extra.length) await db.from("rewind_devices").delete().in("token", extra);
   return token;
 }
