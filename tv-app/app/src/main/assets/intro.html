@@ -28,22 +28,24 @@
     <linearGradient id="label" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7efdc"/><stop offset="1" stop-color="#e9dfc6"/></linearGradient>
     <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <linearGradient id="glint" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <clipPath id="win"><rect x="112" y="128" width="176" height="62" rx="6"/></clipPath>
+    <clipPath id="win"><rect x="62" y="122" width="276" height="88" rx="5"/></clipPath>
     <clipPath id="disc"><circle cx="200" cy="78" r="26"/></clipPath>
     <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <g id="hub">
-      <circle r="10.5" fill="#ece7dc"/><circle r="4.2" fill="#1a1a1e"/>
-      <g fill="#1a1a1e"><rect x="-1.3" y="-10" width="2.6" height="4.4"/><rect x="-1.3" y="-10" width="2.6" height="4.4" transform="rotate(60)"/><rect x="-1.3" y="-10" width="2.6" height="4.4" transform="rotate(120)"/>
-        <rect x="-1.3" y="-10" width="2.6" height="4.4" transform="rotate(180)"/><rect x="-1.3" y="-10" width="2.6" height="4.4" transform="rotate(240)"/><rect x="-1.3" y="-10" width="2.6" height="4.4" transform="rotate(300)"/></g>
+      <circle r="12.5" fill="#ece7dc"/><circle r="5" fill="#1a1a1e"/>
+      <g fill="#1a1a1e"><rect x="-1.5" y="-12" width="3" height="5"/><rect x="-1.5" y="-12" width="3" height="5" transform="rotate(60)"/><rect x="-1.5" y="-12" width="3" height="5" transform="rotate(120)"/>
+        <rect x="-1.5" y="-12" width="3" height="5" transform="rotate(180)"/><rect x="-1.5" y="-12" width="3" height="5" transform="rotate(240)"/><rect x="-1.5" y="-12" width="3" height="5" transform="rotate(300)"/></g>
     </g>
   </defs>
   <g id="tape">
-    <!-- shell -->
-    <rect x="20" y="26" width="360" height="198" rx="10" fill="url(#shell)" stroke="#5a5a63" stroke-width="1.6"/>
-    <rect x="28" y="30" width="344" height="4" rx="2" fill="#2e2e34"/>
-    <g fill="#2b2b31" stroke="#3a3a41" stroke-width=".6"><circle cx="34" cy="40" r="3.4"/><circle cx="366" cy="40" r="3.4"/><circle cx="34" cy="210" r="3.4"/><circle cx="366" cy="210" r="3.4"/></g>
+    <!-- a VHS shell: wide and flat (about 1.8 : 1), grip ridges on both ends, the dust flap along the top edge -->
+    <rect x="10" y="22" width="380" height="208" rx="7" fill="url(#shell)" stroke="#5a5a63" stroke-width="1.6"/>
+    <rect x="14" y="26" width="372" height="7" rx="2" fill="#2c2c32" stroke="#45454d" stroke-width=".6"/>
+    <g stroke="#3d3d45" stroke-width="1.4">
+      <path d="M18 44V212M23 44V212M28 44V212M33 44V212"/><path d="M367 44V212M372 44V212M377 44V212M382 44V212"/>
+    </g>
     <!-- label -->
-    <rect x="48" y="40" width="304" height="76" rx="4" fill="url(#label)"/>
+    <rect x="48" y="40" width="304" height="74" rx="3" fill="url(#label)"/>
     <g><rect x="48" y="40" width="61" height="6" fill="#e0263f"/><rect x="109" y="40" width="61" height="6" fill="#f97316"/><rect x="170" y="40" width="60" height="6" fill="#facc15"/><rect x="230" y="40" width="61" height="6" fill="#22c55e"/><rect x="291" y="40" width="61" height="6" fill="#3b82f6"/></g>
     <g font-family="Helvetica Neue, Roboto, Arial, sans-serif" fill="#2a2420">
       <text x="62" y="70" font-size="9" font-weight="700" letter-spacing="2.4">STUDIO IV</text>
@@ -59,17 +61,14 @@
         font-size="29" font-weight="700" letter-spacing="1" fill="#fff">IV</text>
       <g clip-path="url(#disc)"><rect id="sweep" x="150" y="40" width="22" height="80" fill="url(#glint)" transform="skewX(-18)" opacity="0"/></g>
     </g>
-    <!-- window with the reels -->
-    <rect x="112" y="128" width="176" height="62" rx="6" fill="#0d0d11" stroke="#2c2c33" stroke-width="1.2"/>
+    <!-- the big window with both reels -->
+    <rect x="62" y="122" width="276" height="88" rx="5" fill="#0c0c10" stroke="#2c2c33" stroke-width="1.4"/>
     <g clip-path="url(#win)">
-      <circle id="spoolL" cx="152" cy="159" r="16" fill="#4a3127" stroke="#6b4a3a" stroke-width=".8"/><circle id="spoolR" cx="248" cy="159" r="28" fill="#4a3127" stroke="#6b4a3a" stroke-width=".8"/>
-      <use id="hubL" href="#hub" x="152" y="159"/><use id="hubR" href="#hub" x="248" y="159"/>
-      <rect x="112" y="128" width="176" height="62" fill="url(#glass)"/>
+      <circle id="spoolL" cx="132" cy="166" r="22" fill="#30211a" stroke="#4a3328" stroke-width=".8"/><circle id="spoolR" cx="268" cy="166" r="40" fill="#30211a" stroke="#4a3328" stroke-width=".8"/>
+      <use id="hubL" href="#hub" x="132" y="166"/><use id="hubR" href="#hub" x="268" y="166"/>
+      <rect x="62" y="122" width="276" height="88" fill="url(#glass)"/>
     </g>
-    <!-- tape path along the bottom -->
-    <path d="M44 224 L64 204 H336 L356 224 Z" fill="#0f0f12" stroke="#2a2a30" stroke-width="1"/>
-    <rect x="70" y="212" width="260" height="2.2" fill="#3a2820"/>
-    <g fill="#55555c"><rect x="64" y="208" width="7" height="10" rx="1.5"/><rect x="329" y="208" width="7" height="10" rx="1.5"/></g>
+    <text x="40" y="224" font-family="Helvetica Neue, Roboto, Arial, sans-serif" font-size="8" font-weight="800" font-style="italic" letter-spacing="1" fill="#3a3a42">VHS</text>
   </g>
 </svg>
 <canvas id="noise" width="160" height="90"></canvas>
@@ -91,7 +90,7 @@
   const lerp = (a, b, t) => a + (b - a) * t, clamp = t => Math.max(0, Math.min(1, t));
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, easeIn = t => t * t * t;
   /* Camera: [centre x, centre y, width] of the view; height follows 16:9. Width moves in log space for an even zoom. */
-  const CAM0 = [200, 125, 600], CAM1 = [200, 125, 540], LOGO = [200, 78, 150], INTO = [200, 61, 0.6];
+  const CAM0 = [200, 126, 620], CAM1 = [200, 126, 560], LOGO = [200, 78, 150], INTO = [200, 61, 0.6];
   function cam(c) { const w = c[2], h = w * 9 / 16; svg.setAttribute("viewBox", `${c[0] - w / 2} ${c[1] - h / 2} ${w} ${h}`); }
   const mix = (a, b, t, tc = t) => [lerp(a[0], b[0], tc), lerp(a[1], b[1], tc), Math.exp(lerp(Math.log(a[2]), Math.log(b[2]), t))];
 
@@ -155,7 +154,7 @@
       /* rewinding: reels spin backwards ever faster, tape winds onto the left reel, the picture wobbles */
       const p = t / T.rewEnd, speed = lerp(.15, 1.6, ease(clamp(p * 1.4))) * (p > .9 ? lerp(1, .35, (p - .9) / .1) : 1);
       angle -= speed * dt;
-      spoolL.setAttribute("r", lerp(16, 27, p)); spoolR.setAttribute("r", lerp(28, 17, p));
+      spoolL.setAttribute("r", lerp(22, 39, p)); spoolR.setAttribute("r", lerp(40, 23, p));
       const jx = (Math.random() - .5) * 2.2, jy = (Math.random() - .5) * .8;
       tape.setAttribute("transform", `translate(${jx} ${jy})`);
       cam(mix(CAM0, CAM1, ease(p)));
@@ -167,7 +166,7 @@
       /* stop: a small jolt */
       const p = (t - T.rewEnd) / (T.play - T.rewEnd);
       tape.setAttribute("transform", `translate(0 ${Math.sin(p * Math.PI * 3) * (1 - p) * 2.5})`);
-      spoolL.setAttribute("r", 27); spoolR.setAttribute("r", 17);
+      spoolL.setAttribute("r", 39); spoolR.setAttribute("r", 23);
       cam(CAM1); drawNoise(.05); bar.style.top = "-20vh";
       mode.textContent = "■ STOP"; count.textContent = "0:00:00";
     } else {
@@ -188,7 +187,7 @@
       if (t > T.play + 150) iv.setAttribute("filter", "url(#glow)");
       if (t > T.end) fade.style.opacity = clamp((t - T.end) / 150);
     }
-    hubL.setAttribute("transform", `rotate(${angle} 152 159)`); hubR.setAttribute("transform", `rotate(${angle} 248 159)`);
+    hubL.setAttribute("transform", `rotate(${angle} 132 166)`); hubR.setAttribute("transform", `rotate(${angle} 268 166)`);
     if (t >= T.done) return done();
     requestAnimationFrame(frame);
   }
