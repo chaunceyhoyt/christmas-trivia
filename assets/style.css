@@ -754,7 +754,6 @@ h1, h2 { text-wrap: balance; }
 .pick-head { display: flex; align-items: center; justify-content: space-between; gap: 1vw; }
 .pick-head h2 { margin: 0; }
 .picker .label { color: var(--cran); margin: 1.6vh 0 .6vh; }
-.picker .label .btn.small-btn { font-size: clamp(.7rem, min(.95vw, 1.7vh), 1rem); padding: .35em .9em; margin-left: .8em; vertical-align: middle; letter-spacing: 0; text-transform: none; }
 .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 40vw), 1fr)); gap: .7vw; }
 .pick-card { display: grid; gap: .2em; text-align: left; border: 0; border-radius: 12px; padding: .7em .9em; background: var(--cream2); color: var(--ink); box-shadow: 0 3px 0 rgba(0, 0, 0, .18); }
 .pick-card b { font-family: var(--display); font-weight: 400; font-size: clamp(.95rem, 1.25vw, 1.4rem); line-height: 1.05; }
@@ -883,7 +882,9 @@ body.pack-toons  { --cran: #2f8cff; --cran2: #1b5fc4; --accent-glow: rgba(47, 14
 body.pack-anime  { --cran: #a855f7; --cran2: #7e22ce; --accent-glow: rgba(168, 85, 247, .24); }
 body.pack-horror { --cran: #b80f2a; --cran2: #5c0612; --accent-glow: rgba(184, 15, 42, .26); }
 body.pack-romance { --cran: #f0509b; --cran2: #be185d; --accent-glow: rgba(240, 80, 155, .22); }
-body.pack-scifi, body.pack-heroes, body.pack-toons, body.pack-anime, body.pack-horror, body.pack-romance {
+body.pack-rings  { --cran: #d9a33a; --cran2: #9a6b12; --accent-glow: rgba(217, 163, 58, .24); }
+body.pack-wizards { --cran: #7c5cff; --cran2: #4c32c9; --accent-glow: rgba(124, 92, 255, .24); }
+body.pack-scifi, body.pack-heroes, body.pack-toons, body.pack-anime, body.pack-horror, body.pack-romance, body.pack-rings, body.pack-wizards {
   background-image:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px),
     radial-gradient(ellipse 75% 60% at 50% 35%, var(--accent-glow), transparent 70%),
@@ -1083,7 +1084,7 @@ body.theme-movies {
   background-size: auto;
 }
 /* Theme packs keep the wood wall, lit by their own color. */
-body.pack-scifi, body.pack-heroes, body.pack-toons, body.pack-anime, body.pack-horror, body.pack-romance {
+body.pack-scifi, body.pack-heroes, body.pack-toons, body.pack-anime, body.pack-horror, body.pack-romance, body.pack-rings, body.pack-wizards {
   background-image:
     radial-gradient(ellipse 85% 70% at 50% 42%, var(--accent-glow), transparent 70%),
     radial-gradient(ellipse 120% 100% at 50% 45%, rgba(0, 0, 0, .25) 30%, rgba(0, 0, 0, .72)),

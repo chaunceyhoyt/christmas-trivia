@@ -255,7 +255,34 @@ Object.assign(window.THEMES, {
       sharp: ["🎯", "Mr. or Ms. Right", "Right, again and again."], first: ["💘", "Love at First Bite", "Always first to say it."],
       comeback: ["📈", "The Second Chance", "Love always finds a way."], slow: ["💭", "The Overthinker", "Wrote three drafts of every answer."],
       close: ["🥈", "The Runner-Up Bouquet", "Always a bridesmaid…"] }
-  }
+  },
+  /* Film-series packs: the Movie Time wording, with their own faces and a few lines of their own. */
+  rings: Object.assign({}, window.THEMES.movies, {
+    id: "rings", look: "movies", pack: true, name: "Lord of the Rings", brand: "Lord of the Rings Trivia", emoji: "💍",
+    about: "The Lord of the Rings movie trilogy: The Fellowship of the Ring, The Two Towers and The Return of the King.",
+    avatars: ["💍", "🧙‍♂️", "🧝", "🧔", "🏹", "🗡️", "🪓", "🛡️", "🐴", "🦅", "🌋", "🏔️", "🌳", "🍄", "🥔", "🍺", "🕷️", "👁️", "🔥", "🗺️", "🌙", "⭐", "🏰", "🐉"],
+    defaultAv: "💍", face: "Pick your Fellowship face", faceShort: "a Fellowship face",
+    lobbyH: "Pull up a chair at the Prancing Pony!", count: n => `${n} in the Fellowship`,
+    race: "The Road to Mordor", racer: "🧙‍♂️", finish: "🌋 MOUNT DOOM",
+    pause: "Second breakfast. Back in a moment.", phonePause: "The host hit pause. Time for second breakfast!",
+    breakLine: "Stretch your legs, it’s a long walk to Mordor!", silly: "FLY, YOU FOOLS!", sillyEmoji: "🧙‍♂️💍🤪",
+    quickest: "Swift as Shadowfax", nobody: "Nobody got this one! Fool of a Took!",
+    finaleRain: "✨🏆💍⭐", winRain: "🎉✨💍🧙‍♂️⭐🏆", finaleSub: "Gather round, the tale is nearly told.",
+    gold: "Golden ring", goldIcon: "💍", finaleEnd: "There and back again.", wrap: "That’s a wrap! You bow to no one.", medal: "💍"
+  }),
+  wizards: Object.assign({}, window.THEMES.movies, {
+    id: "wizards", look: "movies", pack: true, name: "Harry Potter", brand: "Harry Potter Trivia", emoji: "🪄",
+    about: "All eight Harry Potter movies: spells, potions, Quidditch, Hogwarts and the Battle of Hogwarts.",
+    avatars: ["⚡", "🧙", "🦉", "🪄", "🧹", "📚", "🐈‍⬛", "🦌", "🐍", "🦁", "🦡", "🦅", "🔮", "🧪", "🍫", "🐸", "🎩", "🗝️", "🏰", "🐉", "🧣", "🍭", "🌙", "👓"],
+    defaultAv: "🪄", face: "Pick your wizard face", faceShort: "a wizard face",
+    lobbyH: "Grab your wand, the feast is about to begin!", count: n => `${n} young wizards`,
+    race: "The Quidditch Cup", racer: "🧹", finish: "🏆 THE HOUSE CUP",
+    pause: "Off to Honeydukes. Back in a moment.", phonePause: "The host hit pause. Grab a Chocolate Frog!",
+    breakLine: "Stretch your legs, grab a Butterbeer!", silly: "MISCHIEF MANAGED!", sillyEmoji: "⚡🪄🤪",
+    quickest: "Fastest Seeker", nobody: "Nobody got this one! Ten points from everyone.",
+    finaleRain: "✨🏆⚡⭐", winRain: "🎉✨⚡🪄⭐🏆", finaleSub: "The House Cup is about to be awarded.",
+    gold: "Golden Snitch", goldIcon: "🟡", finaleEnd: "Mischief managed.", wrap: "That’s a wrap! Mischief managed.", medal: "⚡"
+  })
 });
 window.THEME_ORDER = ["movies", "xmas"];
 /* The brand: "Movie Time". Each theme adds its own line: "Movie Time: Christmas Trivia", "Movie Time: Sci-Fi Trivia".

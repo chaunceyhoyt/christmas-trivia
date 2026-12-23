@@ -84,12 +84,7 @@
   if (!THEMES[G.theme] || !THEME_ORDER.includes(G.theme) || !freeTheme(G.theme)) G.theme = THEME_ORDER.includes("movies") ? "movies" : THEME_ORDER[0];
   const T = () => themeOf(G.theme);
   const inTheme = x => (x.theme || "xmas") === G.theme;
-  const TR = () => R.filter(r => inTheme(r) && (!r.set || pro()));
-  /* Question packs (PRO, loaded by pro.js): extra rounds for a theme, grouped by r.set, e.g. one film series.
-     They stay out of the random games and play when picked, one by one or as a whole pack. */
-  const SETS = () => window.ROUND_SETS || {};
-  const setRounds = k => TR().filter(r => r.set === k && (G.kid ? r.kind === "kid" : r.kind !== "kid" && !r.extra));
-  const setsHere = () => Object.keys(SETS()).filter(k => TR().some(r => r.set === k));
+  const TR = () => R.filter(inTheme);
   const promptsFor = list => list.filter(x => inTheme(x) && (!G.kid || x.kid));
   const qIndex = () => G.order[G.qi];
   const curQ = () => {
@@ -367,7 +362,6 @@
       case "kid": G.kid = !!m.on; break;
       case "theme": setTheme(m.id); break;
       case "playNow": playNow(); break;
-      case "playSet": if (SETS()[m.set] && setRounds(m.set).length) playNow(m.set); break;
       case "scores": G.showScores = !G.showScores; break;
       case "adj": if (G.players[m.pid]) G.players[m.pid].score += Math.max(-500, Math.min(500, m.d | 0)); break;
       case "setScore": if (G.players[m.pid] && Number.isFinite(+m.v)) G.players[m.pid].score = Math.max(-99999, Math.min(999999, Math.round(+m.v))); break;
@@ -439,8 +433,7 @@
     main.send("state", s);
     host.send("hoststate", Object.assign({}, s, {
       secret: q ? { answer: G.correct >= 0 ? G.choices[G.correct] : q[1], correct: G.correct, note: q[3] || "", q: q[0], choices: G.choices, ans: G.ans } : null,
-      sets: setsHere().map(k => ({ id: k, name: SETS()[k].name, emoji: SETS()[k].emoji })),
-      rounds: TR().filter(x => needsPhones(x) || enough(x)).map(x => ({ id: x.id, title: x.title, beta: !!x.beta, kind: x.kind, set: x.set || "", n: x.kind === "draw" || x.kind === "fib" ? 1 : x.kind === "gif" ? (GIFKEY ? 1 : 0) : howMany(x) ? Math.min(howMany(x), playable(x).length) : playable(x).length, total: x.qs.length, played: G.played.includes(x.id),
+      rounds: TR().filter(x => needsPhones(x) || enough(x)).map(x => ({ id: x.id, title: x.title, beta: !!x.beta, kind: x.kind, n: x.kind === "draw" || x.kind === "fib" ? 1 : x.kind === "gif" ? (GIFKEY ? 1 : 0) : howMany(x) ? Math.min(howMany(x), playable(x).length) : playable(x).length, total: x.qs.length, played: G.played.includes(x.id),
         c1: x.c1 || "", timer: timerFor(x), extra: !!x.extra })),
       queue: G.queue.slice(), surprise: G.surprise, phones: phoneIds().length, lastLabel: G.lastKey && G.scored[G.lastKey] ? G.lastLabel : "",
       pro: pro(), saves: saves.filter(x => x.id !== G.code), backups: canBackup, themes: THEME_ORDER.map(k => ({ id: k, name: THEMES[k].name, emoji: THEMES[k].emoji })), muted: SFX.muted, music: SFX.musicOn,
@@ -462,8 +455,8 @@
     shuffle(opts);
     return { choices: opts, correct: opts.indexOf(String(q[1])) };
   }
-  const defaultPool = () => TR().filter(r => (G.kid ? r.kind === "kid" : r.kind === "feature" || r.kind === "media") && !r.extra && !r.set && !G.played.includes(r.id) && playable(r).length);
-  const surprisePool = () => TR().filter(r => (G.kid ? r.kind === "kid" : r.kind === "alarm") && !r.set && !G.played.includes(r.id) && !G.queue.includes(r.id));
+  const defaultPool = () => TR().filter(r => (G.kid ? r.kind === "kid" : r.kind === "feature" || r.kind === "media") && !r.extra && !G.played.includes(r.id) && playable(r).length);
+  const surprisePool = () => TR().filter(r => (G.kid ? r.kind === "kid" : r.kind === "alarm") && !G.played.includes(r.id) && !G.queue.includes(r.id));
 
   const drawSecs = r => (G.kid ? Math.max(120, r.drawSec || 90) : r.drawSec || 90);
   /* A short message on the TV, for things that can't start (and why). */
@@ -626,7 +619,7 @@
   }
   function surpriseNow(id) {
     let r = id && byId[id];
-    if (!r) { let pool = surprisePool(); if (!pool.length) pool = TR().filter(x => x.kind === (G.kid ? "kid" : "alarm") && !x.set); r = pool[Math.floor(Math.random() * pool.length)]; }
+    if (!r) { let pool = surprisePool(); if (!pool.length) pool = TR().filter(x => x.kind === (G.kid ? "kid" : "alarm")); r = pool[Math.floor(Math.random() * pool.length)]; }
     if (r) pick(r.id);
   }
   function startFromQueue() {
@@ -868,7 +861,7 @@
   }
   /* Play Now: no host needed. Builds a playlist for the theme, turns on the autopilot, and ends with the finale. */
   function buildPlaylist() {
-    const ok = r => !G.played.includes(r.id) && enough(r) && !r.set;
+    const ok = r => !G.played.includes(r.id) && enough(r);
     const n = phoneIds().length; // party games need phones
     if (!pro()) { /* free version: 4 random rounds, the last one the double-points finale */
       if (G.kid) return shuffle(TR().filter(r => r.kind === "kid" && ok(r))).slice(0, 4).map(r => r.id);
@@ -884,24 +877,16 @@
     const finale = TR().find(r => r.kind === "feature" && r.mult && !r.extra && ok(r));
     const speed = TR().find(r => r.kind === "feature" && r.speed && ok(r));
     const media = shuffle(TR().filter(r => r.kind === "media" && ok(r) && playable(r).length >= 5));
-    const party = shuffle(TR().filter(r => (r.kind === "fib" || r.kind === "draw" || (r.kind === "gif" && GIFKEY)) && !r.set && !G.played.includes(r.id)));
+    const party = shuffle(TR().filter(r => (r.kind === "fib" || r.kind === "draw" || (r.kind === "gif" && GIFKEY)) && !G.played.includes(r.id)));
     const picked = shuffle(feats).slice(0, 4);
     const list = [picked[0], media[0] || picked[4], picked[1], n >= 3 ? party[0] : null, picked[2], speed, picked[3], n >= 3 ? party[1] : null, finale];
     return list.filter(Boolean).map(r => r.id).filter((id, i, a) => a.indexOf(id) === i);
   }
-  function playNow(set) {
+  function playNow() {
     const fresh = G.phase === "lobby";
-    if (set) { /* a whole question pack, in order, its finale last */
-      const all = setRounds(set).filter(enough);
-      let list = all.filter(r => !G.played.includes(r.id));
-      if (!list.length) { G.played = G.played.filter(id => !all.some(r => r.id === id)); list = all; }
-      if (!list.length) return;
-      G.queue = list.filter(r => !r.mult).concat(list.filter(r => r.mult)).map(r => r.id);
-    } else {
-      G.queue = buildPlaylist();
-      if (G.queue.length < (pro() ? 1 : 4)) { G.played = []; G.queue = buildPlaylist(); }
-    }
-    G.playNow = true; G.auto = true; G.hold = false; if (!G.kid) G.surprise = pro() && !set;
+    G.queue = buildPlaylist();
+    if (G.queue.length < (pro() ? 1 : 4)) { G.played = []; G.queue = buildPlaylist(); }
+    G.playNow = true; G.auto = true; G.hold = false; if (!G.kid) G.surprise = pro();
     if (fresh && Object.keys(G.players).length && !(ED && ED.id === "office")) return startOpening();
     toMenu(); G.stepAt = Date.now() + Math.max(15, Math.min(G.breakSec, 30)) * 1000;
   }
@@ -1364,12 +1349,12 @@
   /* The round picker: lets the TV (with a controller, mouse or keyboard) pick rounds without the host phone. */
   function vPicker() {
     const groups = G.kid ? [["Kid rounds 🧸", r => r.kind === "kid"], ["Party games", r => ["draw", "gif", "fib"].includes(r.kind)]]
-      : [["Rounds", r => r.kind === "feature" && !r.extra && !r.set], ...setsHere().map(k => [SETS()[k].emoji + " " + SETS()[k].name, r => r.set === k && r.kind !== "kid" && !r.extra, k]), ["Pictures & sounds", r => r.kind === "media"], ["Party games", r => ["draw", "gif", "fib"].includes(r.kind)], ["Surprise rounds 🚨", r => r.kind === "alarm"]];
+      : [["Rounds", r => r.kind === "feature" && !r.extra], ["Pictures & sounds", r => r.kind === "media"], ["Party games", r => ["draw", "gif", "fib"].includes(r.kind)], ["Surprise rounds 🚨", r => r.kind === "alarm"]];
     const count = r => needsPhones(r) && !phoneIds().length ? "Needs phone players" : ["draw", "fib"].includes(r.kind) ? "Party" : r.kind === "gif" ? (GIFKEY ? "Party" : "Needs GIPHY key") : `${howMany(r) ? Math.min(howMany(r), playable(r).length) : playable(r).length} Q`;
     const can = r => needsPhones(r) ? phoneIds().length > 0 && (r.kind !== "gif" || !!GIFKEY) : (r.kind === "gif" ? !!GIFKEY : playable(r).length > 0);
-    const body = groups.map(([label, f, set]) => {
+    const body = groups.map(([label, f]) => {
       const rs = TR().filter(r => f(r) && (needsPhones(r) || enough(r))); if (!rs.length) return "";
-      return `<p class="label">${esc(label)}${set ? ` <button class="btn small-btn" data-k="playset:${esc(set)}">▶ Play the whole pack</button>` : ""}</p><div class="pick-grid">${rs.map(r => `<button class="pick-card${G.played.includes(r.id) ? " played" : ""}${G.queue.includes(r.id) ? " queued" : ""}" data-k="${can(r) ? "play:" + r.id : "none"}"${can(r) ? "" : " disabled"}>
+      return `<p class="label">${esc(label)}</p><div class="pick-grid">${rs.map(r => `<button class="pick-card${G.played.includes(r.id) ? " played" : ""}${G.queue.includes(r.id) ? " queued" : ""}" data-k="${can(r) ? "play:" + r.id : "none"}"${can(r) ? "" : " disabled"}>
         <b>${esc(r.title)}${betaTag(r)}</b><span>${esc(count(r))}${G.played.includes(r.id) ? " · played" : ""}${G.queue.includes(r.id) ? " · in playlist" : ""}</span></button>`).join("")}</div>`;
     }).join("");
     return `<div class="modal picker"><div class="modal-card doily"><div class="pick-head"><h2>Choose a round</h2><button class="btn" data-k="closepicker">Close</button></div>
@@ -1440,12 +1425,11 @@
         <p><b>PRO</b> (one-time ${esc(ED.price || "")}): build your own playlist of rounds, full-length games with surprise rounds, and the <b>host controller</b> on your phone to take over from the autopilot: pause, skip, choose what’s next and fix scores. Plus every theme pack and up to 50 players.</p>
         ${pro() ? `<p class="small">⭐ PRO is unlocked on this TV.</p>` : `<button class="btn gold" data-k="unlock">⭐ Upgrade to PRO</button>`}</section>` : ""}</div>`;
     else {
-      const t = THEMES[howTab], rs = R.filter(r => (r.theme || "xmas") === howTab && !r.extra && (!r.set || pro()));
+      const t = THEMES[howTab], rs = R.filter(r => (r.theme || "xmas") === howTab && !r.extra);
       const group = (title, f) => { const l = rs.filter(f); return l.length ? `<h3>${title}</h3><ul class="how-rounds">${l.map(r => `<li><b>${esc(r.title)}</b><span>${esc(r.sub || r.rule || r.tagline || "")}</span></li>`).join("")}</ul>` : ""; };
       const locked = paid && !freeTheme(howTab);
       body = `<p class="how-about">${esc(t.about || "")}${locked ? ` <span class="pro-tag">PRO</span>` : ""}</p>
-        ${rs.length ? group("Trivia rounds", r => (r.kind === "feature" || r.kind === "media") && !r.set)
-          + Object.keys(SETS()).map(k => group(esc(SETS()[k].emoji + " " + SETS()[k].name + " pack"), r => r.set === k)).join("") + group("Party games (phones)", r => ["draw", "gif", "fib"].includes(r.kind))
+        ${rs.length ? group("Trivia rounds", r => r.kind === "feature" || r.kind === "media") + group("Party games (phones)", r => ["draw", "gif", "fib"].includes(r.kind))
           + group("Surprise rounds" + (paid ? " (PRO, full-length games)" : ""), r => r.kind === "alarm") + group("Kid rounds 🧸", r => r.kind === "kid")
           : `<p>${t.pack ? "This pack’s rounds load once PRO is unlocked on this TV." : "No rounds here yet."}</p>`}`;
     }
@@ -1563,7 +1547,6 @@
         if (k.startsWith("ans:")) { localAnswer(0, +k.slice(4)); return; }
         if (k.startsWith("theme:")) { setTheme(k.slice(6)); break; }
         if (k.startsWith("howtab:")) { howTab = k.slice(7); render(); return; }
-        if (k.startsWith("playset:")) { showPicker = false; showStart = false; if (setRounds(k.slice(8)).length) playNow(k.slice(8)); break; }
         if (k.startsWith("play:")) { showPicker = false; G.hold = false; pick(k.slice(5)); break; }
         return;
     }
