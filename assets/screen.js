@@ -175,6 +175,12 @@
   let asked = {};
   try { asked = JSON.parse(localStorage.getItem("xmas-asked-v1") || "{}") || {}; } catch (e) {}
   const saveAsked = () => { try { localStorage.setItem("xmas-asked-v1", JSON.stringify(asked)); } catch (e) {} };
+  /* Which rounds this TV played lately (oldest first), so a new game starts with rounds it hasn't seen in a while. */
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem("mt-recent-rounds") || "[]") || []; } catch (e) {}
+  const noteRound = id => { recent = recent.filter(x => x !== id).concat(id).slice(-80); try { localStorage.setItem("mt-recent-rounds", JSON.stringify(recent)); } catch (e) {} };
+  /* Shuffled, then rounds never played come first and the most recently played go last. */
+  const freshFirst = rs => shuffle(rs.slice()).sort((a, b) => recent.indexOf(a.id) - recent.indexOf(b.id));
   const playable = r => r.qs.map((q, i) => i).filter(i => !r.qs[i].skip && (!mediaSrc(r.qs[i]) || mediaOk[r.id + ":" + i]));
   /* Picture and sound rounds only show up once they have at least 5 questions with files. */
   const enough = r => playable(r).length >= (r.qs.some(q => Array.isArray(q) && mediaSrc(q)) ? 5 : 1);
@@ -485,14 +491,19 @@
         order = fresh.concat(shuffle(order.filter(i => !fresh.includes(i))).slice(0, want - fresh.length));
         asked[r.id] = order.slice();
       }
-      if (r.kind !== "media" && !r.pick) order.sort((x, y) => toughOf(r, x) - toughOf(r, y) || x - y); // easy first, building to hard
       saveAsked();
+    }
+    /* Easy first, building to hard; questions of the same difficulty come in a new random order every time. */
+    if (r.kind !== "media" && !r.pick && !r.keepOrder) {
+      const luck = Object.fromEntries(order.map(i => [i, Math.random()]));
+      order.sort((x, y) => toughOf(r, x) - toughOf(r, y) || luck[x] - luck[y]);
     }
     stopMedia();
     G.rid = id; G.order = order; G.qi = 0; G.showScores = false; G.ans = {}; G.res = null; G.tEnd = 0;
     G.golden = order.length > 4 ? 1 + Math.floor(Math.random() * (order.length - 1)) : -1;
     G.queue = G.queue.filter(x => x !== id);
     if (!G.played.includes(id)) G.played.push(id);
+    noteRound(id);
     G.roundStart = Object.fromEntries(Object.entries(G.players).map(([k, p]) => [k, p.score]));
     G.lastKind = r.kind;
     if (r.kind === "alarm") { G.phase = "alarm"; G.alarmAt = Date.now(); G.stepAt = Date.now() + HOLD.alarm; SFX.alarm(r.id, r.sfx); clearTimeout(alarmT); alarmT = setTimeout(render, 2300); }
@@ -870,21 +881,21 @@
     const ok = r => !G.played.includes(r.id) && enough(r);
     const n = phoneIds().length; // party games need phones
     if (!pro()) { /* free version: 4 random rounds, the last one the double-points finale */
-      if (G.kid) return shuffle(TR().filter(r => r.kind === "kid" && ok(r))).slice(0, 4).map(r => r.id);
+      if (G.kid) return freshFirst(TR().filter(r => r.kind === "kid" && ok(r))).slice(0, 4).map(r => r.id);
       const fin = TR().find(r => r.kind === "feature" && r.mult && !r.extra && ok(r));
-      return shuffle(TR().filter(r => r.kind === "feature" && !r.extra && !r.mult && ok(r))).slice(0, fin ? 3 : 4).concat(fin ? [fin] : []).map(r => r.id);
+      return freshFirst(TR().filter(r => r.kind === "feature" && !r.extra && !r.mult && ok(r))).slice(0, fin ? 3 : 4).concat(fin ? [fin] : []).map(r => r.id);
     }
     if (G.kid) {
-      const kids = shuffle(TR().filter(r => r.kind === "kid" && ok(r))).slice(0, 4);
+      const kids = freshFirst(TR().filter(r => r.kind === "kid" && ok(r))).slice(0, 4);
       const draw = n >= 2 ? TR().find(r => r.kind === "draw") : null;
       return [kids[0], kids[1], draw, kids[2], kids[3]].filter(Boolean).map(r => r.id);
     }
     const feats = TR().filter(r => r.kind === "feature" && !r.extra && !r.mult && !r.speed && ok(r));
     const finale = TR().find(r => r.kind === "feature" && r.mult && !r.extra && ok(r));
     const speed = TR().find(r => r.kind === "feature" && r.speed && ok(r));
-    const media = shuffle(TR().filter(r => r.kind === "media" && ok(r) && playable(r).length >= 5));
-    const party = shuffle(TR().filter(r => (r.kind === "fib" || r.kind === "draw" || (r.kind === "gif" && GIFKEY)) && !G.played.includes(r.id)));
-    const picked = shuffle(feats).slice(0, 4);
+    const media = freshFirst(TR().filter(r => r.kind === "media" && ok(r) && playable(r).length >= 5));
+    const party = freshFirst(TR().filter(r => (r.kind === "fib" || r.kind === "draw" || (r.kind === "gif" && GIFKEY)) && !G.played.includes(r.id)));
+    const picked = freshFirst(feats).slice(0, 4);
     const list = [picked[0], media[0] || picked[4], picked[1], n >= 3 ? party[0] : null, picked[2], speed, picked[3], n >= 3 ? party[1] : null, finale];
     return list.filter(Boolean).map(r => r.id).filter((id, i, a) => a.indexOf(id) === i);
   }
