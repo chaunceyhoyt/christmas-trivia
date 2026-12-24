@@ -17,9 +17,9 @@
   })();
   if (app) document.documentElement.classList.add("in-app");
   window.EDITION = { id: "beta", theme: "movies", beta: true, price: app ? "" : "$3.99", pro: false, app };
-  window.THEME_ORDER = ["movies", "xmas", "scifi", "heroes", "toons", "anime", "horror", "romance", "eighties", "musicals", "rings", "wizards", "starwars", "theoffice", "friends", "southpark", "gilmore", "simpsons", "seinfeld", "parks", "breakingbad",
+  window.THEME_ORDER = ["movies", "xmas", "scifi", "heroes", "toons", "anime", "horror", "romance", "eighties", "musicals", "rings", "wizards", "starwars", "theoffice", "friends", "southpark", "gilmore", "simpsons", "seinfeld", "parks", "breakingbad", "mario",
     /* Holidays & events (with Christmas, under 🎉 Holidays in the picker) */
-    "newyear", "valentines"];
+    "newyear", "valentines", "stpatricks", "oscars", "easter", "july4", "halloween", "thanksgiving"];
   window.MEDIA_BASE = "assets/frames/"; window.MEDIA_LIST_URL = "assets/frames/index.json";
   const pic = q => Array.isArray(q) && q[4] && q[4].img;
   window.ROUNDS = window.ROUNDS.filter(r => {

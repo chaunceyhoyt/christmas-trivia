@@ -19,7 +19,7 @@
       body: JSON.stringify({ game: game.id, theme, pro: !!(window.EDITION || {}).pro, players: Math.min(60, count), end: !!end }) }).catch(() => {});
   }
   function look(s) {
-    const now = Date.now(), over = s.phase === "lobby" || (s.phase === "finale" && s.finale && s.finale.k === "end"), theme = /^[a-z]{2,20}$/.test(s.theme) ? s.theme : "movies";
+    const now = Date.now(), over = s.phase === "lobby" || (s.phase === "finale" && s.finale && s.finale.k === "end"), theme = /^[a-z][a-z0-9]{1,19}$/.test(s.theme) ? s.theme : "movies";
     count = (s.players || []).length;
     const step = [s.phase, s.qi, s.round && s.round.id, s.epoch, (s.answered || []).length].join();
     if (step !== last) { last = step; moved = now; }
