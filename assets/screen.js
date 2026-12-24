@@ -474,6 +474,25 @@
   let notice = "", noticeT = 0;
   function tell(msg) { notice = msg; clearTimeout(noticeT); noticeT = setTimeout(() => { notice = ""; render(); }, 6000); render(); }
   const needsPhones = r => ["draw", "gif", "fib"].includes(r.kind);
+  /* Pick `want` of a round's questions with the same mix of easy, medium and hard as the whole round,
+     so every game feels equally tough. Within each level, questions this TV hasn't asked yet come first;
+     once a level runs out, that level starts over. */
+  function pickMix(r, order, want) {
+    const seen = asked[r.id] || [], levels = {};
+    order.forEach(i => (levels[toughOf(r, i)] = levels[toughOf(r, i)] || []).push(i));
+    const keys = Object.keys(levels), quota = {};
+    let used = 0;
+    keys.map(k => { const exact = levels[k].length * want / order.length; quota[k] = Math.floor(exact); used += quota[k]; return [k, exact - quota[k] + Math.random() * 1e-6]; })
+      .sort((a, b) => b[1] - a[1]).forEach(([k]) => { if (used < want && quota[k] < levels[k].length) { quota[k]++; used++; } });
+    const out = [], reset = new Set();
+    keys.forEach(k => {
+      const fresh = shuffle(levels[k].filter(i => !seen.includes(i))), old = shuffle(levels[k].filter(i => seen.includes(i)));
+      if (fresh.length < quota[k]) reset.add(k);
+      out.push(...fresh.concat(old).slice(0, quota[k]));
+    });
+    asked[r.id] = seen.filter(i => !reset.has(String(toughOf(r, i))) && !out.includes(i)).concat(out);
+    return out;
+  }
   function pick(id) {
     const r = byId[id]; if (!r) return;
     if (needsPhones(r) && !phoneIds().length) return tell(`${r.title} needs players on their phones. Scan the QR code to join, then try again.`);
@@ -483,16 +502,7 @@
     let order = playable(r); if (!order.length) return;
     /* Play a random handful of a round's questions, using ones not asked before first, so replays feel new. */
     const want = howMany(r);
-    if (want && order.length > want) {
-      const seen = asked[r.id] || [], fresh = shuffle(order.filter(i => !seen.includes(i)));
-      if (fresh.length >= want) { order = fresh.slice(0, want); asked[r.id] = seen.concat(order); }
-      else {
-        // Use every question not asked yet, top up with older ones, and start a new cycle.
-        order = fresh.concat(shuffle(order.filter(i => !fresh.includes(i))).slice(0, want - fresh.length));
-        asked[r.id] = order.slice();
-      }
-      saveAsked();
-    }
+    if (want && order.length > want) { order = pickMix(r, order, want); saveAsked(); }
     /* Easy first, building to hard; questions of the same difficulty come in a new random order every time. */
     if (r.kind !== "media" && !r.pick && !r.keepOrder) {
       const luck = Object.fromEntries(order.map(i => [i, Math.random()]));
@@ -1405,7 +1415,7 @@
         return "Free";
       };
       html += `<div class="modal" data-k="closestart"><div class="modal-card doily start-pick" data-k="none"><h2>Pick your trivia</h2>
-        <div class="theme-tiles${THEME_ORDER.length > 14 ? " c8" : THEME_ORDER.length > 12 ? " c7" : THEME_ORDER.length > 5 ? " c4" : ""}">${THEME_ORDER.map(k => `<button class="tile${G.theme === k ? " on" : ""}${freeTheme(k) ? "" : " locked"}" data-k="theme:${k}">
+        <div class="theme-tiles${THEME_ORDER.length > 16 ? " c7r" : THEME_ORDER.length > 14 ? " c8" : THEME_ORDER.length > 12 ? " c7" : THEME_ORDER.length > 5 ? " c4" : ""}">${THEME_ORDER.map(k => `<button class="tile${G.theme === k ? " on" : ""}${freeTheme(k) ? "" : " locked"}" data-k="theme:${k}">
           <span class="te">${THEMES[k].emoji}</span><b>${esc(THEMES[k].name)}</b>${tag(k) ? `<i>${esc(tag(k))}</i>` : ""}</button>`).join("")}</div>
         ${kidOk() ? `<div class="start-opts"><span class="seg tvseg"><button data-k="kid" class="${G.kid ? "on" : ""}">🧸 Kid mode ${G.kid ? "on" : "off"}</button></span></div>` : ""}
         ${upsell() ? `<div class="upsell"><span>⭐ <b>PRO</b> unlocks every pack, the host controller, full-length games and up to 50 players.${ED.price ? ` One-time ${esc(ED.price)}.` : ""}</span><button class="btn gold" data-k="unlock">${UPGRADE}</button></div>` : ""}

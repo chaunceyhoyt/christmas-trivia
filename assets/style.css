@@ -889,8 +889,15 @@ body.pack-theoffice { --cran: #14b8a6; --cran2: #0f766e; --accent-glow: rgba(20,
 body.pack-friends { --cran: #f97316; --cran2: #c2410c; --accent-glow: rgba(249, 115, 22, .22); }
 body.pack-southpark { --cran: #facc15; --cran2: #a16207; --accent-glow: rgba(250, 204, 21, .2); }
 body.pack-gilmore { --cran: #d39a63; --cran2: #8a5a2b; --accent-glow: rgba(211, 154, 99, .24); }
+body.pack-simpsons { --cran: #f5c400; --cran2: #a68400; --accent-glow: rgba(245, 196, 0, .22); }
+body.pack-seinfeld { --cran: #ff5a36; --cran2: #b3311a; --accent-glow: rgba(255, 90, 54, .22); }
+body.pack-parks { --cran: #4a7bd0; --cran2: #2c4f94; --accent-glow: rgba(74, 123, 208, .24); }
+body.pack-breakingbad { --cran: #3fae49; --cran2: #1e6b28; --accent-glow: rgba(63, 174, 73, .24); }
+body.pack-eighties { --cran: #ff2d95; --cran2: #a3105c; --accent-glow: rgba(255, 45, 149, .24); }
+body.pack-musicals { --cran: #d4af37; --cran2: #8a6d12; --accent-glow: rgba(212, 175, 55, .24); }
 body.pack-scifi, body.pack-heroes, body.pack-toons, body.pack-anime, body.pack-horror, body.pack-romance, body.pack-rings, body.pack-wizards,
-body.pack-starwars, body.pack-theoffice, body.pack-friends, body.pack-southpark, body.pack-gilmore {
+body.pack-starwars, body.pack-theoffice, body.pack-friends, body.pack-southpark, body.pack-gilmore,
+body.pack-simpsons, body.pack-seinfeld, body.pack-parks, body.pack-breakingbad, body.pack-eighties, body.pack-musicals {
   background-image:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px),
     radial-gradient(ellipse 75% 60% at 50% 35%, var(--accent-glow), transparent 70%),
@@ -962,6 +969,13 @@ body.pack-starwars, body.pack-theoffice, body.pack-friends, body.pack-southpark,
 .theme-tiles.c8 .tile { padding: 1.3vh .3vw; }
 .theme-tiles.c8 .te { font-size: clamp(1.8rem, min(3vw, 6.5vh), 3.4rem); }
 .theme-tiles.c8 b { font-size: clamp(.8rem, min(1.05vw, 2.2vh), 1.25rem); text-align: center; line-height: 1.15; }
+/* 17 to 21 themes: three rows of seven, compact tiles. */
+.start-pick:has(.theme-tiles.c7r) { width: min(1400px, 96vw); }
+.theme-tiles.c7r { grid-template-columns: repeat(7, 1fr); gap: .6vw; margin: 1vh 0 .8vh; }
+.theme-tiles.c7r .tile { padding: .7vh .3vw; gap: .2vh; }
+.theme-tiles.c7r .te { font-size: clamp(1.4rem, min(2.6vw, 4.6vh), 2.8rem); }
+.theme-tiles.c7r b { font-size: clamp(.75rem, min(1.05vw, 1.9vh), 1.2rem); text-align: center; line-height: 1.1; }
+.theme-tiles.c7r i { font-size: clamp(.6rem, min(.85vw, 1.5vh), .9rem); }
 .theme-tiles .tile { display: flex; flex-direction: column; align-items: center; gap: .4vh; padding: 1.6vh .8vw; border-radius: 16px;
   border: 3px solid rgba(58, 20, 32, .15); background: #fff; color: var(--ink); font: inherit; cursor: pointer; transition: transform .12s, border-color .12s; }
 .theme-tiles .tile:hover { transform: translateY(-2px); }
@@ -1103,7 +1117,8 @@ body.theme-movies {
 }
 /* Theme packs keep the wood wall, lit by their own color. */
 body.pack-scifi, body.pack-heroes, body.pack-toons, body.pack-anime, body.pack-horror, body.pack-romance, body.pack-rings, body.pack-wizards,
-body.pack-starwars, body.pack-theoffice, body.pack-friends, body.pack-southpark, body.pack-gilmore {
+body.pack-starwars, body.pack-theoffice, body.pack-friends, body.pack-southpark, body.pack-gilmore,
+body.pack-simpsons, body.pack-seinfeld, body.pack-parks, body.pack-breakingbad, body.pack-eighties, body.pack-musicals {
   background-image:
     radial-gradient(ellipse 85% 70% at 50% 42%, var(--accent-glow), transparent 70%),
     radial-gradient(ellipse 120% 100% at 50% 45%, rgba(0, 0, 0, .25) 30%, rgba(0, 0, 0, .72)),

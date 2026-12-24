@@ -146,7 +146,7 @@
     });
     document.body.appendChild(box);
   }
-  const PACKS = "Sci-Fi, Superheroes, Animation, Anime, Horror, Rom-Com, Lord of the Rings, Harry Potter, Star Wars, The Office, Friends, South Park and Gilmore Girls";
+  const PACKS = "Sci-Fi, Superheroes, Animation, Anime, Horror, Rom-Com, 80s Movies, Musicals, Lord of the Rings, Harry Potter, Star Wars, The Office, Friends, South Park, Gilmore Girls, The Simpsons, Seinfeld, Parks and Rec and Breaking Bad";
   const restoreForm = (title, help) => `<form class="pro-restore" autocomplete="on"><h3>${title}</h3>
             <p class="small">${help}</p>
             <input type="email" name="email" placeholder="Email" required>

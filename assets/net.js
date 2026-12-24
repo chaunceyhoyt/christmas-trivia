@@ -347,6 +347,84 @@ Object.assign(window.THEMES, {
     quickest: "Fastest talker in Stars Hollow", nobody: "Nobody got this one! I smell snow… and defeat.",
     finaleRain: "✨🏆☕⭐", winRain: "🎉✨☕📚⭐🏆", finaleSub: "Friday night dinner is served.",
     gold: "Valedictorian", goldIcon: "🎓", finaleEnd: "And the valedictorian is…", wrap: "That’s a wrap! Where you lead, I will follow.", medal: "☕"
+  }),
+  simpsons: Object.assign({}, window.THEMES.movies, {
+    id: "simpsons", look: "movies", pack: true, name: "The Simpsons", brand: "Simpsons Trivia", emoji: "🍩",
+    about: "The golden age and beyond: the family, Springfield, the voices and the deep cuts. For real fans.",
+    avatars: ["🍩", "🍺", "🛹", "🎷", "👶", "🐕", "🐈", "☢️", "🤡", "🐘", "🚝", "🎃", "👽", "🐟", "🍔", "🚀", "🥃", "📺", "🏒", "🎸", "🦎", "🐷", "⚾", "🌭"],
+    defaultAv: "🍩", face: "Pick your Springfield face", faceShort: "a Springfield face",
+    lobbyH: "Grab a seat on the couch, the show’s about to start!", count: n => `${n} on the couch`,
+    race: "The Soapbox Derby", racer: "🛹", finish: "🏁 742 EVERGREEN",
+    pause: "Donut break. Back in a moment.", phonePause: "The host hit pause. Mmm… donuts.",
+    breakLine: "Stretch your legs, Moe’s is still open!", silly: "D’OH!", sillyEmoji: "🍩😵🤪",
+    quickest: "Fastest in Springfield", nobody: "Nobody got this one! D’oh!",
+    finaleRain: "✨🏆🍩⭐", winRain: "🎉✨🍩📺⭐🏆", finaleSub: "Excellent. Time for the final round.",
+    gold: "Golden donut", goldIcon: "🍩", finaleEnd: "And the winner is… woo-hoo!", wrap: "That’s a wrap! Thank you, come again!", medal: "🍩"
+  }),
+  seinfeld: Object.assign({}, window.THEMES.movies, {
+    id: "seinfeld", look: "movies", pack: true, name: "Seinfeld", brand: "Seinfeld Trivia", emoji: "🥣",
+    about: "Jerry, George, Elaine and Kramer: nine seasons of nothing. Tough questions for true fans.",
+    avatars: ["🥣", "🍲", "🥨", "🧁", "🍪", "⛳", "🐋", "📬", "🏴‍☠️", "🎳", "⚾", "🚕", "🗽", "🍫", "🥖", "🦸", "🎤", "🧥", "🐶", "🍗", "☕", "👟", "📺", "🎩"],
+    defaultAv: "🥣", face: "Pick your Monk’s Café face", faceShort: "a Monk’s Café face",
+    lobbyH: "Grab a booth at Monk’s, it’s a game about nothing!", count: n => `${n} at Monk’s`,
+    race: "The Contest", racer: "🚕", finish: "🏁 APARTMENT 5A",
+    pause: "Serenity now. Back in a moment.", phonePause: "The host hit pause. Serenity now!",
+    breakLine: "Stretch your legs. Giddy up!", silly: "GIDDY UP!", sillyEmoji: "🥣🤪🎉",
+    quickest: "Master of their domain", nobody: "Nobody got this one! No points for you!",
+    finaleRain: "✨🏆🥣⭐", winRain: "🎉✨🥣🗽⭐🏆", finaleSub: "Festivus is here. Time for the Feats of Strength.",
+    gold: "Black and white cookie", goldIcon: "🍪", finaleEnd: "And the winner is… Hello, champion.", wrap: "That’s a wrap! Yada yada yada.", medal: "🥣"
+  }),
+  parks: Object.assign({}, window.THEMES.movies, {
+    id: "parks", look: "movies", pack: true, name: "Parks and Rec", brand: "Parks and Rec Trivia", emoji: "🧇",
+    about: "Pawnee, Indiana, and everyone in it. Waffles, Li’l Sebastian and very tough questions.",
+    avatars: ["🧇", "🥓", "🐴", "🎷", "🌳", "🥃", "🪵", "🎸", "🐶", "🥋", "🍕", "🏛️", "🍩", "🥩", "🎲", "🧊", "📺", "🍬", "🐍", "🏕️", "🦅", "🌭", "🌽", "🎤"],
+    defaultAv: "🧇", face: "Pick your Pawnee face", faceShort: "a Pawnee face",
+    lobbyH: "Grab a waffle, the town meeting is about to start!", count: n => `${n} in Pawnee`,
+    race: "The Harvest Festival Race", racer: "🐴", finish: "🏁 JJ’S DINER",
+    pause: "Waffle break. Back in a moment.", phonePause: "The host hit pause. Treat yo’ self!",
+    breakLine: "Stretch your legs, it’s a public forum!", silly: "TREAT YO’ SELF!", sillyEmoji: "🧇🎉🤪",
+    quickest: "Fastest in Pawnee", nobody: "Nobody got this one! Bye bye, Li’l Sebastian.",
+    finaleRain: "✨🏆🧇⭐", winRain: "🎉✨🧇🐴⭐🏆", finaleSub: "One last ride.",
+    gold: "Golden waffle", goldIcon: "🧇", finaleEnd: "And the winner is…", wrap: "That’s a wrap! I’m a simple man. I like breakfast food.", medal: "🧇"
+  }),
+  breakingbad: Object.assign({}, window.THEMES.movies, {
+    id: "breakingbad", look: "movies", pack: true, name: "Breaking Bad", brand: "Breaking Bad Trivia", emoji: "🧪",
+    about: "Walt, Jesse and the whole Albuquerque mess. Deep cuts for people who watched it twice.",
+    avatars: ["🧪", "⚗️", "🚐", "🎩", "🍗", "🔔", "🐢", "🌵", "💰", "🍕", "🪰", "🧸", "🚗", "💎", "🥽", "📞", "⚖️", "🔬", "🥼", "🪨", "🍺", "🏜️", "🦺", "🧲"],
+    defaultAv: "🧪", face: "Pick your Albuquerque face", faceShort: "an Albuquerque face",
+    lobbyH: "Suit up, the cook is about to start!", count: n => `${n} in the lab`,
+    race: "The Desert Run", racer: "🚐", finish: "🏁 TO’HAJIILEE",
+    pause: "Cook paused. Back in a moment.", phonePause: "The host hit pause. Better call Saul.",
+    breakLine: "Stretch your legs. Yeah, science!", silly: "YEAH, SCIENCE!", sillyEmoji: "🧪💥🤪",
+    quickest: "Fastest in Albuquerque", nobody: "Nobody got this one! Say my name… anyone?",
+    finaleRain: "✨🏆🧪⭐", winRain: "🎉✨🧪💰⭐🏆", finaleSub: "Say my name.",
+    gold: "Blue crystal", goldIcon: "💎", finaleEnd: "And the one who knocks is…", wrap: "That’s a wrap! Better call Saul.", medal: "🧪"
+  }),
+  eighties: Object.assign({}, window.THEMES.movies, {
+    id: "eighties", look: "movies", pack: true, name: "80s Movies", brand: "80s Movie Trivia", emoji: "📻",
+    about: "Ghostbusters to The Goonies, Top Gun to The Breakfast Club. A totally rad trip back.",
+    avatars: ["📼", "🕹️", "👻", "🚗", "👽", "🏴‍☠️", "🥋", "✈️", "🎸", "🦖", "🧜‍♀️", "🐉", "🐰", "🎤", "🛹", "📻", "🍕", "🦈", "🤖", "🧊", "💾", "🎧", "🌈", "⚡"],
+    defaultAv: "📼", face: "Pick your totally rad face", faceShort: "a totally rad face",
+    lobbyH: "Grab your tape, the 80s are calling!", count: n => `${n} at the video store`,
+    race: "The Race to 88 MPH", racer: "🚗", finish: "🏁 88 MPH",
+    pause: "Paused. Be kind, rewind.", phonePause: "The host hit pause. Be kind, rewind!",
+    breakLine: "Stretch your legs, the tape is rewinding!", silly: "TOTALLY RAD!", sillyEmoji: "📼😎🤪",
+    quickest: "Faster than a DeLorean", nobody: "Nobody got this one! Totally bogus.",
+    finaleRain: "✨🏆📼⭐", winRain: "🎉✨📼🕹️⭐🏆", finaleSub: "Roads? Where we’re going, we don’t need roads.",
+    gold: "Golden tape", goldIcon: "📼", finaleEnd: "And the winner is… totally tubular!", wrap: "That’s a wrap! Be kind, rewind.", medal: "📼"
+  }),
+  musicals: Object.assign({}, window.THEMES.movies, {
+    id: "musicals", look: "movies", pack: true, name: "Musicals", brand: "Musicals Trivia", emoji: "🎭",
+    about: "Broadway, movie musicals and Disney songs. Showstoppers, lyrics and the stories behind the curtain.",
+    avatars: ["🎭", "🎤", "🎶", "🎹", "🎻", "🎩", "👠", "🧙‍♀️", "🦁", "☂️", "🐱", "👻", "🌹", "👑", "💃", "🕺", "🎪", "🌈", "❄️", "🧜‍♀️", "🥁", "🎷", "⭐", "🌟"],
+    defaultAv: "🎭", face: "Pick your stage face", faceShort: "a stage face",
+    lobbyH: "Places, everyone! The curtain is about to rise!", count: n => `${n} in the cast`,
+    race: "The Race to Opening Night", racer: "💃", finish: "🏁 CURTAIN CALL",
+    pause: "Intermission. Back in a moment.", phonePause: "The host hit pause. It’s intermission!",
+    breakLine: "Stretch your legs, it’s intermission!", silly: "BREAK A LEG!", sillyEmoji: "🎭🎤🤪",
+    quickest: "Fastest on Broadway", nobody: "Nobody got this one! Cue the sad trombone.",
+    finaleRain: "✨🏆🎭⭐", winRain: "🎉✨🎭🎶⭐🏆", finaleSub: "The big finale. Hit your marks.",
+    gold: "Tony Award", goldIcon: "🏆", finaleEnd: "And the Tony goes to…", wrap: "That’s a wrap! Take a bow.", medal: "🎭"
   })
 });
 window.THEME_ORDER = ["movies", "xmas"];
