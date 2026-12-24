@@ -425,8 +425,141 @@ Object.assign(window.THEMES, {
     quickest: "Fastest on Broadway", nobody: "Nobody got this one! Cue the sad trombone.",
     finaleRain: "✨🏆🎭⭐", winRain: "🎉✨🎭🎶⭐🏆", finaleSub: "The big finale. Hit your marks.",
     gold: "Tony Award", goldIcon: "🏆", finaleEnd: "And the Tony goes to…", wrap: "That’s a wrap! Take a bow.", medal: "🎭"
+  }),
+  /* Mario: a PRO pack that's also free for a week around MAR10 Day (March 10). */
+  mario: Object.assign({}, window.THEMES.movies, {
+    id: "mario", look: "movies", pack: true, name: "Super Mario", brand: "Super Mario Trivia", emoji: "🍄",
+    about: "Mario, Luigi, Peach, Bowser and the whole Mushroom Kingdom: the games, the karts, the movies and the music. Free the week of MAR10 Day.",
+    avatars: ["🍄", "⭐", "🐢", "🦖", "👑", "🪙", "🔥", "🌸", "🏎️", "🍌", "👻", "🐒", "🐧", "🌵", "🎩", "🧢", "🥸", "🔨", "💣", "🌈", "🏰", "🍋", "🦔", "🐙"],
+    defaultAv: "🍄", face: "Pick your racer", faceShort: "a racer",
+    lobbyH: "Let’s-a go! Grab a controller (or a phone).", count: n => `${n} in the kart lineup`,
+    race: "The Grand Prix", racer: "🏎️", finish: "🏁 RAINBOW ROAD",
+    pause: "Game paused. Go grab a Super Mushroom.", phonePause: "The host hit pause. Press Start when you’re ready!",
+    breakLine: "Stretch your thumbs, refill the snacks!", silly: "WAHOO!", sillyEmoji: "🍄⭐🤪",
+    quickest: "Fastest kart", nobody: "Nobody got this one! Thank you, but your answer is in another castle.",
+    finaleRain: "⭐🪙🍄🏆", winRain: "🎉⭐🪙🍄🏆👑", finaleSub: "Final lap. Don’t hit the banana.",
+    gold: "Power Star", goldIcon: "⭐", finaleEnd: "Thank you for playing!", wrap: "Game over! Thanks for playing!", medal: "🍄",
+    fx: { e: "⭐🪙🍄", mode: "fall" }
+  }),
+
+  /* ---------- Holidays & events ----------
+     PRO packs with a holiday window (supabase/functions/_shared/seasons.ts): during it, TVs without PRO get a free sample.
+     holiday: listed under 🎉 Holidays in the picker. fx: the moving background (fall, rise or fireworks). */
+  newyear: Object.assign({}, window.THEMES.movies, {
+    id: "newyear", look: "movies", pack: true, holiday: true, name: "New Year’s", brand: "New Year’s Trivia", emoji: "🎆",
+    about: "Countdowns, resolutions and auld lang syne: New Year’s traditions around the world, the ball drop, and New Year’s Eve on screen.",
+    avatars: ["🥂", "🍾", "🎆", "🎇", "🎉", "🎊", "🕛", "🎩", "👑", "🪩", "✨", "🥳", "🎈", "🍇", "🐉", "🌍", "📅", "🗽", "💃", "🕺", "🎺", "🍀", "🐷", "⭐"],
+    defaultAv: "🥳", face: "Pick your party face", faceShort: "a party face",
+    lobbyH: "Grab a party hat, the countdown’s on!", count: n => `${n} at the party`,
+    race: "The Race to Midnight", racer: "🍾", finish: "🏁 MIDNIGHT",
+    pause: "Time out! Top off the bubbly.", phonePause: "The host hit pause. Top off your glass!",
+    breakLine: "Stretch your legs, refill the snacks!", silly: "HAPPY NEW YEAR!", sillyEmoji: "🎉🥳🎆",
+    quickest: "First to midnight", nobody: "Nobody got this one! Add it to next year’s resolutions.",
+    finaleRain: "🎆✨🥂⭐", winRain: "🎉🎊🎆🥂✨🏆", finaleSub: "Ten… nine… eight… Here comes the big finish.",
+    gold: "Golden party hat", goldIcon: "🎩", finaleEnd: "Happy New Year!", wrap: "That’s a wrap! Happy New Year!", medal: "🥂",
+    fx: { mode: "fireworks" }
+  }),
+  valentines: Object.assign({}, window.THEMES.movies, {
+    id: "valentines", look: "movies", pack: true, holiday: true, name: "Valentine’s", brand: "Valentine’s Trivia", emoji: "💘",
+    about: "Famous couples, love songs, rom-com moments, chocolates and candy hearts. Fun for couples, friends and Galentine’s.",
+    avatars: ["💘", "💖", "💌", "🌹", "🍫", "🧸", "💐", "💍", "🦢", "🐧", "🦩", "🍓", "🥂", "🕯️", "💋", "😍", "🥰", "💑", "🏹", "👼", "🍰", "🧁", "🐝", "🦋"],
+    defaultAv: "💘", face: "Pick your sweetheart face", faceShort: "a sweetheart face",
+    lobbyH: "Love is in the air, and so is trivia!", count: n => `${n} sweethearts`,
+    race: "The Race for Love", racer: "💘", finish: "🏁 HAPPILY EVER AFTER",
+    pause: "Take five. Share a chocolate.", phonePause: "The host hit pause. Grab a chocolate!",
+    breakLine: "Stretch your legs, grab a chocolate!", silly: "BE MINE!", sillyEmoji: "💘😍🤪",
+    quickest: "Love at first sight", nobody: "Nobody got this one! It’s not you, it’s the question.",
+    finaleRain: "💖✨💘⭐", winRain: "🎉💖💘🌹✨🏆", finaleSub: "The big finale. Will you accept this rose?",
+    gold: "Golden rose", goldIcon: "🌹", finaleEnd: "Happy Valentine’s Day!", wrap: "That’s a wrap! Happy Valentine’s Day!", medal: "💘",
+    fx: { e: "💖💕❤️💘", mode: "rise" }
+  }),
+  stpatricks: Object.assign({}, window.THEMES.movies, {
+    id: "stpatricks", look: "movies", pack: true, holiday: true, name: "St. Patrick’s", brand: "St. Patrick’s Day Trivia", emoji: "☘️",
+    about: "Shamrocks, leprechauns and a whole lot of green: Irish history and legends, parades, music and Ireland on screen.",
+    avatars: ["☘️", "🍀", "🌈", "🪙", "🎩", "🧔", "🍺", "🥔", "🐑", "🏰", "🎻", "🪕", "🥁", "🐍", "🦊", "🌿", "💚", "🧚", "🐎", "⛰️", "🌊", "🥧", "🧀", "🐇"],
+    defaultAv: "🍀", face: "Pick your lucky face", faceShort: "a lucky face",
+    lobbyH: "Pull up a stool, the luck of the Irish is with you!", count: n => `${n} at the pub`,
+    race: "The Race to the Rainbow", racer: "🌈", finish: "🏁 POT OF GOLD",
+    pause: "Time out! Go find a four-leaf clover.", phonePause: "The host hit pause. Go find a four-leaf clover!",
+    breakLine: "Stretch your legs, it’s a jig break!", silly: "SLÁINTE!", sillyEmoji: "☘️🍀🤪",
+    quickest: "Luck of the Irish", nobody: "Nobody got this one! Blame the leprechaun.",
+    finaleRain: "☘️✨🪙⭐", winRain: "🎉☘️🍀🪙🌈🏆", finaleSub: "The big finale. Fingers crossed, clovers out.",
+    gold: "Pot of gold", goldIcon: "🪙", finaleEnd: "Sláinte! Happy St. Patrick’s Day!", wrap: "That’s a wrap! Happy St. Patrick’s Day!", medal: "☘️",
+    fx: { e: "☘️🍀", mode: "fall" }
+  }),
+  oscars: Object.assign({}, window.THEMES.movies, {
+    id: "oscars", look: "movies", pack: true, holiday: true, name: "Oscar Night", brand: "Oscar Night Trivia", emoji: "🏆",
+    about: "The Academy Awards: Best Picture history, record-breakers, famous speeches, memorable moments, and this year’s race.",
+    avatars: ["🏆", "🎬", "🎥", "⭐", "🌟", "🎞️", "🍿", "🥂", "👗", "🤵", "💎", "📸", "🎤", "🎻", "🎭", "🌹", "👑", "🕶️", "💃", "🕺", "✉️", "🎟️", "🎩", "🦄"],
+    defaultAv: "🏆", face: "Pick your red-carpet face", faceShort: "a red-carpet face",
+    lobbyH: "Walk the red carpet, the envelopes are sealed!", count: n => `${n} nominees`,
+    race: "The Race for Gold", racer: "🏆", finish: "🏁 BEST PICTURE",
+    pause: "We’ll be right back after these messages.", phonePause: "The host hit pause. Commercial break!",
+    breakLine: "Commercial break! Refill the popcorn.", silly: "AND THE OSCAR GOES TO…", sillyEmoji: "🏆🎬🤪",
+    quickest: "Fastest acceptance speech", nobody: "Nobody got this one! Cue the play-off music.",
+    finaleRain: "✨🏆🎬⭐", winRain: "🎉✨🏆🌟🎬💎", finaleSub: "The envelope, please…",
+    gold: "Golden statue", goldIcon: "🏆", finaleEnd: "And the winner is…", wrap: "That’s a wrap! Goodnight, Hollywood!", medal: "🏆",
+    fx: { e: "✨⭐", mode: "fall" }
+  }),
+  easter: Object.assign({}, window.THEMES.movies, {
+    id: "easter", look: "movies", pack: true, holiday: true, name: "Easter", brand: "Easter Trivia", emoji: "🐣",
+    about: "Bunnies, eggs, chocolate and spring: Easter traditions around the world, candy, and springtime fun for the whole family.",
+    avatars: ["🐣", "🐰", "🐇", "🥚", "🐥", "🌷", "🌸", "🌼", "🦋", "🐑", "🧺", "🍫", "🍬", "🥕", "🐝", "🌈", "🐞", "🦆", "🐸", "☀️", "🌻", "🍭", "🎀", "🐿️"],
+    defaultAv: "🐰", face: "Pick your spring face", faceShort: "a spring face",
+    lobbyH: "Hop on in, the egg hunt starts soon!", count: n => `${n} in the egg hunt`,
+    race: "The Bunny Hop", racer: "🐇", finish: "🏁 THE GOLDEN EGG",
+    pause: "Time out! Go find a hidden egg.", phonePause: "The host hit pause. Go find an egg!",
+    breakLine: "Stretch your legs, grab a jelly bean!", silly: "HOPPY EASTER!", sillyEmoji: "🐰🐣🤪",
+    quickest: "Quickest bunny", nobody: "Nobody got this one! Must be hidden in the grass.",
+    finaleRain: "🌸✨🥚⭐", winRain: "🎉🌷🐣🥚🌸🏆", finaleSub: "The big finale. Baskets ready!",
+    gold: "Golden egg", goldIcon: "🥚", finaleEnd: "Hoppy Easter!", wrap: "That’s a wrap! Happy Easter!", medal: "🐣",
+    fx: { e: "🌸🌷🥚🌼", mode: "fall" }
+  }),
+  july4: Object.assign({}, window.THEMES.movies, {
+    id: "july4", look: "movies", pack: true, holiday: true, name: "Fourth of July", brand: "Fourth of July Trivia", emoji: "🎇",
+    about: "Fireworks, flags and the founding: American history, presidents, landmarks, cookouts and the big summer blockbusters.",
+    avatars: ["🎇", "🎆", "🇺🇸", "🦅", "🗽", "🌭", "🍔", "🍉", "🥧", "🌽", "🎺", "🥁", "🏈", "⚾", "🧢", "🔔", "🚀", "🏖️", "🌞", "🍦", "🎈", "⭐", "🦬", "🐎"],
+    defaultAv: "🎇", face: "Pick your cookout face", faceShort: "a cookout face",
+    lobbyH: "Fire up the grill, the fireworks start soon!", count: n => `${n} at the cookout`,
+    race: "The Parade Route", racer: "🎺", finish: "🏁 THE FIREWORKS",
+    pause: "Time out! Flip the burgers.", phonePause: "The host hit pause. Grab another hot dog!",
+    breakLine: "Stretch your legs, grab a popsicle!", silly: "LET FREEDOM RING!", sillyEmoji: "🎆🦅🤪",
+    quickest: "Fastest sparkler", nobody: "Nobody got this one! Must’ve been the fireworks.",
+    finaleRain: "🎆✨🎇⭐", winRain: "🎉🎆🎇⭐✨🏆", finaleSub: "Grand finale time. Light it up!",
+    gold: "Gold star", goldIcon: "⭐", finaleEnd: "Happy Fourth of July!", wrap: "That’s a wrap! Happy Fourth!", medal: "🎇",
+    fx: { mode: "fireworks" }
+  }),
+  halloween: Object.assign({}, window.THEMES.movies, {
+    id: "halloween", look: "movies", pack: true, holiday: true, name: "Halloween", brand: "Halloween Trivia", emoji: "🎃",
+    about: "Costumes, candy, haunted houses and spooky movies, with kid rounds full of friendly ghosts. Scary fun for the whole family.",
+    avatars: ["🎃", "👻", "🦇", "🕷️", "🧛", "🧟", "🧙", "🧙‍♀️", "💀", "🕸️", "🐈‍⬛", "🍬", "🍭", "🍫", "🌕", "🦉", "🐺", "🧌", "👽", "🤖", "🦄", "🧚", "🏴‍☠️", "🪦"],
+    defaultAv: "🎃", face: "Pick your costume", faceShort: "a costume",
+    lobbyH: "Grab your candy bag, the haunted house is open!", count: n => `${n} trick-or-treaters`,
+    race: "The Haunted Hayride", racer: "🧹", finish: "🏁 THE HAUNTED HOUSE",
+    pause: "Time out! Check your candy.", phonePause: "The host hit pause. Check your candy bag!",
+    breakLine: "Stretch your legs, trade some candy!", silly: "BOO!", sillyEmoji: "👻🎃🤪",
+    quickest: "Quickest broomstick", nobody: "Nobody got this one! Spooky.",
+    finaleRain: "🎃✨🦇⭐", winRain: "🎉🎃👻🍬🦇🏆", finaleSub: "The big finale. Don’t look behind you.",
+    gold: "Full-size candy bar", goldIcon: "🍫", finaleEnd: "Happy Halloween!", wrap: "That’s a wrap! Happy Halloween!", medal: "🎃",
+    fx: { e: "🦇🍂🕸️🍂", mode: "fall" }
+  }),
+  thanksgiving: Object.assign({}, window.THEMES.movies, {
+    id: "thanksgiving", look: "movies", pack: true, holiday: true, name: "Thanksgiving", brand: "Thanksgiving Trivia", emoji: "🦃",
+    about: "Turkey, pie and the parade: Thanksgiving history and food, football, the big balloons, and the best Thanksgiving episodes on TV.",
+    avatars: ["🦃", "🥧", "🌽", "🍗", "🥔", "🍠", "🍂", "🍁", "🏈", "🎈", "🍎", "🥖", "🧀", "🫘", "🍷", "🧑‍🍳", "🛋️", "🐿️", "🦉", "🌾", "🎃", "🍯", "☕", "🙏"],
+    defaultAv: "🦃", face: "Pick your dinner-table face", faceShort: "a dinner-table face",
+    lobbyH: "Pull up a chair, dinner’s almost ready!", count: n => `${n} at the table`,
+    race: "The Parade Route", racer: "🎈", finish: "🏁 DESSERT",
+    pause: "Time out! Loosen your belt.", phonePause: "The host hit pause. Go get seconds!",
+    breakLine: "Stretch your legs, go get seconds!", silly: "GOBBLE GOBBLE!", sillyEmoji: "🦃🥧🤪",
+    quickest: "First to the pie", nobody: "Nobody got this one! Pass the gravy.",
+    finaleRain: "🍂✨🥧⭐", winRain: "🎉🍂🦃🥧🍁🏆", finaleSub: "The big finale. Save room for dessert.",
+    gold: "The wishbone", goldIcon: "🦴", finaleEnd: "Happy Thanksgiving!", wrap: "That’s a wrap! Happy Thanksgiving!", medal: "🦃",
+    fx: { e: "🍂🍁", mode: "fall" }
   })
 });
+/* Christmas sits under 🎉 Holidays too (where there are other holidays to group it with). */
+window.THEMES.xmas.holiday = true;
 window.THEME_ORDER = ["movies", "xmas"];
 /* The brand: "Movie Time". Each theme adds its own line: "Movie Time: Christmas Trivia", "Movie Time: Sci-Fi Trivia".
    The office party edition keeps its original name (EDITION.brandName = "Rewind"). Phones learn it from the TV. */
@@ -447,8 +580,29 @@ window.applyTheme = (id, page) => {
     document.body.classList.toggle("pack-" + k, !!t.look && k === t.id);
   });
   if (page) document.title = `${page} · ${brandTitle(t)}`;
+  seasonFx(t);
   return t;
 };
+/* A theme's moving background (t.fx): emoji drifting down (fall) or up (rise), or fireworks. One layer behind
+   everything, built once per theme so redraws don't restart it. Off for people who ask for less motion. */
+let fxTheme = null;
+function seasonFx(t) {
+  const want = t.fx ? t.id : "";
+  if (want === fxTheme) return;
+  fxTheme = want;
+  let el = document.getElementById("seasonFx");
+  if (!t.fx) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "seasonFx"; el.setAttribute("aria-hidden", "true"); document.body.prepend(el); }
+  el.className = "season-fx " + (t.fx.mode || "fall") + " fx-" + t.id;
+  if (t.fx.mode === "fireworks") {
+    el.innerHTML = Array.from({ length: 7 }, (_, i) =>
+      `<i style="left:${8 + ((i * 29) % 84)}%;top:${10 + ((i * 17) % 45)}%;animation-delay:-${(i * 0.83).toFixed(2)}s;--s:${(2.2 + (i % 3) * 0.6).toFixed(2)}" class="c${i % 3}"></i>`).join("");
+    return;
+  }
+  const set = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter().segment(t.fx.e)].map(s => s.segment) : Array.from(t.fx.e);
+  el.innerHTML = Array.from({ length: 16 }, (_, i) =>
+    `<span style="left:${(i * 41 + 7) % 100}%;animation-duration:${14 + (i % 6) * 2}s;animation-delay:-${((i * 2.3) % 20).toFixed(1)}s;font-size:${1.3 + (i % 4) * 0.45}rem">${esc(set[i % set.length])}</span>`).join("");
+}
 /* Christmas avatars, kept for older code. Pages use themeOf(theme).avatars. */
 window.AVATARS = THEMES.xmas.avatars;
 

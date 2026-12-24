@@ -895,9 +895,20 @@ body.pack-parks { --cran: #4a7bd0; --cran2: #2c4f94; --accent-glow: rgba(74, 123
 body.pack-breakingbad { --cran: #3fae49; --cran2: #1e6b28; --accent-glow: rgba(63, 174, 73, .24); }
 body.pack-eighties { --cran: #ff2d95; --cran2: #a3105c; --accent-glow: rgba(255, 45, 149, .24); }
 body.pack-musicals { --cran: #d4af37; --cran2: #8a6d12; --accent-glow: rgba(212, 175, 55, .24); }
+body.pack-mario { --cran: #e52521; --cran2: #0f4fa8; --accent-glow: rgba(229, 37, 33, .22); }
+/* Holidays & events */
+body.pack-newyear { --cran: #e8b931; --cran2: #8f6b0c; --accent-glow: rgba(232, 185, 49, .26); }
+body.pack-valentines { --cran: #ff4d8d; --cran2: #c2185b; --accent-glow: rgba(255, 77, 141, .26); }
+body.pack-stpatricks { --cran: #2fbf4a; --cran2: #137a2c; --accent-glow: rgba(47, 191, 74, .24); }
+body.pack-oscars { --cran: #e6c260; --cran2: #9c7a1e; --accent-glow: rgba(230, 194, 96, .26); }
+body.pack-easter { --cran: #b98cf5; --cran2: #7a4fd0; --accent-glow: rgba(249, 200, 230, .26); }
+body.pack-july4 { --cran: #e63946; --cran2: #1d4ed8; --accent-glow: rgba(29, 78, 216, .26); }
+body.pack-halloween { --cran: #ff7a1a; --cran2: #7c2d92; --accent-glow: rgba(255, 122, 26, .24); }
+body.pack-thanksgiving { --cran: #d97706; --cran2: #92400e; --accent-glow: rgba(217, 119, 6, .26); }
 body.pack-scifi, body.pack-heroes, body.pack-toons, body.pack-anime, body.pack-horror, body.pack-romance, body.pack-rings, body.pack-wizards,
 body.pack-starwars, body.pack-theoffice, body.pack-friends, body.pack-southpark, body.pack-gilmore,
-body.pack-simpsons, body.pack-seinfeld, body.pack-parks, body.pack-breakingbad, body.pack-eighties, body.pack-musicals {
+body.pack-simpsons, body.pack-seinfeld, body.pack-parks, body.pack-breakingbad, body.pack-eighties, body.pack-musicals,
+body.pack-mario, body.pack-newyear, body.pack-valentines, body.pack-stpatricks, body.pack-oscars, body.pack-easter, body.pack-july4, body.pack-halloween, body.pack-thanksgiving {
   background-image:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px),
     radial-gradient(ellipse 75% 60% at 50% 35%, var(--accent-glow), transparent 70%),
@@ -1118,7 +1129,8 @@ body.theme-movies {
 /* Theme packs keep the wood wall, lit by their own color. */
 body.pack-scifi, body.pack-heroes, body.pack-toons, body.pack-anime, body.pack-horror, body.pack-romance, body.pack-rings, body.pack-wizards,
 body.pack-starwars, body.pack-theoffice, body.pack-friends, body.pack-southpark, body.pack-gilmore,
-body.pack-simpsons, body.pack-seinfeld, body.pack-parks, body.pack-breakingbad, body.pack-eighties, body.pack-musicals {
+body.pack-simpsons, body.pack-seinfeld, body.pack-parks, body.pack-breakingbad, body.pack-eighties, body.pack-musicals,
+body.pack-mario, body.pack-newyear, body.pack-valentines, body.pack-stpatricks, body.pack-oscars, body.pack-easter, body.pack-july4, body.pack-halloween, body.pack-thanksgiving {
   background-image:
     radial-gradient(ellipse 85% 70% at 50% 42%, var(--accent-glow), transparent 70%),
     radial-gradient(ellipse 120% 100% at 50% 45%, rgba(0, 0, 0, .25) 30%, rgba(0, 0, 0, .72)),
@@ -1195,3 +1207,40 @@ body.theme-movies .frame .mat { border-top: 0; background: var(--rainbow) top / 
 .beta-tag { display: inline-block; vertical-align: .35em; margin-left: .45em; padding: .22em .55em .18em; border-radius: 6px; background: #f2b705; color: #1c1a14;
   font: 900 max(11px, .32em)/1 var(--body); letter-spacing: .12em; text-shadow: none; -webkit-text-stroke: 0; box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
 b .beta-tag, .h-add .beta-tag { font-size: .7em; vertical-align: .12em; padding: .2em .45em .15em; }
+
+/* ---------- Holiday moving backgrounds (net.js seasonFx): behind everything, slow and soft ---------- */
+.season-fx { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: -1; }
+.season-fx span { position: absolute; top: -10vh; opacity: .38; animation: fx-fall linear infinite; will-change: transform; }
+.season-fx.rise span { top: auto; bottom: -10vh; animation-name: fx-rise; }
+@keyframes fx-fall { from { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(3vw, 60vh, 0) rotate(160deg); } to { transform: translate3d(-2vw, 122vh, 0) rotate(330deg); } }
+@keyframes fx-rise { from { transform: translate3d(0, 0, 0) scale(.9); } 50% { transform: translate3d(-3vw, -60vh, 0) scale(1.1); } to { transform: translate3d(2vw, -122vh, 0) scale(.9); } }
+.season-fx.fireworks i { position: absolute; width: 3px; height: 3px; border-radius: 50%; color: #ffd166; opacity: 0;
+  box-shadow: 0 -36px, 18px -31px, 31px -18px, 36px 0, 31px 18px, 18px 31px, 0 36px, -18px 31px, -31px 18px, -36px 0, -31px -18px, -18px -31px,
+    0 -20px, 14px -14px, 20px 0, 14px 14px, 0 20px, -14px 14px, -20px 0, -14px -14px;
+  animation: fx-burst 5.8s ease-out infinite; }
+.season-fx.fx-newyear i.c1 { color: #fff4d6; } .season-fx.fx-newyear i.c2 { color: #ff7ab8; }
+.season-fx.fx-july4 i.c0 { color: #ff4d5a; } .season-fx.fx-july4 i.c1 { color: #ffffff; } .season-fx.fx-july4 i.c2 { color: #5b8cff; }
+@keyframes fx-burst { 0% { transform: scale(.05); opacity: 0; } 4% { opacity: .9; } 30% { transform: scale(var(--s, 1)); opacity: .7; }
+  45% { transform: scale(calc(var(--s, 1) * 1.08)) translateY(6px); opacity: 0; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .season-fx { display: none; } }
+/* Phones: fewer, fainter */
+@media (max-width: 700px) { .season-fx span:nth-child(2n) { display: none; } .season-fx span { opacity: .25; } }
+
+/* Pick your trivia: 22 tiles in 3 rows of 8, and the 🎉 Holidays group */
+.start-pick:has(.theme-tiles.c8r) { width: min(1500px, 97vw); }
+.theme-tiles.c8r { grid-template-columns: repeat(8, 1fr); gap: .55vw; margin: 1vh 0 .8vh; }
+.theme-tiles.c8r .tile { padding: .7vh .25vw; gap: .2vh; }
+.theme-tiles.c8r .te { font-size: clamp(1.4rem, min(2.4vw, 4.6vh), 2.7rem); }
+.theme-tiles.c8r b { font-size: clamp(.72rem, min(.98vw, 1.9vh), 1.15rem); text-align: center; line-height: 1.1; }
+.theme-tiles.c8r i { font-size: clamp(.58rem, min(.8vw, 1.5vh), .88rem); text-align: center; }
+.start-pick:has(.theme-tiles.c5) { width: min(1300px, 94vw); }
+.theme-tiles.c5 { grid-template-columns: repeat(5, 1fr); gap: .8vw; }
+.theme-tiles.c5 .te { font-size: clamp(1.8rem, min(3.4vw, 6.5vh), 3.6rem); }
+.theme-tiles.c5 b { font-size: clamp(.85rem, min(1.2vw, 2.3vh), 1.35rem); text-align: center; line-height: 1.15; }
+.theme-tiles.c5 i { text-align: center; }
+.theme-tiles .tile.group { background: linear-gradient(160deg, #fff7df, #ffe9b8); border-style: dashed; }
+.hol-head { display: flex; align-items: center; gap: 1vw; justify-content: space-between; }
+.hol-head p { margin: 0; font-size: clamp(.8rem, min(1.05vw, 2vh), 1.15rem); opacity: .85; max-width: 70ch; }
+.how-tabs.sub { margin-top: -.4vh; }
+.how-tabs.sub .btn { font-size: .85em; }
+.how-season { font-weight: 700; }

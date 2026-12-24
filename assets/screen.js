@@ -9,7 +9,32 @@
   /* Free vs PRO (index.html, the public site; home and office are always full). Free: no host controller, no choosing rounds,
      4-round Play Now games, Movie Night all year and Christmas through December. PRO unlocks everything. */
   const pro = () => !ED || !ED.beta || !!ED.pro;
-  const freeTheme = k => pro() || k === "movies" || (k === "xmas" && new Date().getMonth() === 11);
+  /* Holidays and events (ED.season, from assets/pro.js): during a theme's window the free version gets its free sample. */
+  const seasonOf = k => (ED && ED.season && ED.season[k]) || null;
+  const inSeason = k => { const w = seasonOf(k), t = Date.now(); return !!(w && Date.parse(w.from) <= t && t < Date.parse(w.to)); };
+  const xmasNow = () => new Date().getMonth() === 11;
+  const freeTheme = k => pro() || k === "movies" || (k === "xmas" && xmasNow()) || (k !== "xmas" && inSeason(k));
+  /* The 🎉 Holidays group in Pick your trivia (only where there's more than one holiday to group). */
+  const holidays = () => THEME_ORDER.filter(k => THEMES[k] && THEMES[k].holiday);
+  const grouped = () => holidays().length > 1;
+  const holidayOn = k => k === "xmas" ? xmasNow() : inSeason(k);
+  /* Holidays on now first, then the next one coming up. */
+  const holidaysSorted = () => holidays().map((k, i) => {
+    const w = seasonOf(k), y = new Date().getFullYear();
+    const from = k === "xmas" ? Date.UTC(y, 11, 1) : w ? Date.parse(w.from) : Infinity;
+    /* on now: the one that started most recently first (New Year’s ahead of Christmas after the 25th) */
+    return [k, holidayOn(k) ? from - 1e14 : from, i];
+  }).sort((a, b) => (a[1] < -1e13 && b[1] < -1e13 ? b[1] - a[1] : a[1] - b[1]) || a[2] - b[2]).map(x => x[0]);
+  /* The lobby's free-version line: what's free right now for the holidays and events. */
+  const freeNow = () => {
+    const on = holidaysSorted().filter(holidayOn).concat(THEME_ORDER.filter(k => !THEMES[k].holiday && seasonOf(k) && inSeason(k)));
+    if (!on.length) return grouped() ? "Each holiday’s trivia is free around its big day." : "Christmas is free through December 31.";
+    const names = on.map(k => THEMES[k].name), list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
+    return on.length === 1 && on[0] !== "xmas" ? `${list} is free through ${md(seasonOf(on[0]).end)}.` : `${list} ${on.length > 1 ? "are" : "is"} free right now.`;
+  };
+  const dayOf = s => new Date(s + "T12:00:00");
+  const md = s => dayOf(s).toLocaleDateString([], { month: "short", day: "numeric" }).replace(/ /g, "\u00a0");
+  const range = (a, b) => dayOf(a).getMonth() === dayOf(b).getMonth() ? `${md(a)}–${dayOf(b).getDate()}` : `${md(a)}–${md(b)}`;
   /* Players per game: free 8, PRO 50. The home and office editions keep their old limit. */
   const maxPlayers = () => !ED || !ED.beta ? 60 : pro() ? 50 : 8;
   const fullMsg = () => pro() || !ED || !ED.beta ? `🙅 The game is full (${maxPlayers()} players).` : `🔒 The free version is for up to 8 players. PRO plays up to 50.`;
@@ -738,7 +763,7 @@
     switch (G.phase) {
       case "lobby": case "menu":
         /* Space / A in the lobby with nothing queued opens "Pick your trivia"; pressing it again starts. */
-        if (G.phase === "lobby" && !G.queue.length && THEME_ORDER.length > 1 && !showStart) { showStart = true; break; }
+        if (G.phase === "lobby" && !G.queue.length && THEME_ORDER.length > 1 && !showStart) { showStart = true; startGroup = ""; break; }
         showStart = false; G.hold = false;
         if (G.phase === "lobby" && G.queue.length && Object.keys(G.players).length && !(ED && ED.id === "office")) { startOpening(); break; }
         startFromQueue(); if (G.phase === "lobby") toMenu(); break;
@@ -1100,7 +1125,7 @@
   function lobbyButtons() {
     return `<div class="lobby-actions"><button class="btn red" data-k="start">▶ Start game</button>${pro() ? `<button class="btn" data-k="hostqr">Host controller</button>` : `<button class="btn locked" data-k="hostqr">🔒 Host controller</button>`}${upsell() ? `<button class="btn gold" data-k="unlock">⭐ ${UPGRADE}</button>` : ""}</div>
         <div class="lobby-actions local-row">${localIds().length < LOCAL_MAX ? `<button class="btn small-btn" data-k="localjoin">🎮 ${localIds().length ? "Add a screen player" : "No phones? Play on this screen"}</button>` : ""}${localIds().length ? `<button class="btn small-btn" data-k="localdrop">− Remove one</button>` : ""}<button class="btn small-btn" data-k="howto">❓ How to play</button></div>
-        ${ED && ED.beta ? `<p class="beta-note">${pro() ? `⭐ PRO is unlocked on this TV${ED.proUntil ? ` until ${esc(new Date(ED.proUntil).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))} (travel pass)` : ""}. <button class="linkish" data-k="unlock">Manage</button>` : `Free version: up to 8 players, 4-round games. Christmas is free through December 31.`} <a class="linkish" href="about.html" target="_blank">About &amp; feedback</a></p>` : ""}
+        ${ED && ED.beta ? `<p class="beta-note">${pro() ? `⭐ PRO is unlocked on this TV${ED.proUntil ? ` until ${esc(new Date(ED.proUntil).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))} (travel pass)` : ""}. <button class="linkish" data-k="unlock">Manage</button>` : `Free version: up to 8 players, 4-round games. ${freeNow()}`} <a class="linkish" href="about.html" target="_blank">About &amp; feedback</a></p>` : ""}
         ${localIds().length || pads ? `<p class="lobby-hint">${localIds().length ? localHelp() : "🎮 Controller ready: move with the D-pad, press A to choose."}</p>` : ""}`;
   }
   /* Single-theme editions (the office party) keep the lobby they had: everything on one screen. */
@@ -1409,14 +1434,35 @@
     if (showStart) {
       const tag = k => {
         if (!ED || !ED.beta) return "";
-        if (pro()) return THEMES[k].pack ? "PRO pack" : "";
-        if (THEMES[k].pack) return "🔒 PRO";
-        if (k === "xmas") return freeTheme(k) ? "Free until Jan 1" : "🔒 PRO";
+        const w = seasonOf(k), on = holidayOn(k);
+        if (pro()) return on && (THEMES[k].holiday || w) ? "🎉 In season" : THEMES[k].pack ? "PRO pack" : "";
+        if (k === "xmas") return on ? "Free until Jan 1" : grouped() ? "🔒 Free in December" : "🔒 PRO";
+        if (on && w) return `Free through ${md(w.end)}`;
+        if (THEMES[k].pack) return THEMES[k].holiday && w ? `🔒 Free ${range(w.start, w.end)}` : "🔒 PRO";
         return "Free";
       };
-      html += `<div class="modal" data-k="closestart"><div class="modal-card doily start-pick" data-k="none"><h2>Pick your trivia</h2>
-        <div class="theme-tiles${THEME_ORDER.length > 16 ? " c7r" : THEME_ORDER.length > 14 ? " c8" : THEME_ORDER.length > 12 ? " c7" : THEME_ORDER.length > 5 ? " c4" : ""}">${THEME_ORDER.map(k => `<button class="tile${G.theme === k ? " on" : ""}${freeTheme(k) ? "" : " locked"}" data-k="theme:${k}">
-          <span class="te">${THEMES[k].emoji}</span><b>${esc(THEMES[k].name)}</b>${tag(k) ? `<i>${esc(tag(k))}</i>` : ""}</button>`).join("")}</div>
+      const tile = k => `<button class="tile${G.theme === k ? " on" : ""}${freeTheme(k) ? "" : " locked"}" data-k="theme:${k}">
+          <span class="te">${THEMES[k].emoji}</span><b>${esc(THEMES[k].name)}</b>${tag(k) ? `<i>${esc(tag(k))}</i>` : ""}</button>`;
+      const cols = n => n > 21 ? " c8r" : n > 16 ? " c7r" : n > 14 ? " c8" : n > 12 ? " c7" : n === 9 || n === 10 ? " c5" : n > 5 ? " c4" : "";
+      let grid;
+      if (startGroup === "hol" && grouped()) {
+        const hs = holidaysSorted();
+        grid = `<div class="hol-head"><p>${pro() ? "Every holiday, all year." : "Each holiday has a free sample around its big day. PRO plays every holiday, all year."}</p>
+          <button class="btn" data-k="holback">← All trivia</button></div>
+          <div class="theme-tiles${cols(hs.length)}">${hs.map(tile).join("")}</div>`;
+      } else {
+        const list = grouped() ? THEME_ORDER.filter(k => !THEMES[k].holiday) : THEME_ORDER;
+        let group = "";
+        if (grouped()) {
+          const now = holidaysSorted().filter(holidayOn), first = now[0];
+          const label = first ? (pro() || first === "xmas" || freeTheme(first) ? `${THEMES[first].name}${pro() ? " is on" : " free now"}` : THEMES[first].name) : "All year with PRO";
+          group = `<button class="tile group${THEMES[G.theme] && THEMES[G.theme].holiday ? " on" : ""}" data-k="holgroup">
+            <span class="te">${first ? THEMES[first].emoji : "🎉"}</span><b>Holidays</b><i>${esc(label)}</i></button>`;
+        }
+        grid = `<div class="theme-tiles${cols(list.length + (group ? 1 : 0))}">${list.map(tile).join("")}${group}</div>`;
+      }
+      html += `<div class="modal" data-k="closestart"><div class="modal-card doily start-pick" data-k="none"><h2>${startGroup === "hol" && grouped() ? "🎉 Holidays & events" : "Pick your trivia"}</h2>
+        ${grid}
         ${kidOk() ? `<div class="start-opts"><span class="seg tvseg"><button data-k="kid" class="${G.kid ? "on" : ""}">🧸 Kid mode ${G.kid ? "on" : "off"}</button></span></div>` : ""}
         ${upsell() ? `<div class="upsell"><span>⭐ <b>PRO</b> unlocks every pack, the host controller, full-length games and up to 50 players.${ED.price ? ` One-time ${esc(ED.price)}.` : ""}</span><button class="btn gold" data-k="unlock">${UPGRADE}</button></div>` : ""}
         <div class="start-actions"><button class="btn red" data-k="go">▶ Let’s play ${esc(THEMES[G.theme].name)}${pro() ? "" : " (4 rounds)"}</button>${pro() ? `<button class="btn" data-k="pickrounds">Choose the rounds myself</button>` : ""}<button class="btn" data-k="closestart">Back</button></div>
@@ -1431,7 +1477,9 @@
   }
   /* How to play: joining, controllers, running the game, free vs PRO, and every theme's rounds. */
   function howToPlay() {
-    const paid = !!(ED && ED.beta), tabs = [["how", "❓ How to play"]].concat(THEME_ORDER.map(k => [k, THEMES[k].emoji + " " + THEMES[k].name]));
+    const paid = !!(ED && ED.beta), hol = grouped(), inHol = hol && THEMES[howTab] && THEMES[howTab].holiday;
+    const tabs = [["how", "❓ How to play"]].concat(THEME_ORDER.filter(k => !hol || !THEMES[k].holiday).map(k => [k, THEMES[k].emoji + " " + THEMES[k].name]), hol ? [["hol", "🎉 Holidays"]] : []);
+    const subTabs = inHol ? holidaysSorted().map(k => [k, THEMES[k].emoji + " " + THEMES[k].name]) : [];
     let body;
     if (howTab === "how" || !THEMES[howTab]) body = `<div class="how-cols">
       <section><h3>📱 Play with phones</h3>
@@ -1448,20 +1496,23 @@
         <p>On the keyboard: <b>Space</b> next, <b>←</b> back, <b>P</b> pause, <b>S</b> scores.</p>
         <p><b>🧸 Kid mode</b> (on the Pick your trivia screen) switches to easier kid rounds with longer timers, and never takes points away.</p></section>
       ${paid ? `<section class="how-pro"><h3>⭐ Free and PRO</h3>
-        <p><b>Free:</b> up to 8 players and a 4-round game picked for you, run start to finish on autopilot. Movie Time all year, Christmas through December 31.</p>
+        <p><b>Free:</b> up to 8 players and a 4-round game picked for you, run start to finish on autopilot. Movie Time all year, Christmas through December 31${hol ? ", and a free sample of each holiday around its big day" : ""}.</p>
         <p><b>PRO</b>${ED.price ? ` (one-time ${esc(ED.price)})` : ""}: build your own playlist of rounds, full-length games with surprise rounds, and the <b>host controller</b> on your phone to take over from the autopilot: pause, skip, choose what’s next and fix scores. Plus every theme pack and up to 50 players.</p>
         ${pro() ? `<p class="small">⭐ PRO is unlocked on this TV.</p>` : `<button class="btn gold" data-k="unlock">⭐ ${UPGRADE}</button>`}</section>` : ""}</div>`;
     else {
       const t = THEMES[howTab], rs = R.filter(r => (r.theme || "xmas") === howTab && !r.extra);
       const group = (title, f) => { const l = rs.filter(f); return l.length ? `<h3>${title}</h3><ul class="how-rounds">${l.map(r => `<li><b>${esc(r.title)}</b><span>${esc(r.sub || r.rule || r.tagline || "")}</span></li>`).join("")}</ul>` : ""; };
-      const locked = paid && !freeTheme(howTab);
-      body = `<p class="how-about">${esc(t.about || "")}${locked ? ` <span class="pro-tag">PRO</span>` : ""}</p>
+      const locked = paid && !freeTheme(howTab), w = seasonOf(howTab);
+      const when = !paid || pro() || howTab === "xmas" || !w ? "" : inSeason(howTab) ? `Free sample on now, through ${md(w.end)}. PRO plays the whole pack, all year.`
+        : `Free sample ${range(w.start, w.end)}. PRO plays it all year.`;
+      body = `<p class="how-about">${esc(t.about || "")}${locked ? ` <span class="pro-tag">PRO</span>` : ""}</p>${when ? `<p class="how-season">${esc(when)}</p>` : ""}
         ${rs.length ? group("Trivia rounds", r => r.kind === "feature" || r.kind === "media") + group("Party games (phones)", r => ["draw", "gif", "fib"].includes(r.kind))
           + group("Surprise rounds" + (paid ? " (PRO, full-length games)" : ""), r => r.kind === "alarm") + group("Kid rounds 🧸", r => r.kind === "kid")
           : `<p>${t.pack ? "This pack’s rounds load once PRO is unlocked on this TV." : "No rounds here yet."}</p>`}`;
     }
     return `<div class="modal" data-k="closehow"><div class="modal-card doily how" data-k="none"><h2>How to play</h2>
-      <div class="how-tabs">${tabs.map(([k, n]) => `<button class="btn small-btn${howTab === k ? " on" : ""}" data-k="howtab:${k}">${esc(n)}</button>`).join("")}</div>
+      <div class="how-tabs">${tabs.map(([k, n]) => `<button class="btn small-btn${howTab === k || (k === "hol" && inHol) ? " on" : ""}" data-k="howtab:${k}">${esc(n)}</button>`).join("")}</div>
+      ${subTabs.length ? `<div class="how-tabs sub">${subTabs.map(([k, n]) => `<button class="btn small-btn${howTab === k ? " on" : ""}" data-k="howtab:${k}">${esc(n)}</button>`).join("")}</div>` : ""}
       <div class="how-body">${body}</div><button class="btn" data-k="closehow">Close</button></div></div>`;
   }
   function trayHtml() {
@@ -1482,7 +1533,7 @@
     const ps = sorted().filter(p => p.id !== artistNow());
     return ps.map(p => `<span class="t-item${G.ans[p.id] ? " in" : ""}">${ornament(pl(p.id))}<span>${esc(p.name)}</span></span>`).join("");
   }
-  let showHostQr = false, showPicker = false, showRestore = false, showStart = false, showHow = false, howTab = "how", resetArmed = false, resetT = 0, soundOn = false, pads = 0;
+  let showHostQr = false, showPicker = false, showRestore = false, showStart = false, startGroup = "", showHow = false, howTab = "how", resetArmed = false, resetT = 0, soundOn = false, pads = 0;
   const last = {};
   function put(sel, html) { if (last[sel] === html) return false; last[sel] = html; $(sel).innerHTML = html; return true; }
   function renderTray() {
@@ -1542,7 +1593,9 @@
       case "restorelist": showRestore = !showRestore; showPicker = false; showHostQr = false; if (showRestore) loadSaves(); break;
       case "playnow": showPicker = false; showStart = false; playNow(); break;
       /* Start game: pick the trivia type first (straight in when there's only one). */
-      case "start": showPicker = false; showHostQr = false; if (THEME_ORDER.length < 2) playNow(); else showStart = true; break;
+      case "start": showPicker = false; showHostQr = false; startGroup = ""; if (THEME_ORDER.length < 2) playNow(); else showStart = true; break;
+      case "holgroup": startGroup = "hol"; break;
+      case "holback": startGroup = ""; break;
       case "go": showStart = false; playNow(); break;
       case "pickrounds": showStart = false; showPicker = true; break;
       case "closestart": showStart = false; break;
@@ -1554,7 +1607,7 @@
       case "localdrop": dropLocal(); break;
       case "kid": G.kid = !G.kid && kidOk(); G.queue = []; G.playNow = false; break;
       case "replay": replayMedia(); break;
-      case "close": if (showPicker || showHostQr || showRestore || showStart || showHow) { showPicker = false; showHostQr = false; showRestore = false; showStart = false; showHow = false; } else if (G.showScores) G.showScores = false; else return; break;
+      case "close": if (showStart && startGroup) startGroup = ""; else if (showPicker || showHostQr || showRestore || showStart || showHow) { showPicker = false; showHostQr = false; showRestore = false; showStart = false; showHow = false; } else if (G.showScores) G.showScores = false; else return; break;
       case "unlock": openUpgrade(); return;
       case "mute": SFX.setMuted(!SFX.muted); break;
       /* Same players, same code, scores back to zero: straight back to the lobby for another game. */
@@ -1573,7 +1626,7 @@
         if (k.startsWith("restore:")) { restoreSave(k.slice(8)); return; }
         if (k.startsWith("ans:")) { localAnswer(0, +k.slice(4)); return; }
         if (k.startsWith("theme:")) { setTheme(k.slice(6)); break; }
-        if (k.startsWith("howtab:")) { howTab = k.slice(7); render(); return; }
+        if (k.startsWith("howtab:")) { howTab = k.slice(7); if (howTab === "hol") howTab = holidaysSorted()[0] || "how"; render(); return; }
         if (k.startsWith("play:")) { showPicker = false; G.hold = false; pick(k.slice(5)); break; }
         return;
     }

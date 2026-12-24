@@ -5,7 +5,8 @@
    - In the Fire TV and Google TV apps (EDITION.app) there's no price and no checkout: the TV shows a QR code for
      link.html, where a phone enters the email and restore code, and the TV unlocks by itself.
    - Travel pass: a login whose TVs stay PRO for a few hours, then lock again by themselves (a game that's
-     already running finishes first). */
+     already running finishes first).
+   - Holidays: a free sample of each holiday pack for a week or so around the day (see season() below). */
 (() => {
   const C = window.TRIVIA_CONFIG || {}, ED = window.EDITION || {};
   const API = (C.supabaseUrl || "") + "/functions/v1/rewind-pro";
@@ -42,14 +43,40 @@
       del(TK); del(UK); ED.pro = false; ED.proUntil = 0; changed(false, true);
     }, Math.max(1000, Math.min(ms - Date.now(), 2147483000)));
   }
-  const loaded = new Set();
+  /* theme -> "free" (a holiday's free sample) or "full" (the whole pack, PRO). */
+  const loaded = new Map();
   const changed = (fresh, expired) => window.dispatchEvent(new CustomEvent("rewind-pro", { detail: { fresh: !!fresh, expired: !!expired } }));
-  function loadPacks(packs) {
+  /* Take a theme's rounds and prompts out again (a free sample, before the whole pack replaces it). In place: screen.js holds these lists. */
+  function unload(theme) {
+    const R = window.ROUNDS;
+    for (let i = R.length - 1; i >= 0; i--) if (R[i].theme === theme) R.splice(i, 1);
+    ["DRAW_PROMPTS", "FIB_PROMPTS"].forEach(k => { const l = window[k]; if (Array.isArray(l)) for (let i = l.length - 1; i >= 0; i--) if (l[i] && l[i].theme === theme) l.splice(i, 1); });
+  }
+  function loadPacks(packs, kind) {
+    kind = kind || "full";
     (packs || []).forEach(p => {
-      if (loaded.has(p.theme)) return;
-      try { new Function(p.source)(); loaded.add(p.theme); } catch (e) { console.error("Theme pack failed to load:", p.theme, e); }
+      const have = loaded.get(p.theme);
+      if (have === "full" || have === kind) return;
+      if (have) unload(p.theme);
+      try { new Function(p.source)(); loaded.set(p.theme, kind); } catch (e) { console.error("Theme pack failed to load:", p.theme, e); }
     });
   }
+
+  /* ---------- holidays and events ----------
+     Every TV asks for the calendar: each holiday's open or next window (ED.season, kept for next time so the labels
+     show straight away). TVs without PRO also get the free samples of the holidays that are on right now. The server
+     decides what's open by its own clock. Asks again every 3 hours, for TVs left on across a holiday's first day. */
+  const SK = "mt-season";
+  const setSeason = ws => { ED.season = {}; (ws || []).forEach(w => { if (w && w.theme) ED.season[w.theme] = w; }); };
+  try { setSeason(JSON.parse(get(SK) || "[]")); } catch (e) { setSeason([]); }
+  async function season() {
+    let j; try { j = await call({ action: "season", packs: ED.pro ? 0 : 1 }); } catch (e) { return; }
+    if (!j || !Array.isArray(j.windows)) return;
+    setSeason(j.windows); set(SK, JSON.stringify(j.windows));
+    if (!ED.pro) loadPacks(j.packs, "free");
+    changed(false);
+  }
+  setInterval(season, 3 * 3600_000);
   async function check(fresh) {
     const token = get(TK);
     if (!token) return;
@@ -101,7 +128,7 @@
     } else if (ED.app) {
       box.innerHTML = `<div class="modal-card doily"><h2>Unlock PRO</h2>
         <p>PRO adds up to 50 players, the host controller, picking your own rounds, full-length games,
-          every theme pack (${PACKS}), and Christmas all year.</p>
+          every theme pack (${PACKS}), all year, Christmas included.</p>
         <div class="pro-cols">
           <div class="pro-buy"><h3>Unlock with your phone</h3><div class="pro-qr"><p class="small">Loading…</p></div>
             <p class="small">Scan, then enter the email and restore code from your PRO receipt or pass.<br>This TV unlocks by itself.</p></div>
@@ -112,7 +139,7 @@
     } else {
       box.innerHTML = `<div class="modal-card doily"><h2>Unlock PRO · ${esc(ED.price || "$3.99")}</h2>
         <p>One-time purchase. Up to 50 players, the host controller, picking your own rounds, full-length games,
-          every theme pack (${PACKS}), and Christmas all year.</p>
+          every theme pack (${PACKS}), all year, Christmas included.</p>
         <div class="pro-cols">
           <div class="pro-buy"><h3>Buy on your phone</h3><div class="pro-qr"><p class="small">Loading…</p></div>
             <p class="small">Scan, then pay with Apple Pay, Google Pay or a card.<br>This TV unlocks by itself.</p>
@@ -146,7 +173,7 @@
     });
     document.body.appendChild(box);
   }
-  const PACKS = "Sci-Fi, Superheroes, Animation, Anime, Horror, Rom-Com, 80s Movies, Musicals, Lord of the Rings, Harry Potter, Star Wars, The Office, Friends, South Park, Gilmore Girls, The Simpsons, Seinfeld, Parks and Rec and Breaking Bad";
+  const PACKS = "Sci-Fi, Superheroes, Animation, Anime, Horror, Rom-Com, 80s Movies, Musicals, Lord of the Rings, Harry Potter, Star Wars, The Office, Friends, South Park, Gilmore Girls, The Simpsons, Seinfeld, Parks and Rec, Breaking Bad, Super Mario and the holidays: New Year’s, Valentine’s, St. Patrick’s, Oscar Night, Easter, Fourth of July, Halloween and Thanksgiving";
   const restoreForm = (title, help) => `<form class="pro-restore" autocomplete="on"><h3>${title}</h3>
             <p class="small">${help}</p>
             <input type="email" name="email" placeholder="Email" required>
@@ -203,9 +230,10 @@
     here.querySelector(".pro-link").innerHTML = `On a computer? <a href="${esc(checkout.url)}" target="_blank" rel="noopener">Pay here instead</a>.`;
   }
 
-  window.RewindPro = { open, close, isOpen, check };
+  window.RewindPro = { open, close, isOpen, check: () => { check(); season(); } };
   armExpiry();
   check();
+  season();
   /* Picked up a checkout from before a reload: keep watching it until it's paid or 30 minutes have passed. */
   if (checkout && !ED.pro) { pollUntil = checkout.at + 30 * 60000; poll(); }
 })();

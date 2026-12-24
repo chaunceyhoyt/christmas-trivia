@@ -1,6 +1,8 @@
 // Movie Time Trivia PRO: start a Stripe checkout from the TV, unlock the TV once paid, restore on another TV,
-// unlock a TV from a phone (link, linkrestore, linkpoll), and hand the paid theme packs to unlocked TVs. All requests are POST JSON { action, ... }.
+// unlock a TV from a phone (link, linkrestore, linkpoll), hand the paid theme packs to unlocked TVs, and hand every TV
+// the holiday calendar plus the free samples of the holidays that are on now (season). All requests are POST JSON { action, ... }.
 import { db, fulfill, randomCode, registerDevice, stripeSession } from "../_shared/rewind.ts";
+import { windows } from "../_shared/seasons.ts";
 
 const SITE = Deno.env.get("REWIND_SITE") || "https://movietimetriviatime.com";
 const CORS = {
@@ -122,6 +124,18 @@ Deno.serve(async req => {
         if (!b.packs) return json({ pro: true, until });
         const { data: packs } = await db.from("rewind_packs").select("theme, source").order("theme");
         return json({ pro: true, until, packs: packs || [] });
+      }
+      /* Every TV, PRO or not: the holiday and event calendar (each theme's open or next window). With packs, also the
+         free samples of the themes whose window is open right now. The window is checked here, on the server's clock. */
+      case "season": {
+        const w = windows();
+        const open = w.filter(x => x.open).map(x => x.theme);
+        let packs: { theme: string; source: string }[] = [];
+        if (b.packs && open.length) {
+          const { data } = await db.from("rewind_packs").select("theme, free_source").in("theme", open).not("free_source", "is", null);
+          packs = (data || []).map(p => ({ theme: p.theme, source: p.free_source as string }));
+        }
+        return json({ now: new Date().toISOString(), windows: w, packs });
       }
       /* Unlock another TV with the purchase email and restore code. */
       case "restore": {
