@@ -15,7 +15,7 @@
 add({id:"mv-classics",kind:"feature",title:"Opening Night",sub:"The big ones everybody has seen"},[
 [1,"In The Wizard of Oz (1939), what color are Dorothy’s magic slippers?","Ruby red",["Silver","Gold","Emerald green"],"In the original book, the slippers are silver. The movie made them red to show off Technicolor."],
 [1,"In Jaws (1975), what’s the name of the island town the shark terrorizes?","Amity Island",["Nantucket","Cape Cod","Block Island"],"The movie was filmed on Martha’s Vineyard, which played Amity."],
-[1,"In Back to the Future (1985), how many gigawatts does the DeLorean need to travel through time?","1.21",["88","2.21","12.1"],"It also has to hit 88 miles per hour."],
+[1,"In Back to the Future (1985), how many gigawatts does the time machine need to travel through time?","1.21",["88","2.21","12.1"],"It also has to hit 88 miles per hour."],
 [1,"In E.T. the Extra-Terrestrial (1982), which candy does Elliott use to lure E.T. out?","Reese’s Pieces",["M&M’s","Skittles","Jelly beans"],"M&M’s turned down the chance. Sales of Reese’s Pieces jumped after the movie came out."],
 [2,"In Jurassic Park (1993), what’s the name of the island where the park is built?","Isla Nublar",["Isla Sorna","Skull Island","Isla Muerta"],"Isla Sorna is “Site B,” the island from the sequels."],
 [2,"In Titanic (1997), what’s the name of the huge blue diamond necklace?","The Heart of the Ocean",["The Star of India","The Blue Moon","The Pride of the Sea"],"It was inspired by the real Hope Diamond."],
@@ -65,7 +65,7 @@ add({id:"mv-disney",kind:"feature",title:"House of Mouse",sub:"Disney and Pixar,
 ]);
 
 add({id:"mv-marvel",kind:"feature",title:"Avengers, Assemble!",sub:"Marvel heroes and villains"},[
-[1,"In Iron Man (2008), what are Tony Stark’s famous last words of the movie?","“I am Iron Man.”",["“I love you 3000.”","“I’m always angry.”","“Genius, billionaire, playboy, philanthropist.”"],"He says it one last time in Avengers: Endgame."],
+[1,"In Iron Man (2008), what are Tony Stark’s famous last words of the movie?","“I am Iron Man.”",["“We have a Hulk.”","“I’m always angry.”","“Genius, billionaire, playboy, philanthropist.”"],"He says it one last time in Avengers: Endgame."],
 [1,"In the Marvel movies, what metal is Captain America’s shield made of?","Vibranium",["Adamantium","Uru","Titanium"],"Adamantium is the metal on Wolverine’s claws."],
 [1,"What’s the name of Thor’s hammer?","Mjolnir",["Stormbreaker","Gungnir","Excalibur"],"Stormbreaker is the axe he gets in Avengers: Infinity War."],
 [1,"In Black Panther (2018), what’s the name of T’Challa’s secret high-tech nation?","Wakanda",["Genovia","Zamunda","Sokovia"],"Zamunda is from Coming to America, and Sokovia is from Avengers: Age of Ultron."],
@@ -98,7 +98,7 @@ add({id:"mv-starwars",kind:"feature",title:"A Galaxy Far, Far Away",sub:"Star Wa
 [2,"What is Princess Leia’s home planet, destroyed by the Death Star?","Alderaan",["Tatooine","Coruscant","Naboo"],"Grand Moff Tarkin destroys it to show off the Death Star’s power."],
 [2,"C-3PO says he is fluent in over how many forms of communication?","Six million",["One million","Sixty thousand","Six billion"],"Anthony Daniels played C-3PO in all nine Skywalker saga movies."],
 [2,"In The Empire Strikes Back, who takes the frozen Han Solo to Jabba the Hutt?","Boba Fett",["Lando Calrissian","Greedo","Darth Vader"],"Boba Fett says only four lines in the original trilogy."],
-[2,"In the cantina, who shoots first: Han or Greedo?","Han",["Greedo","They shoot at the same time","Chewbacca"],"Later special editions changed it so Greedo shoots first. Fans have argued about it ever since."],
+[2,"In the Mos Eisley cantina, which bounty hunter does Han shoot?","Greedo",["Bossk","Boba Fett","Dengar"],"Later special editions changed it so Greedo shoots first. Fans have argued about it ever since."],
 [1,"What is Luke Skywalker’s home planet?","Tatooine",["Naboo","Jakku","Dagobah"],"Tatooine scenes were filmed in Tunisia, which has a real town named Tataouine."],
 [1,"In The Mandalorian, what is “Baby Yoda’s” real name?","Grogu",["Din","Yaddle","Ahsoka"],"The Mandalorian’s own name is Din Djarin."],
 [1,"Who composed the music for Star Wars?","John Williams",["Hans Zimmer","James Horner","Danny Elfman"],"The Star Wars soundtrack is one of the best-selling film scores of all time."],
@@ -145,13 +145,13 @@ add({id:"mv-awards",kind:"feature",title:"And the Oscar Goes To…",sub:"Award w
 [3,"Which was the first animated movie nominated for Best Picture?","Beauty and the Beast (1991)",["Toy Story","The Lion King","Up"],"Up and Toy Story 3 were nominated later."],
 [1,"Parasite (2019) was the first non-English movie to win Best Picture. Which country is it from?","South Korea",["Japan","China","France"],"Director Bong Joon Ho won four Oscars that night."],
 [3,"Who has won the most acting Oscars, with four?","Katharine Hepburn",["Meryl Streep","Jack Nicholson","Daniel Day-Lewis"],"Meryl Streep has the most acting nominations of anyone."],
-[2,"How many Oscars did Titanic win?","11",["9","12","14"],"It was nominated for 14."],
+[2,"How many Oscar nominations did Titanic get?","14",["9","11","16"],"It won 11 of them."],
 [1,"Which movie won Best Picture at the Oscars in 2024?","Oppenheimer",["Barbie","Killers of the Flower Moon","Poor Things"],"Christopher Nolan won his first Oscar for directing it."],
 [2,"In 2017, which movie was wrongly announced as Best Picture before the real winner, Moonlight, was revealed?","La La Land",["Hidden Figures","Manchester by the Sea","Arrival"],"The presenters had been handed the wrong envelope."],
 [2,"Who won Best Actress for Everything Everywhere All at Once?","Michelle Yeoh",["Jamie Lee Curtis","Awkwafina","Cate Blanchett"],"Jamie Lee Curtis and Ke Huy Quan won the supporting acting awards for it."],
 [1,"Heath Ledger won a posthumous Oscar for playing which villain?","The Joker",["Two-Face","The Riddler","Bane"],"It was for The Dark Knight (2008)."],
 [1,"Which actor finally won Best Actor for The Revenant (2015)?","Leonardo DiCaprio",["Matthew McConaughey","Eddie Redmayne","Tom Hardy"],"He really ate raw bison liver for one scene."],
-[1,"Joaquin Phoenix won Best Actor in 2020 for playing which character?","The Joker",["Johnny Cash","Commodus","Napoleon"],"He lost about 50 pounds for the role."],
+[1,"Who won Best Actress for La La Land (2016)?","Emma Stone",["Natalie Portman","Isabelle Huppert","Meryl Streep"],"She won again for Poor Things."],
 [3,"Which was the first movie directed by a woman to win Best Picture?","The Hurt Locker",["Lost in Translation","Nomadland","Lady Bird"],"Kathryn Bigelow also became the first woman to win Best Director."],
 [2,"Hattie McDaniel became the first Black actor to win an Oscar, for which movie?","Gone with the Wind",["Casablanca","The Wizard of Oz","Imitation of Life"],"She won Best Supporting Actress in 1940."],
 [1,"Which song from Frozen won the Oscar for Best Original Song?","“Let It Go”",["“Do You Want to Build a Snowman?”","“For the First Time in Forever”","“Love Is an Open Door”"],"Idina Menzel sings it as Elsa."],
@@ -208,7 +208,7 @@ add({id:"mv-quotes",kind:"feature",title:"Famous Last Lines",sub:"Name the movie
 [2,"“Hasta la vista, baby.”","Terminator 2: Judgment Day",["The Terminator","Predator","Total Recall"],"Young John Connor teaches the Terminator to say it."],
 [3,"“Keep your friends close, but your enemies closer.”","The Godfather Part II",["The Godfather","Goodfellas","Scarface"],"Michael Corleone says it in the sequel, not the first movie."],
 [3,"“What we’ve got here is failure to communicate.”","Cool Hand Luke",["The Great Escape","Bullitt","Easy Rider"],"Paul Newman stars as Luke."],
-[1,"“Inconceivable!”","The Princess Bride",["Monty Python and the Holy Grail","Labyrinth","Willow"],"Vizzini says it so often that Inigo says, “I do not think it means what you think it means.”"],
+[2,"“Well, nobody’s perfect.”","Some Like It Hot",["The Seven Year Itch","Sunset Boulevard","The Apartment"],"Often called the best closing line in movies."],
 [1,"“They may take our lives, but they’ll never take our freedom!”","Braveheart",["Gladiator","Troy","Kingdom of Heaven"],"Mel Gibson directed it and won Best Director."],
 [1,"“Are you not entertained?”","Gladiator",["Braveheart","300","Spartacus"],"Russell Crowe won Best Actor for it."]
 ]);
@@ -300,7 +300,7 @@ add({id:"mv-horror",kind:"feature",title:"Thrills & Chills",sub:"Scary movies an
 [1,"In It (2017), where does Pennywise first appear to Georgie?","In a storm drain",["In a treehouse","In a well","In a basement"],"Georgie is chasing his paper boat."],
 [1,"Alien (1979): “In space, no one can hear you…”","Scream",["Breathe","Cry","Run"],"Sigourney Weaver plays Ripley."],
 [1,"In The Silence of the Lambs, what’s the name of the FBI trainee played by Jodie Foster?","Clarice Starling",["Dana Scully","Laurie Strode","Ellen Ripley"],"Jodie Foster won Best Actress."],
-[2,"In Poltergeist (1982), what does little Carol Anne say to the TV?","“They’re here.”",["“Here’s Johnny!”","“I see dead people.”","“Be afraid.”"],"The clown doll scene is just as famous."],
+[2,"In Poltergeist (1982), what does little Carol Anne say to the TV?","“They’re here.”",["“Get out!”","“I see dead people.”","“Be afraid.”"],"The clown doll scene is just as famous."],
 [2,"In The Exorcist (1973), what’s the name of the possessed girl?","Regan",["Carrie","Samara","Annabelle"],"It was the first horror movie nominated for Best Picture."],
 [1,"Carrie (1976) is based on a novel by which author?","Stephen King",["Dean Koontz","Peter Benchley","Anne Rice"],"Carrie was King’s first published novel."],
 [1,"In The Ring (2002), how many days do you have after watching the cursed tape?","Seven",["Three","Thirteen","One"],"It’s a remake of a Japanese movie, Ringu."],
@@ -346,7 +346,7 @@ add({id:"mv-speed",kind:"feature",title:"Lightning Round",sub:"Five seconds. No 
 [1,"Elsa’s magic makes…","Ice and snow",["Fire","Wind","Rain"],"She’s voiced by Idina Menzel."],
 [1,"Rocky is a…","Boxer",["Wrestler","Runner","Pilot"],"Sylvester Stallone wrote the script himself."],
 [1,"Captain America throws his…","Shield",["Hammer","Bow","Car"],"It always comes back to him."],
-[1,"In Up, the house flies with…","Balloons",["Rockets","Wings","A kite"],"The house is tied to them with thousands of strings."],
+[1,"Marty McFly travels back in…","Time",["Space","Water","Snow"],"In a DeLorean, at 88 miles per hour."],
 [1,"Minions love…","Bananas",["Apples","Pizza","Carrots"],"“Bello!” means hello in Minion talk."],
 [1,"Jaws is a…","Shark",["Whale","Squid","Crocodile"],"A great white."]
 ]);
@@ -367,7 +367,7 @@ add({id:"mv-lightsout",kind:"alarm",title:"Lights Out",dark:true,
 [2,"What toy brand gets its own big movie in 2014, with the song “Everything Is Awesome”?","LEGO",["Barbie","Hot Wheels","Transformers"],"The song got an Oscar nomination."],
 [2,"In Jurassic Park, what shakes in a cup to warn that the T. rex is coming?","Water",["Coffee","Soda","Milk"],"They made the ripples by plucking a guitar string under the dashboard."],
 [3,"In Raiders of the Lost Ark, what does Indy swap for the golden idol?","A bag of sand",["A rock","His hat","A gold coin"],"It doesn’t weigh enough. Cue the giant boulder."],
-[2,"Which movie features a talking snowman named Olaf?","Frozen",["Frosty","Shrek the Third","Ice Age"],"Josh Gad is Olaf’s voice."],
+[2,"In Frozen, which prince turns out to be the villain?","Hans",["Kristoff","Eric","Philip"],"He has twelve older brothers."],
 [2,"In Back to the Future, what does Marty play at the dance that “your kids are gonna love”?","“Johnny B. Goode”",["“Rock Around the Clock”","“Blue Suede Shoes”","“Great Balls of Fire”"],"Chuck Berry’s cousin Marvin calls him on the phone to listen."]
 ]);
 
@@ -468,7 +468,7 @@ add({id:"mv-kidflicks",kind:"kid",title:"Kid Flicks",sub:"Cartoons and family fa
 [1,"In The Jungle Book, what animal is Baloo?","A bear",["A panther","A monkey","A tiger"],"Bagheera is the panther."],
 [1,"In Toy Story, what kind of toy is Rex?","A dinosaur",["A dragon","A robot","A teddy bear"],"Rex is afraid of almost everything!"],
 [2,"In Encanto, what is the name of the family’s magical house?","Casita",["Casa Grande","Madrigala","Little Home"],"The house can move its tiles and doors to talk!"],
-[1,"What’s the name of the blue alien in Lilo & Stitch?","Stitch",["Zip","Blue","Patch"],"His number is 626."],
+[1,"In Lilo & Stitch, what color is Stitch?","Blue",["Green","Red","Yellow"],"His number is 626."],
 [1,"In Kung Fu Panda, what is Po’s favorite food?","Dumplings",["Bamboo","Pizza","Cookies"],"Po’s dad runs a noodle shop."],
 [1,"In Inside Out, which emotion is blue?","Sadness",["Joy","Anger","Fear"],"Anger is red, and Joy is yellow."],
 [2,"In Moana, what is the name of Moana’s pet chicken?","Heihei",["Pua","Kaka","Tui"],"Pua is her pet pig."],

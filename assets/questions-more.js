@@ -18,7 +18,7 @@ more("classics", [
 [1,"In It’s a Wonderful Life, what does George offer to lasso for Mary?","The moon",["A star","A cloud","The North Star"],"“You want the moon? Just say the word, and I’ll throw a lasso around it.”"],
 [2,"In It’s a Wonderful Life, how much money does Uncle Billy misplace?","$8,000",["$800","$80,000","$5,000"],"He folds it into Potter’s newspaper by mistake."],
 [2,"In White Christmas, what are the names of the singing Haynes sisters?","Betty and Judy",["Betty and Joan","Rosemary and Vera","Judy and Mary"],"Rosemary Clooney plays Betty, and Vera-Ellen plays Judy."],
-[1,"In A Christmas Story, who eats the Parkers’ Christmas turkey?","The Bumpus hounds",["The neighbor’s cat","Scut Farkus","Randy"],"“All gone! All the turkey!”"],
+[2,"In A Christmas Story, which relative sends Ralphie the pink bunny suit?","Aunt Clara",["Aunt Martha","Grandma Parker","Aunt Edna"],"“He looks like a deranged Easter Bunny.”"],
 [2,"Who plays Buddy’s dad, Walter Hobbs, in Elf?","James Caan",["Ed Asner","Bob Newhart","Robert De Niro"],"Ed Asner plays Santa, and Bob Newhart plays Papa Elf."],
 [2,"Which future star played little Susan Walker in Miracle on 34th Street (1947)?","Natalie Wood",["Shirley Temple","Elizabeth Taylor","Judy Garland"],"She was 8 years old."]
 ]);
@@ -58,7 +58,7 @@ more("nineties", [
 [2,"In All I Want for Christmas (1991), what do the two kids want for Christmas?","Their parents back together",["A puppy","Snow in New York","A new house"],"Lauren Bacall plays their grandmother."]
 ]);
 more("modern", [
-[1,"In Elf, what kind of animal is Mr. Narwhal?","A narwhal",["A walrus","A seal","A whale shark"],"“Bye, Buddy. Hope you find your dad!”"],
+[1,"In Elf, who plays Jovie?","Zooey Deschanel",["Amy Adams","Kristen Bell","Anne Hathaway"],"She sings “Baby, It’s Cold Outside” with Will Ferrell over the credits."],
 [2,"In Klaus, what’s the name of the spoiled postman sent to Smeerensburg?","Jesper",["Mogens","Alva","Lars"],"Jason Schwartzman voices him."],
 [2,"In Arthur Christmas, what’s the name of Arthur’s high-tech big brother?","Steve",["Malcolm","Bryony","Grandsanta"],"Hugh Laurie voices him."],
 [2,"In The Holiday, what’s Jack Black’s job?","Film composer",["Screenwriter","Actor","Chef"],"He makes up a little theme for each person he meets."],
@@ -154,7 +154,7 @@ more("blitzen", [
 [1,"Santa’s helpers are…","Elves",["Gnomes","Trolls","Fairies"],"They work at the North Pole."],
 [1,"Jack Frost nips at your…","Nose",["Toes","Ears","Cheeks"],"Chestnuts roasting on an open fire…"],
 [1,"Frosty’s eyes are made of…","Coal",["Buttons","Rocks","Raisins"],"Two eyes made out of coal."],
-[1,"Jack Skellington’s dog Zero is a…","Ghost",["Skeleton","Bat","Zombie"],"His nose glows like Rudolph’s."]
+[1,"The Grinch’s heart was two sizes too…","Small",["Big","Cold","Green"],"It grows three sizes that day."]
 ]);
 /* ================= Movie Night ================= */
 more("mv-classics", [
@@ -165,11 +165,11 @@ more("mv-classics", [
 [1,"In E.T., what does Elliott’s flying bike pass in front of?","The moon",["The sun","A rainbow","The Hollywood sign"],"It became Steven Spielberg’s company logo."]
 ]);
 more("mv-disney", [
-[1,"In The Lion King, what’s the name of Simba’s father?","Mufasa",["Scar","Rafiki","Zazu"],"James Earl Jones voices him."],
+[1,"In The Lion King, what’s the name of the wise old baboon?","Rafiki",["Zazu","Timon","Scar"],"He holds baby Simba up on Pride Rock."],
 [1,"In Beauty and the Beast, what’s the name of the motherly teapot?","Mrs. Potts",["Mrs. Kettle","Babette","Madame Wardrobe"],"Her son Chip is a teacup."],
-[1,"In Toy Story, what’s the name of the mean kid next door?","Sid",["Al","Ben","Max"],"He blows up toys for fun."],
+[1,"In Toy Story, what’s the name of the space-themed restaurant?","Pizza Planet",["Pizza Palace","Planet Pizza","Space Slice"],"Its delivery truck shows up in almost every Pixar movie."],
 [2,"In Monsters, Inc., what’s Sulley’s full name?","James P. Sullivan",["Mike Wazowski","Randall Boggs","Henry J. Waternoose"],"John Goodman voices him."],
-[1,"In Moana, what’s the name of the clueless chicken?","Heihei",["Pua","Tamatoa","Kakamora"],"Pua is the pig."],
+[1,"In Moana, what’s the name of the giant glittery crab?","Tamatoa",["Kakamora","Te Kā","Heihei"],"He sings “Shiny.”"],
 [1,"In Aladdin, what’s the name of Jafar’s parrot?","Iago",["Abu","Rajah","Zazu"],"Gilbert Gottfried voices him."]
 ]);
 more("mv-marvel", [
@@ -182,7 +182,7 @@ more("mv-marvel", [
 ]);
 more("mv-starwars", [
 [1,"Who plays Han Solo in the original Star Wars movies?","Harrison Ford",["Mark Hamill","Kurt Russell","Billy Dee Williams"],"He also played Indiana Jones."],
-[1,"What species is Chewbacca?","A Wookiee",["An Ewok","A Jawa","A Gungan"],"He’s from the planet Kashyyyk."],
+[1,"Who plays Princess Leia in the original Star Wars movies?","Carrie Fisher",["Natalie Portman","Sigourney Weaver","Kathleen Turner"],"She also wrote books and fixed up other people’s scripts."],
 [1,"What’s the name of the giant slug-like gangster on Tatooine?","Jabba the Hutt",["Watto","Greedo","Salacious Crumb"],"Leia takes him down in Return of the Jedi."],
 [2,"Who played young Anakin Skywalker in The Phantom Menace?","Jake Lloyd",["Hayden Christensen","Haley Joel Osment","Jonathan Lipnicki"],"Hayden Christensen took over in Episode II."],
 [2,"In The Force Awakens, which desert planet is Rey from?","Jakku",["Tatooine","Hoth","Naboo"],"She scavenges old Star Destroyers for parts."]
@@ -199,7 +199,7 @@ more("mv-awards", [
 [3,"Who has won more Oscars than anyone else, with 22?","Walt Disney",["John Williams","Steven Spielberg","Meryl Streep"],"He was nominated 59 times."],
 [2,"Which actress holds the record for most acting nominations?","Meryl Streep",["Katharine Hepburn","Bette Davis","Cate Blanchett"],"She has 21."],
 [3,"Which musical won Best Picture for 2002?","Chicago",["Moulin Rouge!","Les Misérables","Dreamgirls"],"It was the first musical to win in 34 years."],
-[2,"Who won Best Actor for The Silence of the Lambs?","Anthony Hopkins",["Tom Hanks","Robin Williams","Al Pacino"],"Jodie Foster won Best Actress."]
+[2,"Who won Best Actor for Gladiator (2000)?","Russell Crowe",["Tom Hanks","Denzel Washington","Joaquin Phoenix"],"Joaquin Phoenix played the villain Commodus."]
 ]);
 more("mv-drama", [
 [2,"In Forrest Gump, what’s the name of Forrest’s shrimp company?","Bubba Gump Shrimp Co.",["Gump & Dan Shrimp","Jenny’s Catch","Lt. Dan’s Seafood"],"It later became a real restaurant chain."],
@@ -231,7 +231,7 @@ more("mv-years", [
 [2,"Rocky","1976","It won Best Picture."]
 ]);
 more("mv-franchise", [
-[1,"In Harry Potter, what’s the name of Harry’s owl?","Hedwig",["Errol","Pigwidgeon","Crookshanks"],"Crookshanks is Hermione’s cat."],
+[1,"In Harry Potter, what position does Harry play in Quidditch?","Seeker",["Keeper","Beater","Chaser"],"The youngest Seeker in a century."],
 [1,"Who plays Katniss Everdeen in The Hunger Games?","Jennifer Lawrence",["Emma Stone","Shailene Woodley","Kristen Stewart"],"She won an Oscar during the series, for Silver Linings Playbook."],
 [2,"In The Lord of the Rings, what was Gollum’s name before the Ring changed him?","Sméagol",["Déagol","Gríma","Bilbo"],"Andy Serkis plays him."],
 [1,"In the Transformers movies, who leads the Autobots?","Optimus Prime",["Megatron","Bumblebee","Starscream"],"Peter Cullen has voiced him since 1984."],
@@ -246,7 +246,7 @@ more("mv-horror", [
 ]);
 more("mv-finale", [
 [3,"What was the first full-length cel-animated feature film?","Snow White and the Seven Dwarfs",["Pinocchio","Fantasia","Steamboat Willie"],"It came out in 1937."],
-[3,"What did the Jaws crew nickname the mechanical shark?","Bruce",["Big Al","Chompy","Sharky"],"It was named after Spielberg’s lawyer."],
+[3,"Which movie introduced the THX sound system in theaters?","Return of the Jedi",["Star Wars","Tron","E.T. the Extra-Terrestrial"],"THX is named after George Lucas’s first film, THX 1138."],
 [3,"Which was the first Pixar movie to win Best Animated Feature?","Finding Nemo",["Monsters, Inc.","The Incredibles","Toy Story 2"],"Monsters, Inc. lost to Shrek."],
 [2,"Which 1975 movie is called the first summer blockbuster?","Jaws",["Star Wars","Rocky","The Godfather Part II"],"Star Wars came two summers later."],
 [3,"What does MGM stand for?","Metro-Goldwyn-Mayer",["Motion Graphics Media","Movie Guild of Manhattan","Majestic Golden Movies"],"Its lion is named Leo."]
@@ -260,9 +260,9 @@ more("mv-speed", [
 ]);
 more("mv-lightsout", [
 [1,"In Shrek, where does Shrek live?","A swamp",["A cave","A castle","A tree house"],"“What are you doing in my swamp?!”"],
-[1,"In The Lion King, what’s the name of Timon’s warthog pal?","Pumbaa",["Zazu","Rafiki","Ed"],"Ed is one of the hyenas."],
+[1,"In The Lion King, what’s the name of Timon’s best pal?","Pumbaa",["Zazu","Rafiki","Ed"],"Together they teach Simba “Hakuna Matata.”"],
 [2,"In Jurassic Park, what does Dennis Nedry steal?","Dinosaur embryos",["Raptor eggs","The park’s money","A computer"],"He hides them in a shaving cream can."],
-[1,"In Up, what’s the name of the talking dog?","Dug",["Doug","Kevin","Alpha"],"Kevin is the bird."],
+[1,"In Up, what’s the name of the giant colorful bird?","Kevin",["Polly","Russell","Rio"],"Kevin turns out to be a girl with babies."],
 [2,"In Toy Story 3, where do the toys get donated?","Sunnyside Daycare",["Pizza Planet","Al’s Toy Barn","Bonnie’s school"],"Lotso runs the place."]
 ]);
 more("mv-heist", [
@@ -281,7 +281,7 @@ more("mv-sequel", [
 ]);
 more("mv-speedway", [
 [1,"In Cars, who voices Lightning McQueen?","Owen Wilson",["Paul Newman","Larry the Cable Guy","Ben Stiller"],"Paul Newman voices Doc Hudson."],
-[1,"Ricky Bobby in Talladega Nights: “If you ain’t first, you’re…”","Last",["Second","Out","Nothing"],"His dad said it, and then said he was high."],
+[2,"In Cars, which oil company does Lightning McQueen dream of being sponsored by?","Dinoco",["Rust-eze","Gask-its","Leak Less"],"Its champion is the King, voiced by Richard Petty."],
 [2,"In Smokey and the Bandit, what car does the Bandit drive?","A black Pontiac Trans Am",["A Camaro","A Mustang","A Corvette"],"Burt Reynolds plays the Bandit."],
 [1,"In The Fast and the Furious: Tokyo Drift, what driving style is the movie about?","Drifting",["Drag racing","Rally","Demolition derby"],"Sliding sideways through turns on purpose."],
 [1,"In Grease, what’s the name of the hot rod the T-Birds fix up?","Greased Lightnin’",["Thunder Road","Hot Rod Lincoln","Black Beauty"],"Danny wins the race in it."]
