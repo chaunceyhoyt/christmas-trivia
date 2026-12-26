@@ -6,6 +6,6 @@ window.TRIVIA_CONFIG = {
   /* GIPHY key for the GIF Wrapped round. Get a free one at https://developers.giphy.com/dashboard/
      (Create an App → API). Paste it between the quotes. Leave it empty and the GIF round stays greyed out. */
   /* Google Cast app ID (8 letters and digits) from https://cast.google.com/publish. Empty = no Cast button. */
-  castAppId: "",
+  castAppId: "4F4A492E",
   giphyKey: "vL6b8xI6n7MJbXTEvHDt90crXvlczFoE"
 };
