@@ -1244,3 +1244,31 @@ b .beta-tag, .h-add .beta-tag { font-size: .7em; vertical-align: .12em; padding:
 .how-tabs.sub { margin-top: -.4vh; }
 .how-tabs.sub .btn { font-size: .85em; }
 .how-season { font-weight: 700; }
+
+/* ---------- Google Cast (assets/cast.js) ---------- */
+/* The "Cast to TV" button: in the phone note on phones, a small floating button on computers. */
+.cast-float { position: fixed; right: 18px; bottom: 18px; z-index: 40; border: 0; border-radius: 999px; padding: 10px 16px;
+  font: 800 1rem Nunito, sans-serif; color: #fff; background: #d23a2b; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); cursor: pointer; }
+.cast-float[hidden], .cast-btn[hidden] { display: none !important; }
+@media (max-width: 700px) and (pointer: coarse) { .cast-float { display: none !important; } }
+.cast-rx .cast-float, .cast-rx .phone-note { display: none !important; }
+/* While casting, this page is a remote for the TV. */
+html.casting, html.casting body { overflow: hidden; }
+.cast-remote { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 18px;
+  padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); overflow-y: auto;
+  background: radial-gradient(circle at 50% 0%, #2a2e52, #0c0d1c 70%); color: #fff; font-family: Nunito, sans-serif; }
+.cast-remote[hidden] { display: none; }
+.cast-remote .cr-top { width: 100%; max-width: 420px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 1rem; }
+.cast-remote .cr-stop { border: 1px solid rgba(255, 255, 255, .4); background: transparent; color: #fff; border-radius: 999px; padding: 6px 14px; font: 800 .95rem Nunito, sans-serif; }
+.cast-remote .cr-join { width: 100%; max-width: 420px; text-align: center; text-decoration: none; font-size: 1.15rem; padding: 14px; box-sizing: border-box; }
+.cast-remote .cr-wait { opacity: .8; margin: 6px 0; }
+.cast-remote .cr-pad { display: grid; grid-template: repeat(3, 84px) / repeat(3, 84px); gap: 10px; margin-top: 8px; }
+.cast-remote .cr-pad button, .cast-remote .cr-row button { border: 0; border-radius: 22px; background: rgba(255, 255, 255, .12); color: #fff;
+  font: 900 1.6rem Nunito, sans-serif; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.cast-remote .cr-pad button:active, .cast-remote .cr-row button:active { background: rgba(255, 255, 255, .3); transform: scale(.96); }
+.cast-remote .cr-pad .u { grid-area: 1 / 2; } .cast-remote .cr-pad .l { grid-area: 2 / 1; } .cast-remote .cr-pad .r { grid-area: 2 / 3; }
+.cast-remote .cr-pad .d { grid-area: 3 / 2; }
+.cast-remote .cr-pad .ok { grid-area: 2 / 2; border-radius: 50%; background: #d23a2b; font-size: 1.3rem; }
+.cast-remote .cr-row { display: flex; gap: 10px; width: 100%; max-width: 420px; }
+.cast-remote .cr-row button { flex: 1; font-size: 1rem; padding: 14px 6px; border-radius: 16px; }
+.cast-remote .cr-tip { max-width: 420px; text-align: center; opacity: .75; font-size: .92rem; line-height: 1.4; margin: 0; }

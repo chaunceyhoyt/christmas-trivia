@@ -1634,6 +1634,8 @@
   }
   /* PRO was just unlocked or locked (assets/pro.js): pick up the theme packs it loaded and redraw. */
   /* A travel pass that runs out mid-game waits until the game is over (pro.js asks). */
+  /* For assets/cast.js: the Chromecast tells the phone that cast it how to join. */
+  window.TV_GAME = () => ({ code: G.code, join: joinUrl() });
   window.RewindBusy = () => G.phase !== "lobby" && !(G.phase === "finale" && G.finale && G.finale.k === "end");
   window.addEventListener("rewind-pro", e => {
     trimRounds(R);
@@ -1648,7 +1650,7 @@
   function unlockSound() { if (!soundOn) { soundOn = SFX.unlock(); $("#soundBanner").hidden = true; } }
   /* The TV apps allow sound without a key press first. When the app's opening plays (?intro=1), wait for it to end
      (the app calls mtAppIntroDone) so the lobby music doesn't play over it. */
-  if (/MovieTimeApp\//.test(navigator.userAgent)) {
+  if (/MovieTimeApp\//.test(navigator.userAgent) || window.MT_CAST_RX) {
     if (/[?&]intro=1/.test(location.search)) { window.mtAppIntroDone = () => unlockSound(); setTimeout(unlockSound, 12000); }
     else unlockSound();
   }
