@@ -4,6 +4,8 @@
 (() => {
   const C = window.TRIVIA_CONFIG || {}, N = window.Net, K = "mt-game", EVERY = 60000, IDLE = 10 * 60000;
   if (!N || !C.supabaseUrl) return;
+  /* Test runs don't count: automated browsers (navigator.webdriver) and copies served from this computer. */
+  if (navigator.webdriver || /^(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(location.hostname)) return;
   let game = null, sent = 0, moved = 0, last = "", count = 0;
   try { const g = JSON.parse(sessionStorage.getItem(K) || "null"); if (g && g.id && Date.now() - g.at < 20 * 60000) game = g; } catch (e) {} /* a reload in the middle of a game */
   const keep = () => { try { if (game) sessionStorage.setItem(K, JSON.stringify(game)); else sessionStorage.removeItem(K); } catch (e) {} };
