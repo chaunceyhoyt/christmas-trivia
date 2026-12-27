@@ -46,18 +46,28 @@
   }
 
   /* ---------- sender: the phone or computer that casts ---------- */
-  if (!appId) return;
-  let state = "NO_DEVICES_AVAILABLE", g = null;
+  /* No Cast in the Fire TV and Google TV apps: they already are the TV. */
+  if (!appId || document.documentElement.classList.contains("in-app")) return;
+  let state = "NO_DEVICES_AVAILABLE", g = null, ready = false;
   const btns = [];
   function addButtons() {
     const note = document.querySelector(".phone-note p:last-child");
-    const mk = cls => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.innerHTML = "📺 Cast to TV"; b.hidden = true; b.addEventListener("click", start); btns.push(b); return b; };
+    const mk = cls => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.innerHTML = "📺 Cast to TV"; b.addEventListener("click", start); btns.push(b); return b; };
     if (note) note.prepend(mk("btn red cast-btn"));
     document.body.appendChild(mk("cast-float"));
   }
   const ctx = () => cast.framework.CastContext.getInstance();
   const session = () => ctx().getCurrentSession();
-  function start() { ctx().requestSession().catch(() => {}); }
+  /* The button always shows. Where casting can't work, it says why instead of doing nothing. */
+  function start() {
+    if (ready) { ctx().requestSession().catch(() => {}); return; }
+    const ua = navigator.userAgent;
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1))
+      alert("iPhones and iPads can’t cast from a web page. Use Chrome on an Android phone or a computer, or AirPlay this screen to an Apple TV.");
+    else if (!/Chrome\//.test(ua) || /Edg\/|OPR\/|SamsungBrowser|Firefox|FxiOS/.test(ua))
+      alert("Casting works in Google Chrome. Open movietimetriviatime.com in Chrome and tap Cast again.");
+    else alert("Casting is still starting up. Wait a few seconds and tap Cast again. If it keeps saying this, make sure Chrome is up to date.");
+  }
   function send(m) { const s = session(); if (s) s.sendMessage(NS, m).catch(() => {}); }
 
   let remote = null;
@@ -102,10 +112,10 @@
   window.__onGCastApiAvailable = ok => {
     if (!ok || !window.cast || !cast.framework) return;
     ctx().setOptions({ receiverApplicationId: appId, autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED });
+    ready = true;
     const E = cast.framework.CastContextEventType;
     ctx().addEventListener(E.CAST_STATE_CHANGED, e => {
       state = e.castState;
-      btns.forEach(b => { b.hidden = state === "NO_DEVICES_AVAILABLE"; });
     });
     ctx().addEventListener(E.SESSION_STATE_CHANGED, e => {
       const S = cast.framework.SessionState;
