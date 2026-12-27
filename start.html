@@ -321,12 +321,17 @@ html.is-phone p.only-phone, html.is-phone div.only-phone { display: block !impor
   </div>
 </footer>
 
+<script src="assets/config.js"></script>
+<script src="assets/track.js"></script>
 <script>
 (() => {
-  const url = "https://movietimetriviatime.com/";
+  /* The link sent to the TV carries the ad tag, so a game or a sale on that TV is credited to the ad. */
+  const url = "https://movietimetriviatime.com/" + (window.MT_SRC ? "?src=" + encodeURIComponent(window.MT_SRC) : "");
+  const track = (e, o) => window.MT_TRACK && MT_TRACK(e, o);
   const box = document.getElementById("sendBox");
   async function send(e) {
     if (e) e.preventDefault();
+    track("send_tv");
     let shared = false;
     if (navigator.share) {
       try { await navigator.share({ title: "Movie Time Trivia", text: "Open this on the TV for game night:", url }); shared = true; }
@@ -338,6 +343,12 @@ html.is-phone p.only-phone, html.is-phone div.only-phone { display: block !impor
   }
   document.getElementById("sendTv").addEventListener("click", send);
   document.querySelectorAll("[data-send]").forEach(a => a.addEventListener("click", send));
+  /* Buttons that open the big screen keep the ad tag too. */
+  document.querySelectorAll('a[href="./"]').forEach(a => {
+    if (window.MT_SRC) a.href = "./?src=" + encodeURIComponent(window.MT_SRC);
+    a.addEventListener("click", () => track("start_click"));
+  });
+  document.querySelectorAll('a[href="play.html"]').forEach(a => a.addEventListener("click", () => track("join_click")));
 })();
 </script>
 </body>

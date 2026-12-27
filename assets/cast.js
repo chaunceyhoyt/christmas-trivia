@@ -125,6 +125,7 @@
           try { const m = JSON.parse(raw); if (m.t === "game") { g = m; drawRemote(); } } catch (err) {}
         });
         showRemote(true);
+        window.MT_TRACK && MT_TRACK("cast", { once: true });
         send({ t: "hello" });
       } else if (e.sessionState === S.SESSION_ENDED) { g = null; showRemote(false); }
     });

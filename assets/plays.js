@@ -25,9 +25,16 @@
     count = (s.players || []).length;
     const step = [s.phase, s.qi, s.round && s.round.id, s.epoch, (s.answered || []).length].join();
     if (step !== last) { last = step; moved = now; }
-    if (over) { if (game) { post(game.theme || theme, true); game = null; keep(); } return; }
+    if (s.phase === "lobby" && count) window.MT_TRACK && MT_TRACK("crowd", { n: count, once: true });
+    if (over) {
+      if (game) {
+        if (s.phase === "finale") window.MT_TRACK && MT_TRACK("game_end", { t: game.theme || theme, n: count, x: { min: Math.min(600, Math.round((now - (game.t0 || now)) / 60000)) } });
+        post(game.theme || theme, true); game = null; keep();
+      }
+      return;
+    }
     if (!count || now - moved > IDLE) return; /* nobody joined, or the TV was left on in a break */
-    if (!game || game.at && now - game.at > 25 * 60000) { game = { id: uuid(), n: 0 }; sent = 0; } /* after a long break it is a new game */
+    if (!game || game.at && now - game.at > 25 * 60000) { game = { id: uuid(), n: 0, t0: now }; sent = 0; window.MT_TRACK && MT_TRACK("game_start", { t: theme, n: count }); } /* after a long break it is a new game */
     if (now - sent >= EVERY || game.n !== count && now - sent >= 10000) { game.n = count; post(theme, false); }
   }
   /* The TV already sends its state to the phones. This looks at the same message as it goes out, and changes nothing about it. */

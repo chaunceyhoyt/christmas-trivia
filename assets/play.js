@@ -537,6 +537,7 @@
       me.name = v; me.av = draftAv; me.photo = draftPhoto || ""; me.ph = me.photo ? hash(me.photo) : "";
       saveMe(); editing = false; photoSentAt = 0;
       $("#nameIn").blur(); join(); render();
+      window.MT_TRACK && MT_TRACK("join", { once: true });
     }
   });
   document.addEventListener("click", e => {

@@ -4,6 +4,7 @@ Disallow: /unlocked.html
 Disallow: /assets/media/
 Disallow: /party/
 Disallow: /tools/
+Disallow: /docs/
 
 Sitemap: https://movietimetriviatime.com/sitemap.xml
 Disallow: /link.html

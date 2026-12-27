@@ -97,7 +97,7 @@
     if (!checkout || Date.now() > pollUntil) { if (checkout && Date.now() - checkout.at > 30 * 60000) del(CK); return; }
     pollT = setTimeout(async () => {
       /* n: every few checks the server also asks Stripe directly, in case its payment notice is late. */
-      try { const j = await call({ action: "poll", checkout: checkout.id, n: pollN++ }); if (j.token) return unlockedWith(j.token); } catch (e) {}
+      try { const j = await call({ action: "poll", checkout: checkout.id, n: pollN++ }); if (j.token) { window.MT_TRACK && MT_TRACK("paid", { x: { checkout: checkout.id } }); return unlockedWith(j.token); } } catch (e) {}
       poll();
     }, 3000);
   }
@@ -117,6 +117,7 @@
   function close() { if (box) { box.remove(); box = null; } }
   function open() {
     close();
+    if (!ED.pro) window.MT_TRACK && MT_TRACK("upgrade_open");
     box = document.createElement("div");
     box.className = "modal pro-modal";
     if (ED.pro) {
@@ -158,7 +159,7 @@
       btn.disabled = true; msg.textContent = "Checking…";
       try {
         const j = await call({ action: "restore", email: f.email.value, code: f.code.value });
-        if (j.token) { msg.textContent = "Unlocked!"; return unlockedWith(j.token); }
+        if (j.token) { msg.textContent = "Unlocked!"; window.MT_TRACK && MT_TRACK("restore"); return unlockedWith(j.token); }
         msg.textContent = errText(j.error);
       } catch (err) { msg.textContent = errText(); }
       btn.disabled = false;
@@ -221,6 +222,7 @@
       let j; try { j = await call({ action: "checkout" }); } catch (e) { j = {}; }
       if (!j.url) { if (box === here) qrBox.innerHTML = `<p class="small">${esc(errText(j.error))}</p>`; return; }
       checkout = { id: j.id, url: j.url, at: Date.now() };
+      window.MT_TRACK && MT_TRACK("checkout", { x: { checkout: j.id } });
       set(CK, JSON.stringify(checkout));
     }
     pollUntil = Date.now() + 30 * 60000; poll();
