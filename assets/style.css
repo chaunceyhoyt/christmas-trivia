@@ -1253,7 +1253,7 @@ b .beta-tag, .h-add .beta-tag { font-size: .7em; vertical-align: .12em; padding:
   font: 800 1rem Nunito, sans-serif; color: #fff; background: #d23a2b; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); cursor: pointer; }
 .cast-float[hidden], .cast-btn[hidden] { display: none !important; }
 @media (max-width: 700px) and (pointer: coarse) { .cast-float { display: none !important; } }
-.cast-rx .cast-float, .cast-rx .phone-note { display: none !important; }
+.cast-rx .cast-float, .cast-rx .phone-note, .cast-busy .cast-float { display: none !important; }
 /* While casting, this page is a remote for the TV. */
 html.casting, html.casting body { overflow: hidden; }
 .cast-remote { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 18px;

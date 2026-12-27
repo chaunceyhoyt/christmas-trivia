@@ -129,6 +129,8 @@
       } else if (e.sessionState === S.SESSION_ENDED) { g = null; showRemote(false); }
     });
   };
+  /* The floating button is for the lobby only: during a game it would sit on top of the answers. */
+  setInterval(() => document.documentElement.classList.toggle("cast-busy", !!(window.RewindBusy && window.RewindBusy())), 1000);
   if (document.body) addButtons(); else document.addEventListener("DOMContentLoaded", addButtons);
   load("https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1");
 })();

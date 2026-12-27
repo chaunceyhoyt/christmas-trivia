@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+  /* A phone that opens the home page is almost always someone finding out what this is (an ad, a link, a search), not
+     the big screen: show them the landing page. ?tv=1 (or any app, cast or game link) opens the big screen anyway.
+     It has to come after the viewport tag, or a phone measures as 980px wide. */
+  if (matchMedia("(max-width: 820px) and (pointer: coarse)").matches && !/[?&](tv|app|cast|intro|g)=/.test(location.search)
+      && !/MovieTimeApp\/|CrKey|AFT|BRAVIA|SMART-TV|SmartTV|Tizen|webOS|TV\b/.test(navigator.userAgent)) location.replace("start.html" + location.search);
+</script>
 <title>Movie Time Trivia · Party trivia on your TV</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
@@ -25,7 +32,7 @@
 <body>
 <div class="phone-note" role="note">
   <p><b>📱 On your phone?</b> This page is the big screen. Open it on a TV or laptop, and everyone joins from their phone.</p>
-  <p><a class="btn red" href="play.html">Join a game</a><a class="btn" href="about.html#how">How it works</a></p>
+  <p><a class="btn red" href="play.html">Join a game</a><a class="btn" href="start.html">What is this?</a></p>
 </div>
 <div class="tv" id="tv">
   <div id="lightsTop"></div>
