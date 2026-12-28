@@ -27,7 +27,7 @@ async function stripeCheckout(checkoutId: string, code: string): Promise<{ id: s
     allow_promotion_codes: "true",
     "payment_intent_data[description]": `Movie Time Trivia PRO · restore code ${code}`,
     "metadata[restore_code]": code,
-    "custom_text[submit][message]": `Your TV unlocks by itself a few seconds after you pay. Keep your receipt: it has your restore code for unlocking another TV. Movie Time is a small project still in development, provided as is. Fine print: ${SITE}/about.html#fine-print`,
+    "custom_text[submit][message]": `Your TV unlocks by itself a few seconds after you pay. Keep your receipt: its restore code unlocks PRO on up to 5 of your TVs. Not happy? Full refund within 30 days: ${SITE}/about.html#fine-print`,
   });
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
