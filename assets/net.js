@@ -1,4 +1,66 @@
 /* Thin wrapper around Supabase Realtime broadcast channels, plus small helpers shared by all three pages. */
+/* "Busy, try again": when the live game service is full (the free plan's limit on connections or messages), say so
+   plainly instead of freezing. Supabase keeps retrying by itself; the notice goes away once a connection is back
+   and nothing has said "full" for 10 seconds. Each busy spell is counted (MT_TRACK "busy" and "busy_end") so the
+   dashboard shows how often it happens. Not on the office edition, which stays as it is. */
+var Busy = (() => {
+  const office = /office\.html$/.test(location.pathname);
+  let since = 0, last = 0, why = "", box = null, timer = 0;
+  const page = /play\.html$/.test(location.pathname) ? "phone" : /host\.html$/.test(location.pathname) ? "host" : "tv";
+  function reason(msg) {
+    if (/too_many_connections|ConnectionRateLimit/i.test(msg)) return "connections";
+    if (/too_many_joins|ClientJoinRateLimit|ChannelRateLimit/i.test(msg)) return "joins";
+    if (/too_many_channels/i.test(msg)) return "channels";
+    if (/tenant_events|rate.?limit|too many/i.test(msg)) return "messages";
+    return "";
+  }
+  function show() {
+    if (office || box) return;
+    if (!document.getElementById("busy-css")) {
+      const st = document.createElement("style"); st.id = "busy-css";
+      st.textContent = `.busy-note{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:999;
+        width:min(560px,calc(100% - 24px));background:#fff6e4;color:#2a1420;border-radius:16px;padding:14px 18px;
+        box-shadow:0 10px 30px rgba(0,0,0,.5);font:400 1rem/1.4 Nunito,system-ui,sans-serif;display:flex;gap:12px;align-items:flex-start}
+        .busy-note b{display:block;font-weight:900;font-size:1.08rem;margin-bottom:2px}.busy-note .ic{font-size:1.8rem;line-height:1}
+        .busy-note button{margin-top:8px;border:0;border-radius:10px;background:#d23a2b;color:#fff;font:800 .95rem Nunito,sans-serif;padding:8px 14px}
+        .busy-note .dots::after{content:"";animation:busydots 1.5s steps(4) infinite}
+        @keyframes busydots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}`;
+      document.head.appendChild(st);
+    }
+    box = document.createElement("div"); box.className = "busy-note"; box.setAttribute("role", "status");
+    box.innerHTML = page === "tv"
+      ? `<span class="ic">🍿</span><div><b>Movie Time is packed right now</b>So many parties are playing that the game servers are full.
+         Keep this screen open: the game picks up by itself as soon as there’s room, usually within a minute or two<span class="dots"></span></div>`
+      : `<span class="ic">🍿</span><div><b>Hang tight, it’s busy</b>The game servers are full for a moment. Keep this page open and
+         you’ll be back in by yourself<span class="dots"></span><br><button type="button">Try again now</button></div>`;
+    const btn = box.querySelector("button");
+    if (btn) btn.addEventListener("click", () => location.reload());
+    (document.body || document.documentElement).appendChild(box);
+  }
+  function hide() { if (box) { box.remove(); box = null; } }
+  function hit(w) {
+    last = Date.now();
+    if (!since) {
+      since = last; why = w;
+      if (window.MT_TRACK) MT_TRACK("busy", { x: { why: w } });
+      show();
+    }
+    clearTimeout(timer); timer = setTimeout(maybeEnd, 10500);
+  }
+  function maybeEnd() {
+    if (!since || Date.now() - last < 10000 || !okAt || okAt < last) return;
+    if (window.MT_TRACK) MT_TRACK("busy_end", { x: { why, sec: Math.min(36000, Math.round((Date.now() - since) / 1000)) } });
+    since = 0; hide();
+  }
+  let okAt = 0;
+  return {
+    check: msg => { const w = reason(msg); if (w) hit(w); },
+    hit,
+    ok: () => { okAt = Date.now(); if (since) { clearTimeout(timer); timer = setTimeout(maybeEnd, Math.max(0, 10000 - (okAt - last)) + 200); } },
+    on: () => !!since,
+  };
+})();
+
 window.Net = (() => {
   let client = null;
   function getClient() {
@@ -15,7 +77,11 @@ window.Net = (() => {
   function open(name, handlers, onStatus) {
     const ch = getClient().channel(name, { config: { broadcast: { self: false } } });
     Object.entries(handlers).forEach(([ev, fn]) => ch.on("broadcast", { event: ev }, msg => fn(msg.payload)));
-    ch.subscribe(status => onStatus && onStatus(status));
+    ch.subscribe((status, err) => {
+      if (status === "SUBSCRIBED") Busy.ok();
+      else if (err) Busy.check(String(err && (err.message || err)));
+      onStatus && onStatus(status);
+    });
     return {
       send: (event, payload) => ch.send({ type: "broadcast", event, payload }).catch(() => {}),
       close: () => getClient().removeChannel(ch)
@@ -31,9 +97,9 @@ window.Net = (() => {
       method: "POST", signal: ctl ? ctl.signal : undefined,
       headers: { apikey: cfg.supabaseKey, Authorization: "Bearer " + cfg.supabaseKey, "Content-Type": "application/json" },
       body: JSON.stringify({ messages: [{ topic, event, payload }] })
-    }).then(r => { clearTimeout(t); if (!r.ok) throw new Error("broadcast " + r.status); });
+    }).then(r => { clearTimeout(t); if (r.status === 429) Busy.hit("http"); else if (r.ok) Busy.ok(); if (!r.ok) throw new Error("broadcast " + r.status); });
   }
-  return { open, post };
+  return { open, post, busy: () => Busy.on(), _busy: why => Busy.hit(why || "test") };
 })();
 
 /* For now: GIF rounds and video-clip questions are switched off, and the drawing, picture and sound rounds are marked beta.

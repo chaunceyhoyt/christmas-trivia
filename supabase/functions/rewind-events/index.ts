@@ -26,8 +26,11 @@ const EVENTS = new Set([
   "paid",          // big screen: this TV unlocked after paying (extra.checkout)
   "restore",       // big screen: unlocked with an email and restore code
   "cast",          // a phone started casting to a TV
+  "busy",          // the live game service was full: the "busy, try again" notice showed (extra.why)
+  "busy_end",      // it went away again (extra.why, extra.sec = how long it lasted)
 ]);
-const PAGES = new Set(["start", "tv", "play", "about"]);
+const PAGES = new Set(["start", "tv", "play", "about", "host"]);
+const WHY = new Set(["connections", "joins", "channels", "messages", "http", "test"]);
 const DEVICES = new Set(["phone", "computer", "tv"]);
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const pick = (v: unknown, re: RegExp, max: number) => typeof v === "string" && v.length <= max && re.test(v) ? v : null;
@@ -41,6 +44,8 @@ Deno.serve(async req => {
   const extra: Record<string, unknown> = {};
   if (Number.isInteger(x.min) && x.min >= 0 && x.min <= 600) extra.min = x.min;
   if (typeof x.checkout === "string" && UUID.test(x.checkout)) extra.checkout = x.checkout;
+  if (typeof x.why === "string" && WHY.has(x.why)) extra.why = x.why;
+  if (Number.isInteger(x.sec) && x.sec >= 0 && x.sec <= 36000) extra.sec = x.sec;
   const row = {
     event: b.e,
     page: typeof b.p === "string" && PAGES.has(b.p) ? b.p : null,

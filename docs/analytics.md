@@ -27,7 +27,7 @@ Test runs (automated browsers and copies served from a developer's computer) are
 | `ref` | the site that linked here, domain only (for example `facebook.com`). Empty for direct visits and most apps. |
 | `theme` | trivia theme, for game events |
 | `n` | number of players, for game events |
-| `extra` | `{"min": 34}` minutes played for `game_end`; `{"checkout": "<uuid>"}` for `checkout` and `paid` |
+| `extra` | `{"min": 34}` minutes played for `game_end`; `{"checkout": "<uuid>"}` for `checkout` and `paid`; `{"why": "messages", "sec": 75}` for `busy` / `busy_end` |
 
 ## Events
 
@@ -46,6 +46,8 @@ Test runs (automated browsers and copies served from a developer's computer) are
 | `paid` | tv | the TV unlocked after paying (`extra.checkout`) |
 | `restore` | tv | a TV unlocked with an email and restore code |
 | `cast` | tv | a phone started casting the game to a Chromecast |
+| `busy` | tv, play, host | the live game service was full and the "busy, try again" notice appeared (`extra.why`) |
+| `busy_end` | tv, play, host | the notice went away again (`extra.why`, `extra.sec` = how long it lasted) |
 
 `paid` comes from the TV. The source of truth for money is still `rewind_checkouts.status = 'paid'` and Stripe; join on
 `extra->>'checkout'` to credit a sale to its ad.
@@ -106,6 +108,22 @@ select coalesce(ref, '(direct or app)') as from_site, count(distinct visit) as v
 from rewind_events where event = 'view' and at > now() - interval '30 days'
 group by 1 order by 2 desc limit 20;
 ```
+
+Busy spells (the game service on the free plan was full), last 30 days:
+
+```sql
+select at::date as day, extra->>'why' as why,
+  count(*) filter (where event = 'busy') as times_shown,
+  count(distinct visit) filter (where event = 'busy') as screens_affected,
+  percentile_cont(0.5) within group (order by (extra->>'sec')::int) filter (where event = 'busy_end') as median_seconds,
+  max((extra->>'sec')::int) filter (where event = 'busy_end') as longest_seconds
+from rewind_events where event in ('busy', 'busy_end') and at > now() - interval '30 days'
+group by 1, 2 order by 1 desc;
+```
+
+`why`: `connections` (too many phones and TVs connected at once, 200 on the free plan), `messages` (too many
+messages per second, 100 on the free plan), `joins` / `channels` (too many joining at once), `http` (a phone's
+answer was turned away). Any busy spell is a sign to move to Supabase Pro before it happens during a party.
 
 ## Tagging ads
 

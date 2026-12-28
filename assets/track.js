@@ -11,7 +11,7 @@
   const C = window.TRIVIA_CONFIG || {};
   const off = navigator.webdriver || /^(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(location.hostname);
   const page = /start\.html$|\/start$/.test(location.pathname) ? "start" : /play\.html$/.test(location.pathname) ? "play"
-    : /about\.html$/.test(location.pathname) ? "about" : "tv";
+    : /about\.html$/.test(location.pathname) ? "about" : /host\.html$/.test(location.pathname) ? "host" : "tv";
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const clean = s => String(s || "").toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[^a-z0-9]+|-+$/g, "").slice(0, 40);
